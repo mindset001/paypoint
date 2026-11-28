@@ -50,59 +50,29 @@ const updateSignupBonus = async (amountNGN) => {
   return kobo;
 };
 
-// Called once, right after a new account + wallet is created from a
-// registration that carried a valid referral code. Runs in its own
-// transaction since account creation itself isn't wrapped in one.
-const creditSignupBonus = async (userId) => {
-  const bonusAmount = await getSignupBonus();
-  if (!bonusAmount) return null; // admin set it to 0 — disabled
+// ── Minimum qualifying-purchase amount ─────────────────────────────────
+//
+// Both bonuses below used to fire on trivially-easy triggers (signup bonus:
+// instantly, on registration alone; referrer bonus: on ANY successful VTU
+// purchase, even a few naira) — exploited as: register with a referral
+// code -> instant signup bonus -> immediately transfer the bonus out to a
+// collector account -> withdraw. Confirmed live: 63 accounts farmed this
+// way, ₦6,200 paid out, funneled into 4 collector accounts via unguarded
+// transfers. Gating BOTH bonuses on the referee's first REAL purchase of a
+// meaningful size closes the loop — a fresh wallet has no money to make a
+// ₦200+ purchase with until the account owner actually funds it.
+const MIN_QUALIFYING_KEY = 'referral_min_qualifying_amount';
+const DEFAULT_MIN_QUALIFYING_AMOUNT = 20000; // kobo = ₦200
 
-  const session = await mongoose.startSession();
-  session.startTransaction();
-  try {
-    const { balanceBefore, balanceAfter, wallet } = await walletService.credit(userId, bonusAmount, session);
+const getMinQualifyingAmount = async () => {
+  const stored = await settings.get(MIN_QUALIFYING_KEY);
+  return stored ?? DEFAULT_MIN_QUALIFYING_AMOUNT;
+};
 
-    const ref = otp.generateRef();
-    const [tx] = await Transaction.create([{
-      reference: ref,
-      userId,
-      walletId: wallet._id,
-      type: 'signup_bonus',
-      direction: 'credit',
-      amount: bonusAmount,
-      status: 'success',
-      balanceBefore,
-      balanceAfter,
-      meta: { narration: 'Signup bonus — registered with a referral code' },
-      processedAt: new Date(),
-    }], { session });
-
-    await ledger.record({
-      transactionId: tx._id,
-      userId,
-      walletId: wallet._id,
-      entry: 'credit',
-      amount: bonusAmount,
-      balanceBefore,
-      balanceAfter,
-      description: 'Signup bonus — registered with a referral code',
-    }, session);
-
-    await session.commitTransaction();
-
-    notify.createNotification(userId, {
-      title: 'Welcome Bonus 🎉',
-      body: `You earned ₦${(bonusAmount / 100).toLocaleString()} for signing up with a referral code!`,
-      type: 'wallet',
-    });
-
-    return bonusAmount;
-  } catch (err) {
-    await session.abortTransaction();
-    throw err;
-  } finally {
-    session.endSession();
-  }
+const updateMinQualifyingAmount = async (amountNGN) => {
+  const kobo = Math.max(0, Math.round(amountNGN * 100));
+  await settings.set(MIN_QUALIFYING_KEY, kobo);
+  return kobo;
 };
 
 // ── Called at signup when a valid referral code was used ──────────────
@@ -118,6 +88,16 @@ const createPendingReferral = async (referrerId, refereeId, referralCode) => {
 // ── Called after a VTU purchase succeeds ───────────────────────────────
 
 const creditReferralBonusIfQualifying = async (refereeId, transactionId, attempt = 1) => {
+  // Checked BEFORE claiming the pending referral — a too-small purchase
+  // (e.g. the very bonus money being farmed, spent on a trivial top-up to
+  // "qualify") must not burn the referral's one shot at completing; a
+  // later, bigger purchase can still complete it.
+  const [qualifyingTx, minAmount] = await Promise.all([
+    Transaction.findById(transactionId).select('amount'),
+    getMinQualifyingAmount(),
+  ]);
+  if (!qualifyingTx || qualifyingTx.amount < minAmount) return;
+
   const session = await mongoose.startSession();
   session.startTransaction();
   try {
@@ -170,6 +150,42 @@ const creditReferralBonusIfQualifying = async (refereeId, transactionId, attempt
     referral.bonusAmount = bonusAmount;
     await referral.save({ session });
 
+    // Referee's own signup bonus — moved here from instant-at-registration
+    // (see the comment above getMinQualifyingAmount). Same gate as the
+    // referrer's bonus: only pays out once a real qualifying purchase lands.
+    const signupBonusAmount = await getSignupBonus();
+    let signupTx = null;
+    if (signupBonusAmount > 0) {
+      const { balanceBefore: refBefore, balanceAfter: refAfter, wallet: refWallet } =
+        await walletService.credit(refereeId, signupBonusAmount, session);
+
+      const signupRef = otp.generateRef();
+      [signupTx] = await Transaction.create([{
+        reference: signupRef,
+        userId: refereeId,
+        walletId: refWallet._id,
+        type: 'signup_bonus',
+        direction: 'credit',
+        amount: signupBonusAmount,
+        status: 'success',
+        balanceBefore: refBefore,
+        balanceAfter: refAfter,
+        meta: { narration: 'Signup bonus — unlocked after your first qualifying purchase' },
+        processedAt: new Date(),
+      }], { session });
+
+      await ledger.record({
+        transactionId: signupTx._id,
+        userId: refereeId,
+        walletId: refWallet._id,
+        entry: 'credit',
+        amount: signupBonusAmount,
+        balanceBefore: refBefore,
+        balanceAfter: refAfter,
+        description: 'Signup bonus — unlocked after first qualifying purchase',
+      }, session);
+    }
+
     await session.commitTransaction();
 
     notify.createNotification(referral.referrerId, {
@@ -178,6 +194,13 @@ const creditReferralBonusIfQualifying = async (refereeId, transactionId, attempt
       type: 'wallet',
       meta: { referralId: referral._id },
     });
+    if (signupTx) {
+      notify.createNotification(refereeId, {
+        title: 'Welcome Bonus Unlocked 🎉',
+        body: `You earned ₦${(signupBonusAmount / 100).toLocaleString()} for completing your first purchase!`,
+        type: 'wallet',
+      });
+    }
   } catch (err) {
     await session.abortTransaction();
     if (err.errorLabels?.includes('TransientTransactionError') && attempt < 3) {
@@ -239,7 +262,8 @@ module.exports = {
   updateBonusByTier,
   getSignupBonus,
   updateSignupBonus,
-  creditSignupBonus,
+  getMinQualifyingAmount,
+  updateMinQualifyingAmount,
   creditReferralBonusIfQualifying,
   getStats,
   getHistory,

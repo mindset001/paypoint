@@ -22,6 +22,7 @@ router.get('/users/:id',                   ...isAdmin, ctrl.getUserById);
 router.patch('/users/:id/status',          ...isAdmin, ctrl.updateUserStatus);
 router.patch('/users/:id/role',            ...isAdmin, ctrl.updateUserRole);
 router.get('/users/:id/transactions',      ...isAdmin, ctrl.getUserTransactions);
+router.post('/users/:id/notify',           ...isAdmin, ctrl.notifyUser);
 router.get('/transactions/export',         ...isAdmin, ctrl.exportTransactionsCsv);
 router.get('/transactions/:id',            ...isAdmin, ctrl.getTransactionDetail);
 router.get('/transactions',                ...isAdmin, ctrl.getTransactions);

@@ -257,7 +257,7 @@ function SignupBonusCard() {
   };
 
   return (
-    <SettingsCard icon={UserPlus} title="Signup Bonus" sub="Paid to a new user instantly when they register with a referral code. Set to 0 to disable.">
+    <SettingsCard icon={UserPlus} title="Signup Bonus" sub="Paid to a new user (who registered with a referral code) once their first qualifying purchase lands — not instantly at signup, to prevent bonus farming. Set to 0 to disable.">
       {loading ? (
         <div className="h-11 bg-slate-700/50 rounded-xl animate-pulse" />
       ) : (

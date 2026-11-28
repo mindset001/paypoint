@@ -96,7 +96,7 @@ export default function ReferralsPage() {
           )}
 
           <div className="bg-green-50 dark:bg-green-500/10 border border-green-100 dark:border-green-500/20 rounded-xl px-3 py-2.5 text-xs text-green-700 dark:text-green-400 font-medium">
-            🎁 Your friend earns ₦{bonus.toLocaleString()} the moment they register with your link or code.
+            🎁 Your friend earns ₦{bonus.toLocaleString()} after their first qualifying purchase using your link or code.
           </div>
 
           <div className="grid grid-cols-2 gap-2">

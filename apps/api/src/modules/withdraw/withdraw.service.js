@@ -96,6 +96,18 @@ const withdraw = async (userId, { bankAccountId, amountNGN, pin }) => {
   if (!user) throw Object.assign(new Error('User not found'), { statusCode: 404 });
   if (!(await user.comparePin(pin))) throw Object.assign(new Error('Invalid transaction PIN'), { statusCode: 403 });
 
+  // kyc.verifiedAt is set by BOTH a real Dojah BVN/NIN name-match
+  // (auth.service.js#submitKyc) and manual admin approval
+  // (admin.service.js#approveKyc) — either way, it's the one signal that
+  // this is a real, identity-checked person. Confirmed live: a referral-
+  // bonus-farming ring was mass-registering throwaway accounts with no KYC
+  // at all, farming bonuses, and cashing out via withdrawal. Requiring
+  // verified KYC before any money can leave the platform closes that off
+  // entirely — a fraudster would have to submit a real, matching BVN/NIN.
+  if (!user.kyc?.verifiedAt) {
+    throw Object.assign(new Error('Verify your identity (BVN or NIN) before withdrawing — go to Profile > Identity Verification'), { statusCode: 403 });
+  }
+
   const account = await BankAccount.findOne({ _id: bankAccountId, userId });
   if (!account) throw Object.assign(new Error('Bank account not found'), { statusCode: 404 });
 

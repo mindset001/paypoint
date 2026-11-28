@@ -189,6 +189,8 @@ export const adminApi = {
     api.patch(`/admin/users/${id}/role`, { role }),
   userTransactions: (id: string, params?: { page?: number; limit?: number }) =>
     api.get(`/admin/users/${id}/transactions`, { params }),
+  notifyUser: (id: string, data: { title: string; body: string }) =>
+    api.post(`/admin/users/${id}/notify`, data),
   transactions: (params?: { page?: number; limit?: number; type?: string; status?: string; userId?: string; from?: string; to?: string }) =>
     api.get('/admin/transactions', { params }),
   getTransaction: (id: string) =>

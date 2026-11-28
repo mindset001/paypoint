@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import { ArrowLeft, Phone, Mail, Shield, Clock, Wallet, AlertTriangle, CheckCircle, XCircle, ChevronRight } from 'lucide-react';
+import { ArrowLeft, Phone, Mail, Shield, Clock, Wallet, AlertTriangle, CheckCircle, XCircle, ChevronRight, Bell } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { adminApi } from '@/lib/api';
 import { formatNGN } from '@/lib/utils';
@@ -53,6 +53,10 @@ export default function AdminUserDetailPage() {
   const [loading, setLoading]       = useState(true);
   const [err, setErr]               = useState('');
   const [actionLoading, setActionLoading] = useState(false);
+  const [notifyOpen, setNotifyOpen]     = useState(false);
+  const [notifyTitle, setNotifyTitle]   = useState('');
+  const [notifyBody, setNotifyBody]     = useState('');
+  const [notifySending, setNotifySending] = useState(false);
 
   const load = () => {
     setLoading(true);
@@ -89,6 +93,26 @@ export default function AdminUserDetailPage() {
       toast.error(msg);
     } finally {
       setActionLoading(false);
+    }
+  };
+
+  const sendNotification = async () => {
+    if (!notifyTitle.trim() || !notifyBody.trim()) {
+      toast.error('Title and message are required');
+      return;
+    }
+    setNotifySending(true);
+    try {
+      await adminApi.notifyUser(id, { title: notifyTitle.trim(), body: notifyBody.trim() });
+      toast.success('Notification sent');
+      setNotifyTitle('');
+      setNotifyBody('');
+      setNotifyOpen(false);
+    } catch (e: unknown) {
+      const msg = (e as { response?: { data?: { message?: string } } })?.response?.data?.message ?? 'Failed to send notification';
+      toast.error(msg);
+    } finally {
+      setNotifySending(false);
     }
   };
 
@@ -306,6 +330,42 @@ export default function AdminUserDetailPage() {
                 <CheckCircle size={15} />
                 Re-activate
               </button>
+            )}
+          </div>
+
+          {/* Notify user */}
+          <div className="bg-slate-800/60 border border-slate-700/50 rounded-2xl p-5">
+            <button
+              onClick={() => setNotifyOpen((v) => !v)}
+              className="w-full flex items-center justify-between text-slate-400 text-xs font-semibold uppercase tracking-widest">
+              <span className="flex items-center gap-1.5"><Bell size={13} /> Notify user</span>
+              <ChevronRight size={14} className={`transition-transform ${notifyOpen ? 'rotate-90' : ''}`} />
+            </button>
+
+            {notifyOpen && (
+              <div className="mt-3 space-y-2">
+                <input
+                  value={notifyTitle}
+                  onChange={(e) => setNotifyTitle(e.target.value)}
+                  placeholder="Title"
+                  maxLength={120}
+                  className="w-full bg-slate-700 border border-slate-600 rounded-lg px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-brand-blue/60"
+                />
+                <textarea
+                  value={notifyBody}
+                  onChange={(e) => setNotifyBody(e.target.value)}
+                  placeholder="Message — sent as an in-app notification and, if they have an email on file, an email too."
+                  rows={4}
+                  className="w-full bg-slate-700 border border-slate-600 rounded-lg px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-brand-blue/60 resize-none"
+                />
+                <button
+                  onClick={sendNotification}
+                  disabled={notifySending}
+                  className="w-full flex items-center justify-center gap-2 bg-brand-blue/20 border border-brand-blue/30 text-blue-400 hover:bg-brand-blue/30 text-sm font-semibold py-2.5 rounded-xl transition-all disabled:opacity-40">
+                  <Bell size={15} />
+                  {notifySending ? 'Sending…' : 'Send Notification'}
+                </button>
+              </div>
             )}
           </div>
         </div>

@@ -14,7 +14,9 @@ const audit = require('../../services/audit.service');
 const cashbackService = require('../../services/cashback.service');
 const featureFlags = require('../../services/featureFlags.service');
 const Notification = require('../../models/Notification');
+const emailService = require('../../services/email.service');
 const Announcement = require('../../models/Announcement');
+const BankAccount = require('../../models/BankAccount');
 const dataService = require('../vtu/data/data.service');
 const dataPlanPricing = require('../../services/dataPlanPricing.service');
 const examService = require('../vtu/exam/exam.service');
@@ -442,6 +444,26 @@ const sendAnnouncement = async ({ title, body, displayType }, { adminId, ip } = 
   return announcement;
 };
 
+// Single-user counterpart to sendAnnouncement() above — a bell notification
+// plus a best-effort email, for cases (e.g. a fraud flag) that are about one
+// specific account, not a broadcast.
+const notifyUser = async (userId, { title, body }, { adminId, ip } = {}) => {
+  const user = await User.findById(userId).select('firstName lastName email');
+  if (!user) throw Object.assign(new Error('User not found'), { statusCode: 404 });
+  if (!title || !body) throw Object.assign(new Error('title and body are required'), { statusCode: 400 });
+
+  await Notification.create({ userId, title, body, type: 'security' });
+
+  if (user.email?.address) {
+    emailService
+      .sendAlertEmail(user.email.address, { subject: title, heading: title, message: body })
+      .catch((err) => console.error(`[admin] failed to email ${user.email.address}:`, err.message));
+  }
+
+  audit.record({ adminId, action: 'user.notify', targetUserId: userId, before: null, after: { title, body }, ip });
+  return { message: 'Notification sent' };
+};
+
 const getAnnouncements = async ({ page = 1, limit = 20 } = {}) => {
   const skip = (page - 1) * limit;
   const [items, total] = await Promise.all([
@@ -494,12 +516,60 @@ const reconcileDeposit = async (txId, { adminId, ip } = {}, transactionId) => {
   }
 };
 
+// Risk flags surfaced on every pending withdrawal, defense-in-depth
+// alongside the hard KYC block now in withdraw.service.js#withdraw() —
+// confirmed live as a real referral-bonus-farming pattern, not theoretical:
+// throwaway accounts, created minutes before requesting a withdrawal, whose
+// whole balance is bonus money, often sharing a destination bank account
+// with other such accounts.
+const NEW_ACCOUNT_WINDOW_MS = 48 * 60 * 60 * 1000; // 48 hours
+const BONUS_TYPES = ['signup_bonus', 'referral_bonus'];
+
 const getPendingWithdrawals = async () => {
   const withdrawals = await Transaction.find({ type: 'withdrawal', status: 'pending' })
     .sort({ createdAt: 1 })
-    .populate('userId', 'firstName lastName email phone')
+    .populate('userId', 'firstName lastName email phone createdAt kyc.verifiedAt')
     .select('reference userId amount meta providerReference providerStatus createdAt');
-  return withdrawals;
+
+  const enriched = await Promise.all(withdrawals.map(async (tx) => {
+    const user = tx.userId;
+    if (!user) return { ...tx.toObject(), flags: [] };
+
+    const flags = [];
+
+    if (Date.now() - new Date(user.createdAt).getTime() < NEW_ACCOUNT_WINDOW_MS) {
+      flags.push('new_account');
+    }
+    // Shouldn't be reachable now that withdraw() hard-blocks this — flagged
+    // anyway in case this withdrawal predates that fix.
+    if (!user.kyc?.verifiedAt) {
+      flags.push('unverified_kyc');
+    }
+
+    const accountNumber = tx.meta?.accountNumber;
+    if (accountNumber) {
+      const otherUserCount = await BankAccount.countDocuments({ accountNumber, userId: { $ne: user._id } });
+      if (otherUserCount > 0) flags.push('shared_bank_account');
+    }
+
+    const [bonusAgg, fundedAgg] = await Promise.all([
+      Transaction.aggregate([
+        { $match: { userId: user._id, type: { $in: BONUS_TYPES }, status: 'success' } },
+        { $group: { _id: null, total: { $sum: '$amount' } } },
+      ]),
+      Transaction.aggregate([
+        { $match: { userId: user._id, type: 'wallet_fund', status: 'success' } },
+        { $group: { _id: null, total: { $sum: '$amount' } } },
+      ]),
+    ]);
+    if ((bonusAgg[0]?.total ?? 0) > 0 && (fundedAgg[0]?.total ?? 0) === 0) {
+      flags.push('bonus_only_balance');
+    }
+
+    return { ...tx.toObject(), flags };
+  }));
+
+  return enriched;
 };
 
 // Paystack transfers left "pending"/"otp" resolve via the business
@@ -869,6 +939,7 @@ module.exports = {
   exportUsersCsv,
   getChartData,
   sendAnnouncement,
+  notifyUser,
   getAnnouncements,
   getAidapayOverview,
   getEsimOverview,

@@ -119,14 +119,14 @@ const verifyOtp = async ({ identifier, otpCode }) => {
     await Wallet.create({ userId: user._id });
 
     if (payload.referredBy) {
+      // No instant bonus here anymore — both the referee's signup bonus and
+      // the referrer's bonus now pay out together, gated on the referee's
+      // first real qualifying purchase (referral.service.js
+      // #creditReferralBonusIfQualifying). Paying out at registration alone
+      // was the exact hole a referral-farming ring exploited: register,
+      // collect an instant bonus, transfer it to a collector account,
+      // withdraw — confirmed live, 63 accounts / ₦6,200 before this fix.
       await referralService.createPendingReferral(payload.referredBy, user._id, payload.referralCode);
-      // Best-effort — a failure here shouldn't block account creation
-      // itself, which has already succeeded by this point.
-      try {
-        await referralService.creditSignupBonus(user._id);
-      } catch (err) {
-        console.error(`Failed to credit signup bonus for user ${user._id}:`, err.message);
-      }
     }
 
     await otp.consume(key);

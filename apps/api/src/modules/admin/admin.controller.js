@@ -281,6 +281,17 @@ const sendAnnouncement = async (req, res) => {
   }
 };
 
+const notifyUser = async (req, res) => {
+  try {
+    const { title, body } = req.body;
+    if (!title || !body) return error(res, 'title and body are required', 400);
+    const data = await adminService.notifyUser(req.params.id, { title, body }, { adminId: req.user._id, ip: req.ip });
+    return success(res, data, 'Notification sent');
+  } catch (err) {
+    return error(res, err.message, err.statusCode || 400);
+  }
+};
+
 const getAnnouncements = async (req, res) => {
   try {
     const { page, limit } = req.query;
@@ -484,6 +495,7 @@ module.exports = {
   exportUsersCsv,
   getChartData,
   sendAnnouncement,
+  notifyUser,
   getAnnouncements,
   getAidapayOverview,
   getEsimOverview,
