@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { authApi, referralApi } from '@/lib/api';
 import { GoogleSignInButton } from '@/components/ui/GoogleSignInButton';
+import { AppleSignInButton } from '@/components/ui/AppleSignInButton';
 import { useAuth } from '@/hooks/useAuth';
 import { getErrorMessage } from '@/lib/utils';
 
@@ -25,9 +26,10 @@ function RegisterContent() {
   const router = useRouter();
   const params = useSearchParams();
   const refCode = params.get('ref') || '';
-  const { loginWithGoogle } = useAuth();
+  const { loginWithGoogle, loginWithApple } = useAuth();
   const [showPw, setShowPw] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
+  const [appleLoading, setAppleLoading] = useState(false);
   const [signupBonus, setSignupBonus] = useState(100);
   const { register, handleSubmit, setValue, formState: { errors, isSubmitting } } = useForm<RegisterForm>({
     defaultValues: { referralCode: refCode },
@@ -61,6 +63,19 @@ function RegisterContent() {
     }
   };
 
+  const onAppleCredential = async (idToken: string, fullName?: { givenName?: string | null; familyName?: string | null }) => {
+    setAppleLoading(true);
+    try {
+      const u = await loginWithApple(idToken, fullName);
+      toast.success(`Welcome, ${u.firstName}!`);
+      router.push(u.needsPhone ? '/add-phone' : '/home');
+    } catch (err) {
+      toast.error(getErrorMessage(err));
+    } finally {
+      setAppleLoading(false);
+    }
+  };
+
   return (
     <div>
       <h1 className="text-2xl font-black text-gray-900 mb-1">Create account</h1>
@@ -75,8 +90,11 @@ function RegisterContent() {
         </div>
       )}
 
-      <div className={googleLoading ? 'opacity-50 pointer-events-none mb-4' : 'mb-4'}>
+      <div className={googleLoading ? 'opacity-50 pointer-events-none mb-2' : 'mb-2'}>
         <GoogleSignInButton onCredential={onGoogleCredential} />
+      </div>
+      <div className={appleLoading ? 'opacity-50 pointer-events-none mb-4' : 'mb-4'}>
+        <AppleSignInButton onCredential={onAppleCredential} />
       </div>
 
       <div className="flex items-center gap-3 mb-5">

@@ -44,6 +44,15 @@ const googleAuth = async (req, res, next) => {
   }
 };
 
+const appleAuth = async (req, res, next) => {
+  try {
+    const data = await authService.appleAuth({ idToken: req.body.idToken, fullName: req.body.fullName, ip: req.ip });
+    return success(res, data, 'Apple sign-in successful');
+  } catch (err) {
+    next(err);
+  }
+};
+
 const addPhone = async (req, res, next) => {
   try {
     const data = await authService.addPhone(req.user._id, req.body.phone);
@@ -168,4 +177,4 @@ const submitKyc = async (req, res, next) => {
   } catch (err) { next(err); }
 };
 
-module.exports = { register, verifyOtp, login, googleAuth, addPhone, refresh, setPin, logout, resendOtp, me, forgotPassword, resetPassword, changePassword, confirmChangePassword, changePin, confirmChangePin, forgotPin, resetPin, updateProfile, submitKyc };
+module.exports = { register, verifyOtp, login, googleAuth, appleAuth, addPhone, refresh, setPin, logout, resendOtp, me, forgotPassword, resetPassword, changePassword, confirmChangePassword, changePin, confirmChangePin, forgotPin, resetPin, updateProfile, submitKyc };

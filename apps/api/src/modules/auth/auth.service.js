@@ -10,6 +10,7 @@ const emailService = require('../../services/email.service');
 const Dojah = require('../../providers/dojah/dojah.client');
 const env = require('../../config/env');
 const { OAuth2Client } = require('google-auth-library');
+const AppleAuth = require('../../providers/apple/apple.client');
 
 const googleClient = new OAuth2Client(env.GOOGLE_CLIENT_ID);
 
@@ -238,6 +239,65 @@ const googleAuth = async ({ idToken, ip }) => {
       lastName: payload.family_name || 'User',
       email: { address: normalizedEmail, verified: true, verifiedAt: new Date() },
       googleId: payload.sub,
+      referralCode: code,
+    });
+    await Wallet.create({ userId: user._id });
+  }
+
+  user.lastLoginAt = new Date();
+  user.lastLoginIp = ip;
+  await user.save();
+
+  const tokens = issueTokens(user);
+  try { await redis.set(`refresh:${user._id}`, tokens.refreshToken, 'EX', 7 * 24 * 3600); } catch {}
+
+  return { user: sanitize(user), ...tokens };
+};
+
+// "Sign in with Apple" — same shape as googleAuth above. Apple's identity
+// token carries `email`/`email_verified` on every sign-in (including Hide
+// My Email relay addresses, which Apple still attests as controlled by the
+// user), but only sends the person's name ONCE, on their very first-ever
+// sign-in with this app — the native plugin passes that through separately
+// as `fullName`, so it's only used when creating a brand-new account.
+const appleAuth = async ({ idToken, fullName, ip }) => {
+  let payload;
+  try {
+    payload = await AppleAuth.verifyIdToken(idToken, { audience: env.APPLE_AUDIENCE });
+  } catch (err) {
+    throw Object.assign(new Error('Invalid Apple sign-in'), { statusCode: 401 });
+  }
+  if (!payload?.email) {
+    throw Object.assign(new Error('Apple account has no email'), { statusCode: 400 });
+  }
+
+  const normalizedEmail = payload.email.toLowerCase();
+  let user = await User.findOne({ $or: [{ appleId: payload.sub }, { 'email.address': normalizedEmail }] });
+
+  if (user) {
+    if (user.status === 'suspended') {
+      throw Object.assign(new Error('Account suspended. Contact support.'), { statusCode: 403 });
+    }
+    if (!user.appleId) {
+      // Pre-existing account signing in with Apple for the first time using
+      // the same email — link it rather than create a duplicate.
+      user.appleId = payload.sub;
+    }
+    if (!user.email.verified) {
+      user.email.verified = true;
+      user.email.verifiedAt = new Date();
+    }
+  } else {
+    let code;
+    do {
+      code = generateReferralCode();
+    } while (await User.findOne({ referralCode: code }));
+
+    user = await User.create({
+      firstName: fullName?.givenName || 'Paycen',
+      lastName: fullName?.familyName || 'User',
+      email: { address: normalizedEmail, verified: true, verifiedAt: new Date() },
+      appleId: payload.sub,
       referralCode: code,
     });
     await Wallet.create({ userId: user._id });
@@ -533,4 +593,4 @@ const submitKyc = async (userId, { nin, bvn, number }) => {
   };
 };
 
-module.exports = { register, verifyOtp, login, googleAuth, addPhone, refreshTokens, setPin, logout, resendOtp, forgotPassword, resetPassword, changePassword, confirmChangePassword, changePin, confirmChangePin, forgotPin, resetPin, updateProfile, submitKyc };
+module.exports = { register, verifyOtp, login, googleAuth, appleAuth, addPhone, refreshTokens, setPin, logout, resendOtp, forgotPassword, resetPassword, changePassword, confirmChangePassword, changePin, confirmChangePin, forgotPin, resetPin, updateProfile, submitKyc };

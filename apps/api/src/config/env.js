@@ -63,6 +63,12 @@ const env = {
   // Web OAuth client ID from Google Cloud Console — verifies the ID token
   // "Sign in with Google" hands us client-side (see auth.service.js#googleAuth).
   GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID,
+  // The `aud` claim Apple's identity token must carry — for the native iOS
+  // app this is just the app's own bundle ID (Apple's AuthenticationServices
+  // framework uses it automatically, no separate client ID to register,
+  // unlike Google). Only a web or Android Apple sign-in would need a
+  // different value here (a registered Services ID instead).
+  APPLE_AUDIENCE: process.env.APPLE_AUDIENCE || 'ng.paycen.app',
 };
 
 const required = ['JWT_ACCESS_SECRET', 'JWT_REFRESH_SECRET'];

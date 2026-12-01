@@ -33,12 +33,19 @@ const config: CapacitorConfig = {
   // exist (Google Cloud Console — OAuth client, type "iOS", bundle ID
   // ng.paycen.app) and the matching reversed-client-id URL scheme in
   // Info.plist (see ios/App/App/Info.plist).
+  //
+  // Apple is enabled too — required by App Store Review Guideline 4.8 (any
+  // app offering a third-party login like Google must offer Sign in with
+  // Apple as an equal alternative). Native iOS needs no client ID of its
+  // own (AuthenticationServices uses the app's bundle ID automatically) —
+  // just the "Sign in with Apple" capability/entitlement, added in
+  // ios/App/App/App.entitlements. See components/AppleSignInButton.tsx.
   plugins: {
     SocialLogin: {
       // Explicit false on every other provider — leaving a key out
-      // defaults it to enabled, which would link Facebook/Apple/Twitter
-      // SDKs we haven't configured (and don't want) for no reason.
-      providers: { google: true, facebook: false, apple: false, twitter: false },
+      // defaults it to enabled, which would link Facebook/Twitter SDKs
+      // we haven't configured (and don't want) for no reason.
+      providers: { google: true, facebook: false, apple: true, twitter: false },
     },
   },
 };

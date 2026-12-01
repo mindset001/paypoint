@@ -23,6 +23,10 @@ const userSchema = new mongoose.Schema(
     // existing email/password account later signs in with the same Gmail
     // address (see auth.service.js#googleAuth).
     googleId: { type: String, unique: true, sparse: true },
+    // Apple's stable "sub" claim — same role as googleId above, set once on
+    // an Apple sign-up or when an existing account signs in with Apple using
+    // the same email (see auth.service.js#appleAuth).
+    appleId: { type: String, unique: true, sparse: true },
     passwordHash: { type: String, select: false },
     pinHash: { type: String, select: false },
     role: {

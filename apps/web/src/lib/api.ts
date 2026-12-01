@@ -52,6 +52,8 @@ export const authApi = {
     api.post('/auth/login', { identifier, password }),
   google: (idToken: string) =>
     api.post('/auth/google', { idToken }),
+  apple: (idToken: string, fullName?: { givenName?: string | null; familyName?: string | null }) =>
+    api.post('/auth/apple', { idToken, fullName }),
   addPhone: (phone: string) =>
     api.post('/auth/add-phone', { phone }),
   setPin: (pin: string, confirmPin: string) =>

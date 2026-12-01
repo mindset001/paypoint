@@ -8,6 +8,7 @@ import { Eye, EyeOff } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { GoogleSignInButton } from '@/components/ui/GoogleSignInButton';
+import { AppleSignInButton } from '@/components/ui/AppleSignInButton';
 import { useAuth } from '@/hooks/useAuth';
 import { useAuthStore } from '@/store/auth.store';
 import { getErrorMessage } from '@/lib/utils';
@@ -18,11 +19,12 @@ interface LoginForm {
 }
 
 export default function LoginPage() {
-  const { login, loginWithGoogle, user } = useAuth();
+  const { login, loginWithGoogle, loginWithApple, user } = useAuth();
   const router = useRouter();
   const { isAuthenticated, _hasHydrated } = useAuthStore();
   const [showPw, setShowPw] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
+  const [appleLoading, setAppleLoading] = useState(false);
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<LoginForm>();
 
   // A session persists across app restarts (localStorage) — someone who's
@@ -63,6 +65,19 @@ export default function LoginPage() {
       toast.error(getErrorMessage(err));
     } finally {
       setGoogleLoading(false);
+    }
+  };
+
+  const onAppleCredential = async (idToken: string, fullName?: { givenName?: string | null; familyName?: string | null }) => {
+    setAppleLoading(true);
+    try {
+      const u = await loginWithApple(idToken, fullName);
+      toast.success(`Welcome, ${u.firstName}!`);
+      routeAfterAuth(u);
+    } catch (err) {
+      toast.error(getErrorMessage(err));
+    } finally {
+      setAppleLoading(false);
     }
   };
 
@@ -111,6 +126,9 @@ export default function LoginPage() {
 
       <div className={googleLoading ? 'opacity-50 pointer-events-none' : ''}>
         <GoogleSignInButton onCredential={onGoogleCredential} />
+      </div>
+      <div className={appleLoading ? 'opacity-50 pointer-events-none mt-2' : 'mt-2'}>
+        <AppleSignInButton onCredential={onAppleCredential} />
       </div>
 
       <p className="text-center text-sm text-gray-500 mt-6">
