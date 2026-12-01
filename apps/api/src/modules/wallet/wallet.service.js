@@ -14,7 +14,20 @@ const getWallet = async (userId) => {
   return { ...wallet.toObject(), balanceNGN: wallet.balance / 100 };
 };
 
+// debit() is the one choke point every spend path routes through (airtime,
+// data, cable, electricity, exam, esim, savings, ajo contributions, wallet
+// transfer, withdrawal) — gating KYC here, instead of in each caller,
+// guarantees no transaction of any kind can move money out of an
+// unverified account, not just the ones we remembered to check individually.
+// Confirmed live as a real referral-bonus-farming pattern: throwaway
+// accounts with no KYC farming bonuses and spending/cashing them out.
 const debit = async (userId, amountKobo, session) => {
+  const User = require('../../models/User');
+  const user = await User.findById(userId).select('kyc.verifiedAt').session(session);
+  if (!user?.kyc?.verifiedAt) {
+    throw Object.assign(new Error('Verify your identity (BVN or NIN) before transacting — go to Profile > Identity Verification'), { statusCode: 403 });
+  }
+
   const wallet = await Wallet.findOne({ userId }).session(session);
   if (!wallet) throw Object.assign(new Error('Wallet not found'), { statusCode: 404 });
   if (wallet.balance < amountKobo) {
