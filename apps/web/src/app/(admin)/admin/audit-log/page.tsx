@@ -51,9 +51,9 @@ export default function AuditLogPage() {
         </button>
       </div>
 
-      <div className="bg-slate-800/60 border border-slate-700/50 rounded-2xl p-4 mb-5">
+      <div className="bg-surface-2/60 border border-line/50 rounded-2xl p-4 mb-5">
         <select value={action} onChange={(e) => setAction(e.target.value)}
-          className="bg-slate-700 border border-slate-600 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-brand-blue/60">
+          className="bg-surface-3 border border-line-2 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-brand-blue/60">
           <option value="">All actions</option>
           {Object.entries(ACTION_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
         </select>
@@ -66,19 +66,19 @@ export default function AuditLogPage() {
         </div>
       )}
 
-      <div className="bg-slate-800/60 border border-slate-700/50 rounded-2xl overflow-hidden">
-        <div className="hidden lg:grid grid-cols-[140px_160px_1fr_1fr_1fr] gap-4 px-5 py-3 border-b border-slate-700/50">
+      <div className="bg-surface-2/60 border border-line/50 rounded-2xl overflow-hidden">
+        <div className="hidden lg:grid grid-cols-[140px_160px_1fr_1fr_1fr] gap-4 px-5 py-3 border-b border-line/50">
           {['Date', 'Admin', 'Action', 'Target', 'Change'].map((h) => (
             <p key={h} className="text-slate-500 text-xs font-semibold uppercase tracking-wide">{h}</p>
           ))}
         </div>
 
         {loading && (
-          <div className="divide-y divide-slate-700/30">
+          <div className="divide-y divide-line/30">
             {[...Array(8)].map((_, i) => (
               <div key={i} className="px-5 py-3 flex gap-4 animate-pulse">
-                <div className="h-3 bg-slate-700 rounded w-24" />
-                <div className="h-3 bg-slate-700/60 rounded flex-1" />
+                <div className="h-3 bg-surface-3 rounded w-24" />
+                <div className="h-3 bg-surface-3/60 rounded flex-1" />
               </div>
             ))}
           </div>
@@ -93,7 +93,7 @@ export default function AuditLogPage() {
 
         {!loading && rows.map((entry) => (
           <div key={entry._id}
-            className="grid grid-cols-1 lg:grid-cols-[140px_160px_1fr_1fr_1fr] gap-1 lg:gap-4 items-center px-5 py-3.5 border-b border-slate-700/30">
+            className="grid grid-cols-1 lg:grid-cols-[140px_160px_1fr_1fr_1fr] gap-1 lg:gap-4 items-center px-5 py-3.5 border-b border-line/30">
             <p className="text-slate-500 text-xs">
               {new Date(entry.createdAt).toLocaleDateString('en-NG', { day: 'numeric', month: 'short' })}
               {' '}
@@ -121,11 +121,11 @@ export default function AuditLogPage() {
           <p className="text-slate-500 text-sm">Page {page} of {pages} · {total.toLocaleString()} entries</p>
           <div className="flex gap-2">
             <button onClick={() => setPage((p) => p - 1)} disabled={page === 1}
-              className="flex items-center gap-1 text-sm px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
+              className="flex items-center gap-1 text-sm px-3 py-2 rounded-lg bg-surface-2 border border-line text-slate-300 hover:bg-surface-3 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
               <ChevronLeft size={15} /> Prev
             </button>
             <button onClick={() => setPage((p) => p + 1)} disabled={page === pages}
-              className="flex items-center gap-1 text-sm px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
+              className="flex items-center gap-1 text-sm px-3 py-2 rounded-lg bg-surface-2 border border-line text-slate-300 hover:bg-surface-3 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
               Next <ChevronRight size={15} />
             </button>
           </div>

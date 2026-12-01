@@ -25,9 +25,11 @@ module.exports = {
         canvas:      'var(--canvas)',
         surface:     'var(--surface)',
         'surface-2': 'var(--surface-2)',
+        'surface-3': 'var(--surface-3)',
         ink:         'var(--ink)',
         'ink-muted': 'var(--ink-muted)',
         line:        'var(--line)',
+        'line-2':    'var(--line-2)',
       },
       fontFamily: {
         sans: ['Inter', 'system-ui', 'sans-serif'],

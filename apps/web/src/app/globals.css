@@ -11,18 +11,22 @@
   --canvas: #f9fafb;
   --surface: #ffffff;
   --surface-2: #f3f4f6;
+  --surface-3: #e5e7eb;
   --ink: #111827;
   --ink-muted: #6b7280;
   --line: #f3f4f6;
+  --line-2: #d1d5db;
 }
 
 .dark {
   --canvas: #020617;
   --surface: #0f172a;
   --surface-2: #1e293b;
+  --surface-3: #334155;
   --ink: #f8fafc;
   --ink-muted: #94a3b8;
   --line: #1e293b;
+  --line-2: #475569;
 }
 
 @layer base {

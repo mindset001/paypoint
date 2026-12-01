@@ -40,10 +40,17 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   if (user.role !== 'admin' && user.role !== 'developer') return null;
 
   return (
-    <div className="min-h-screen bg-slate-950 flex">
+    // Pinned dark — the admin panel is always dark by design, not
+    // theme-following. Routing through the shared tokens (instead of
+    // hardcoded slate-*) still buys one thing: this `dark` class is the
+    // SAME variable set the consumer dashboard's dark mode uses
+    // (globals.css's dark values were deliberately matched to this exact
+    // slate palette), so there's one source of truth for "what is surface
+    // vs. canvas vs. ink" across the whole app, not two parallel palettes.
+    <div className="dark min-h-screen bg-canvas flex">
       {/* Mobile top bar — sidebar is off-canvas below lg, this is what opens it */}
-      <div className="lg:hidden fixed top-0 inset-x-0 z-30 flex items-center justify-between px-4 py-3 bg-slate-900 border-b border-slate-800">
-        <button onClick={() => setSidebarOpen(true)} className="text-slate-300 hover:text-white p-1 -ml-1">
+      <div className="lg:hidden fixed top-0 inset-x-0 z-30 flex items-center justify-between px-4 py-3 bg-surface border-b border-line">
+        <button onClick={() => setSidebarOpen(true)} className="text-ink-muted hover:text-ink p-1 -ml-1">
           <Menu size={22} />
         </button>
         <div className="bg-white rounded-lg px-2 py-1">
@@ -61,18 +68,18 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       )}
 
       {/* Sidebar — fixed overlay drawer on mobile, sticky in-flow on desktop */}
-      <aside className={`w-60 shrink-0 h-screen fixed lg:sticky top-0 z-50 flex flex-col bg-slate-900 border-r border-slate-800 transition-transform duration-200 lg:translate-x-0 ${
+      <aside className={`w-60 shrink-0 h-screen fixed lg:sticky top-0 z-50 flex flex-col bg-surface border-r border-line transition-transform duration-200 lg:translate-x-0 ${
         sidebarOpen ? 'translate-x-0' : '-translate-x-full'
       }`}>
         {/* Logo */}
-        <div className="px-5 py-5 border-b border-slate-800 flex items-center justify-between">
+        <div className="px-5 py-5 border-b border-line flex items-center justify-between">
           <div>
             <div className="bg-white rounded-xl px-2.5 py-1.5 inline-block mb-1.5 shadow-sm">
               <Image src="/icons/wordmark.png" alt="Paycen" width={104} height={27} className="h-[26px] w-auto" />
             </div>
-            <p className="text-slate-500 text-xs">Admin Panel</p>
+            <p className="text-ink-muted text-xs">Admin Panel</p>
           </div>
-          <button onClick={() => setSidebarOpen(false)} className="lg:hidden text-slate-400 hover:text-white p-1">
+          <button onClick={() => setSidebarOpen(false)} className="lg:hidden text-ink-muted hover:text-ink p-1">
             <X size={20} />
           </button>
         </div>
@@ -86,7 +93,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all ${
                   active
                     ? 'bg-brand-blue text-white shadow-lg shadow-blue-500/20'
-                    : 'text-slate-400 hover:text-white hover:bg-slate-800'
+                    : 'text-ink-muted hover:text-ink hover:bg-surface-2'
                 }`}>
                 <Icon size={17} />
                 {label}
@@ -97,9 +104,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         </nav>
 
         {/* Bottom actions */}
-        <div className="px-3 py-4 border-t border-slate-800 space-y-1">
+        <div className="px-3 py-4 border-t border-line space-y-1">
           <Link href="/home"
-            className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-400 hover:text-white hover:bg-slate-800 transition-all">
+            className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-ink-muted hover:text-ink hover:bg-surface-2 transition-all">
             <Home size={17} />
             Main App
           </Link>

@@ -40,7 +40,7 @@ function AidapayOverviewCard() {
 
       {loading && (
         <div className="grid grid-cols-2 gap-4">
-          {[...Array(2)].map((_, i) => <div key={i} className="h-24 bg-slate-800/40 rounded-2xl animate-pulse" />)}
+          {[...Array(2)].map((_, i) => <div key={i} className="h-24 bg-surface-2/40 rounded-2xl animate-pulse" />)}
         </div>
       )}
 
@@ -119,7 +119,7 @@ function EsimOverviewCard() {
 
       {loading && (
         <div className="grid grid-cols-2 gap-4">
-          <div className="h-24 bg-slate-800/40 rounded-2xl animate-pulse" />
+          <div className="h-24 bg-surface-2/40 rounded-2xl animate-pulse" />
         </div>
       )}
 
@@ -131,7 +131,7 @@ function EsimOverviewCard() {
       )}
 
       {!loading && !err && data && !data.configured && (
-        <div className="flex items-center gap-2 text-slate-400 bg-slate-800/40 border border-slate-700/50 rounded-xl px-4 py-3 text-sm">
+        <div className="flex items-center gap-2 text-slate-400 bg-surface-2/40 border border-line/50 rounded-xl px-4 py-3 text-sm">
           Not configured yet — set ESIM_ACCESS_CODE/ESIM_ACCESS_SECRET_KEY to enable.
         </div>
       )}
@@ -176,7 +176,7 @@ const shortDate = (d: string) => new Date(d + 'T00:00:00').toLocaleDateString('e
 
 function ChartCard({ title, sub, children }: { title: string; sub?: string; children: React.ReactNode }) {
   return (
-    <div className="bg-slate-800/60 border border-slate-700/50 rounded-2xl p-5">
+    <div className="bg-surface-2/60 border border-line/50 rounded-2xl p-5">
       <p className="text-white text-sm font-bold">{title}</p>
       {sub && <p className="text-slate-500 text-xs mt-0.5 mb-2">{sub}</p>}
       <div className="h-64 mt-2">{children}</div>
@@ -205,7 +205,7 @@ const ROLE_COLORS: Record<string, string> = {
 
 function StatCard({ label, value, sub, icon: Icon, color }: { label: string; value: string | number; sub?: string; icon: React.ElementType; color: string }) {
   return (
-    <div className="bg-slate-800/60 border border-slate-700/50 rounded-2xl p-5">
+    <div className="bg-surface-2/60 border border-line/50 rounded-2xl p-5">
       <div className="flex items-start justify-between mb-3">
         <p className="text-slate-400 text-sm">{label}</p>
         <div className={`w-9 h-9 rounded-xl flex items-center justify-center ${color}`}>
@@ -243,7 +243,7 @@ export default function AdminOverviewPage() {
   if (loading) return (
     <div className="p-8 space-y-4">
       {[...Array(8)].map((_, i) => (
-        <div key={i} className="h-24 bg-slate-800/40 rounded-2xl animate-pulse" />
+        <div key={i} className="h-24 bg-surface-2/40 rounded-2xl animate-pulse" />
       ))}
     </div>
   );
@@ -445,13 +445,13 @@ export default function AdminOverviewPage() {
           </Link>
         </div>
 
-        <div className="bg-slate-800/60 border border-slate-700/50 rounded-2xl divide-y divide-slate-700/30">
+        <div className="bg-surface-2/60 border border-line/50 rounded-2xl divide-y divide-line/30">
           {stats.recentUsers.length === 0 && (
             <p className="text-slate-500 text-sm p-5">No users yet.</p>
           )}
           {stats.recentUsers.map((u) => (
             <Link key={u._id} href={`/admin/users/${u._id}`}
-              className="flex items-center gap-4 px-5 py-3.5 hover:bg-slate-700/30 transition-colors group">
+              className="flex items-center gap-4 px-5 py-3.5 hover:bg-surface-3/30 transition-colors group">
               <div className="w-9 h-9 rounded-full bg-brand-blue/20 border border-brand-blue/30 flex items-center justify-center shrink-0">
                 <span className="text-blue-400 text-sm font-bold">{u.firstName[0]}</span>
               </div>

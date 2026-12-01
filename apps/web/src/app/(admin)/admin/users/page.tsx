@@ -18,7 +18,7 @@ const ROLE_BADGE: Record<string, string> = {
   developer: 'bg-blue-500/10 text-blue-400 border-blue-500/20',
   agent:     'bg-cyan-500/10 text-cyan-400 border-cyan-500/20',
   sub_agent: 'bg-teal-500/10 text-teal-400 border-teal-500/20',
-  customer:  'bg-slate-600/10 text-slate-400 border-slate-600/20',
+  customer:  'bg-slate-600/10 text-slate-400 border-line-2/20',
 };
 
 export default function AdminUsersPage() {
@@ -92,12 +92,12 @@ export default function AdminUsersPage() {
             placeholder="Search name, phone, email…"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full bg-slate-800 border border-slate-700 rounded-xl pl-9 pr-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-brand-blue/60 transition-colors"
+            className="w-full bg-surface-2 border border-line rounded-xl pl-9 pr-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-brand-blue/60 transition-colors"
           />
         </div>
 
         <select value={role} onChange={(e) => setRole(e.target.value)}
-          className="bg-slate-800 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-brand-blue/60 transition-colors">
+          className="bg-surface-2 border border-line rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-brand-blue/60 transition-colors">
           <option value="">All roles</option>
           <option value="customer">Customer</option>
           <option value="agent">Agent</option>
@@ -107,7 +107,7 @@ export default function AdminUsersPage() {
         </select>
 
         <select value={status} onChange={(e) => setStatus(e.target.value)}
-          className="bg-slate-800 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-brand-blue/60 transition-colors">
+          className="bg-surface-2 border border-line rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-brand-blue/60 transition-colors">
           <option value="">All statuses</option>
           <option value="active">Active</option>
           <option value="suspended">Suspended</option>
@@ -124,22 +124,22 @@ export default function AdminUsersPage() {
       )}
 
       {/* Table */}
-      <div className="bg-slate-800/60 border border-slate-700/50 rounded-2xl overflow-hidden">
+      <div className="bg-surface-2/60 border border-line/50 rounded-2xl overflow-hidden">
         {/* Header row */}
-        <div className="hidden lg:grid grid-cols-[1fr_1fr_100px_110px_110px_80px_40px] gap-4 px-5 py-3 border-b border-slate-700/50">
+        <div className="hidden lg:grid grid-cols-[1fr_1fr_100px_110px_110px_80px_40px] gap-4 px-5 py-3 border-b border-line/50">
           {['User', 'Contact', 'Role', 'Status', 'Wallet', 'Joined', ''].map((h) => (
             <p key={h} className="text-slate-500 text-xs font-semibold uppercase tracking-wide">{h}</p>
           ))}
         </div>
 
         {loading && (
-          <div className="divide-y divide-slate-700/30">
+          <div className="divide-y divide-line/30">
             {[...Array(8)].map((_, i) => (
               <div key={i} className="px-5 py-4 flex gap-4 animate-pulse">
-                <div className="w-10 h-10 rounded-full bg-slate-700 shrink-0" />
+                <div className="w-10 h-10 rounded-full bg-surface-3 shrink-0" />
                 <div className="flex-1 space-y-2">
-                  <div className="h-3 bg-slate-700 rounded w-36" />
-                  <div className="h-3 bg-slate-700/60 rounded w-24" />
+                  <div className="h-3 bg-surface-3 rounded w-36" />
+                  <div className="h-3 bg-surface-3/60 rounded w-24" />
                 </div>
               </div>
             ))}
@@ -156,7 +156,7 @@ export default function AdminUsersPage() {
 
         {!loading && users.map((u) => (
           <Link key={u._id} href={`/admin/users/${u._id}`}
-            className="grid grid-cols-1 lg:grid-cols-[1fr_1fr_100px_110px_110px_80px_40px] gap-2 lg:gap-4 items-center px-5 py-4 border-b border-slate-700/30 hover:bg-slate-700/30 transition-colors group cursor-pointer">
+            className="grid grid-cols-1 lg:grid-cols-[1fr_1fr_100px_110px_110px_80px_40px] gap-2 lg:gap-4 items-center px-5 py-4 border-b border-line/30 hover:bg-surface-3/30 transition-colors group cursor-pointer">
 
             {/* User */}
             <div className="flex items-center gap-3">
@@ -215,11 +215,11 @@ export default function AdminUsersPage() {
           </p>
           <div className="flex gap-2">
             <button onClick={() => setPage((p) => p - 1)} disabled={page === 1}
-              className="flex items-center gap-1 text-sm px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
+              className="flex items-center gap-1 text-sm px-3 py-2 rounded-lg bg-surface-2 border border-line text-slate-300 hover:bg-surface-3 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
               <ChevronLeft size={15} /> Prev
             </button>
             <button onClick={() => setPage((p) => p + 1)} disabled={page === pages}
-              className="flex items-center gap-1 text-sm px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
+              className="flex items-center gap-1 text-sm px-3 py-2 rounded-lg bg-surface-2 border border-line text-slate-300 hover:bg-surface-3 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
               Next <ChevronRight size={15} />
             </button>
           </div>

@@ -97,20 +97,20 @@ function TransactionsInner() {
       </div>
 
       {/* Filters */}
-      <div className="bg-slate-800/60 border border-slate-700/50 rounded-2xl p-4 mb-5">
+      <div className="bg-surface-2/60 border border-line/50 rounded-2xl p-4 mb-5">
         <div className="flex items-center gap-2 mb-3">
           <Filter size={14} className="text-slate-400" />
           <p className="text-slate-400 text-xs font-semibold uppercase tracking-widest">Filters</p>
         </div>
         <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
           <select value={type} onChange={(e) => setType(e.target.value)}
-            className="col-span-1 bg-slate-700 border border-slate-600 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-brand-blue/60">
+            className="col-span-1 bg-surface-3 border border-line-2 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-brand-blue/60">
             <option value="">All types</option>
             {Object.entries(TYPE_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
           </select>
 
           <select value={status} onChange={(e) => setStatus(e.target.value)}
-            className="col-span-1 bg-slate-700 border border-slate-600 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-brand-blue/60">
+            className="col-span-1 bg-surface-3 border border-line-2 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-brand-blue/60">
             <option value="">All statuses</option>
             <option value="success">Success</option>
             <option value="failed">Failed</option>
@@ -123,21 +123,21 @@ function TransactionsInner() {
             placeholder="User ID…"
             value={userId}
             onChange={(e) => setUserId(e.target.value)}
-            className="col-span-2 lg:col-span-1 bg-slate-700 border border-slate-600 rounded-xl px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-brand-blue/60"
+            className="col-span-2 lg:col-span-1 bg-surface-3 border border-line-2 rounded-xl px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-brand-blue/60"
           />
 
           <input
             type="date"
             value={from}
             onChange={(e) => setFrom(e.target.value)}
-            className="bg-slate-700 border border-slate-600 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-brand-blue/60 [color-scheme:dark]"
+            className="bg-surface-3 border border-line-2 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-brand-blue/60 [color-scheme:dark]"
           />
 
           <input
             type="date"
             value={to}
             onChange={(e) => setTo(e.target.value)}
-            className="bg-slate-700 border border-slate-600 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-brand-blue/60 [color-scheme:dark]"
+            className="bg-surface-3 border border-line-2 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-brand-blue/60 [color-scheme:dark]"
           />
         </div>
       </div>
@@ -151,21 +151,21 @@ function TransactionsInner() {
       )}
 
       {/* Table */}
-      <div className="bg-slate-800/60 border border-slate-700/50 rounded-2xl overflow-hidden">
+      <div className="bg-surface-2/60 border border-line/50 rounded-2xl overflow-hidden">
         {/* Header */}
-        <div className="hidden lg:grid grid-cols-[140px_1fr_110px_80px_90px_100px_90px] gap-4 px-5 py-3 border-b border-slate-700/50">
+        <div className="hidden lg:grid grid-cols-[140px_1fr_110px_80px_90px_100px_90px] gap-4 px-5 py-3 border-b border-line/50">
           {['Date', 'User', 'Type', 'Dir.', 'Amount', 'Status', 'Ref'].map((h) => (
             <p key={h} className="text-slate-500 text-xs font-semibold uppercase tracking-wide">{h}</p>
           ))}
         </div>
 
         {loading && (
-          <div className="divide-y divide-slate-700/30">
+          <div className="divide-y divide-line/30">
             {[...Array(10)].map((_, i) => (
               <div key={i} className="px-5 py-3 flex gap-4 animate-pulse">
-                <div className="h-3 bg-slate-700 rounded w-24" />
-                <div className="h-3 bg-slate-700/60 rounded flex-1" />
-                <div className="h-3 bg-slate-700/40 rounded w-16" />
+                <div className="h-3 bg-surface-3 rounded w-24" />
+                <div className="h-3 bg-surface-3/60 rounded flex-1" />
+                <div className="h-3 bg-surface-3/40 rounded w-16" />
               </div>
             ))}
           </div>
@@ -181,7 +181,7 @@ function TransactionsInner() {
 
         {!loading && txns.map((tx) => (
           <div key={tx._id} onClick={() => setSelectedId(tx._id)}
-            className="grid grid-cols-1 lg:grid-cols-[140px_1fr_110px_80px_90px_100px_90px] gap-1 lg:gap-4 items-center px-5 py-3.5 border-b border-slate-700/30 hover:bg-slate-700/20 transition-colors cursor-pointer">
+            className="grid grid-cols-1 lg:grid-cols-[140px_1fr_110px_80px_90px_100px_90px] gap-1 lg:gap-4 items-center px-5 py-3.5 border-b border-line/30 hover:bg-surface-3/20 transition-colors cursor-pointer">
 
             {/* Date */}
             <p className="text-slate-500 text-xs">
@@ -250,11 +250,11 @@ function TransactionsInner() {
           </p>
           <div className="flex gap-2">
             <button onClick={() => setPage((p) => p - 1)} disabled={page === 1}
-              className="flex items-center gap-1 text-sm px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
+              className="flex items-center gap-1 text-sm px-3 py-2 rounded-lg bg-surface-2 border border-line text-slate-300 hover:bg-surface-3 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
               <ChevronLeft size={15} /> Prev
             </button>
             <button onClick={() => setPage((p) => p + 1)} disabled={page === pages}
-              className="flex items-center gap-1 text-sm px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
+              className="flex items-center gap-1 text-sm px-3 py-2 rounded-lg bg-surface-2 border border-line text-slate-300 hover:bg-surface-3 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
               Next <ChevronRight size={15} />
             </button>
           </div>
@@ -320,8 +320,8 @@ function TransactionDetailModal({ id, onClose }: { id: string; onClose: () => vo
 
   return (
     <div className="fixed inset-0 z-50 flex items-start lg:items-center justify-center bg-black/70 p-4 overflow-y-auto" onClick={onClose}>
-      <div onClick={(e) => e.stopPropagation()} className="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-xl my-8">
-        <div className="flex items-center justify-between px-5 py-4 border-b border-slate-700/60">
+      <div onClick={(e) => e.stopPropagation()} className="bg-surface border border-line rounded-2xl w-full max-w-xl my-8">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-line/60">
           <h2 className="text-white font-bold">Transaction Detail</h2>
           <button onClick={onClose} className="text-slate-400 hover:text-white"><X size={20} /></button>
         </div>
@@ -329,7 +329,7 @@ function TransactionDetailModal({ id, onClose }: { id: string; onClose: () => vo
         <div className="p-5 max-h-[75vh] overflow-y-auto">
           {loading ? (
             <div className="space-y-3 animate-pulse">
-              {[...Array(6)].map((_, i) => <div key={i} className="h-5 bg-slate-700/60 rounded" />)}
+              {[...Array(6)].map((_, i) => <div key={i} className="h-5 bg-surface-3/60 rounded" />)}
             </div>
           ) : err ? (
             <div className="flex items-center gap-2 text-red-400 bg-red-500/10 border border-red-500/20 rounded-xl px-4 py-3 text-sm">
@@ -354,7 +354,7 @@ function TransactionDetailModal({ id, onClose }: { id: string; onClose: () => vo
 
               {/* User */}
               {detail.userId && (
-                <div className="flex items-center justify-between bg-slate-800/60 border border-slate-700/50 rounded-xl px-4 py-3">
+                <div className="flex items-center justify-between bg-surface-2/60 border border-line/50 rounded-xl px-4 py-3">
                   <div>
                     <p className="text-slate-200 text-sm font-medium">{detail.userId.firstName} {detail.userId.lastName}</p>
                     <p className="text-slate-500 text-xs">{detail.userId.phone?.number} {detail.userId.email?.address ? `· ${detail.userId.email.address}` : ''}</p>
@@ -386,7 +386,7 @@ function TransactionDetailModal({ id, onClose }: { id: string; onClose: () => vo
               {ledger.length > 0 && (
                 <div>
                   <p className="text-slate-500 text-xs font-semibold uppercase tracking-wide mb-2">Ledger Trail</p>
-                  <div className="bg-slate-800/60 border border-slate-700/50 rounded-xl divide-y divide-slate-700/40">
+                  <div className="bg-surface-2/60 border border-line/50 rounded-xl divide-y divide-line/40">
                     {ledger.map((l) => (
                       <div key={l._id} className="flex items-center justify-between gap-4 px-4 py-2.5 text-sm">
                         <div>
@@ -412,7 +412,7 @@ function TransactionDetailModal({ id, onClose }: { id: string; onClose: () => vo
               {metaEntries.length > 0 && (
                 <div>
                   <p className="text-slate-500 text-xs font-semibold uppercase tracking-wide mb-2">Details</p>
-                  <div className="bg-slate-800/60 border border-slate-700/50 rounded-xl divide-y divide-slate-700/40">
+                  <div className="bg-surface-2/60 border border-line/50 rounded-xl divide-y divide-line/40">
                     {metaEntries.map(([key, value]) => (
                       <div key={key} className="flex items-start justify-between gap-4 px-4 py-2.5">
                         <p className="text-slate-500 text-xs flex-shrink-0">{META_LABELS[key] ?? key}</p>
@@ -426,11 +426,11 @@ function TransactionDetailModal({ id, onClose }: { id: string; onClose: () => vo
               {(detail.providerReference || detail.providerStatus || detail.providerResponse != null) && (
                 <div>
                   <p className="text-slate-500 text-xs font-semibold uppercase tracking-wide mb-2">Provider</p>
-                  <div className="bg-slate-800/60 border border-slate-700/50 rounded-xl px-4 py-3 flex flex-col gap-2 text-sm">
+                  <div className="bg-surface-2/60 border border-line/50 rounded-xl px-4 py-3 flex flex-col gap-2 text-sm">
                     {detail.providerReference && <p className="text-slate-300">Ref: <span className="font-mono text-xs">{detail.providerReference}</span></p>}
                     {detail.providerStatus && <p className="text-slate-300">Status: {detail.providerStatus}</p>}
                     {detail.providerResponse != null && (
-                      <pre className="text-slate-400 text-[11px] bg-slate-900 rounded-lg p-3 overflow-x-auto max-h-48 whitespace-pre-wrap break-all">
+                      <pre className="text-slate-400 text-[11px] bg-surface rounded-lg p-3 overflow-x-auto max-h-48 whitespace-pre-wrap break-all">
                         {JSON.stringify(detail.providerResponse, null, 2)}
                       </pre>
                     )}

@@ -77,7 +77,7 @@ export default function AnnouncementsPage() {
       </div>
 
       {/* Compose */}
-      <div className="bg-slate-800/60 border border-slate-700/50 rounded-2xl p-5 mb-6">
+      <div className="bg-surface-2/60 border border-line/50 rounded-2xl p-5 mb-6">
         <div className="flex items-center gap-3 mb-5">
           <div className="w-10 h-10 bg-brand-blue/10 border border-brand-blue/20 rounded-xl flex items-center justify-center flex-shrink-0">
             <Megaphone size={18} className="text-brand-blue" />
@@ -96,7 +96,7 @@ export default function AnnouncementsPage() {
               onChange={(e) => setTitle(e.target.value)}
               placeholder="e.g. Scheduled maintenance tonight"
               maxLength={120}
-              className="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-brand-blue/60 transition-colors"
+              className="w-full bg-surface-2 border border-line rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-brand-blue/60 transition-colors"
             />
           </div>
 
@@ -108,7 +108,7 @@ export default function AnnouncementsPage() {
               placeholder="What do you want users to know?"
               rows={4}
               maxLength={500}
-              className="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-brand-blue/60 transition-colors resize-none"
+              className="w-full bg-surface-2 border border-line rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-brand-blue/60 transition-colors resize-none"
             />
           </div>
 
@@ -123,7 +123,7 @@ export default function AnnouncementsPage() {
                   className={`flex flex-col gap-1.5 text-left px-4 py-3 rounded-xl border transition-colors ${
                     displayType === value
                       ? 'bg-brand-blue/10 border-brand-blue text-white'
-                      : 'bg-slate-800 border-slate-700 text-slate-400 hover:text-white'
+                      : 'bg-surface-2 border-line text-slate-400 hover:text-white'
                   }`}
                 >
                   <Icon size={16} className={displayType === value ? 'text-brand-blue' : 'text-slate-500'} />
@@ -148,19 +148,19 @@ export default function AnnouncementsPage() {
         <p className="text-slate-500 text-sm">{total.toLocaleString()} sent</p>
       </div>
 
-      <div className="bg-slate-800/60 border border-slate-700/50 rounded-2xl overflow-hidden">
-        <div className="hidden lg:grid grid-cols-[140px_1fr_110px_90px_140px] gap-4 px-5 py-3 border-b border-slate-700/50">
+      <div className="bg-surface-2/60 border border-line/50 rounded-2xl overflow-hidden">
+        <div className="hidden lg:grid grid-cols-[140px_1fr_110px_90px_140px] gap-4 px-5 py-3 border-b border-line/50">
           {['Date', 'Title', 'Type', 'Reach', 'Sent by'].map((h) => (
             <p key={h} className="text-slate-500 text-xs font-semibold uppercase tracking-wide">{h}</p>
           ))}
         </div>
 
         {loading && (
-          <div className="divide-y divide-slate-700/30">
+          <div className="divide-y divide-line/30">
             {[...Array(4)].map((_, i) => (
               <div key={i} className="px-5 py-3 flex gap-4 animate-pulse">
-                <div className="h-3 bg-slate-700 rounded w-24" />
-                <div className="h-3 bg-slate-700/60 rounded flex-1" />
+                <div className="h-3 bg-surface-3 rounded w-24" />
+                <div className="h-3 bg-surface-3/60 rounded flex-1" />
               </div>
             ))}
           </div>
@@ -175,7 +175,7 @@ export default function AnnouncementsPage() {
 
         {!loading && rows.map((row) => (
           <div key={row._id}
-            className="grid grid-cols-1 lg:grid-cols-[140px_1fr_110px_90px_140px] gap-1 lg:gap-4 items-center px-5 py-3.5 border-b border-slate-700/30">
+            className="grid grid-cols-1 lg:grid-cols-[140px_1fr_110px_90px_140px] gap-1 lg:gap-4 items-center px-5 py-3.5 border-b border-line/30">
             <p className="text-slate-500 text-xs">
               {new Date(row.createdAt).toLocaleDateString('en-NG', { day: 'numeric', month: 'short' })}
               {' '}
@@ -188,7 +188,7 @@ export default function AnnouncementsPage() {
             <span className={`w-fit text-[10px] font-bold uppercase tracking-wide px-2 py-1 rounded-full border ${
               row.displayType === 'popup'
                 ? 'bg-purple-500/15 text-purple-400 border-purple-500/30'
-                : 'bg-slate-600/20 text-slate-400 border-slate-600/40'
+                : 'bg-slate-600/20 text-slate-400 border-line-2/40'
             }`}>
               {row.displayType === 'popup' ? 'Pop-up' : 'Notification'}
             </span>
@@ -205,11 +205,11 @@ export default function AnnouncementsPage() {
           <p className="text-slate-500 text-sm">Page {page} of {pages} · {total.toLocaleString()} sent</p>
           <div className="flex gap-2">
             <button onClick={() => setPage((p) => p - 1)} disabled={page === 1}
-              className="flex items-center gap-1 text-sm px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
+              className="flex items-center gap-1 text-sm px-3 py-2 rounded-lg bg-surface-2 border border-line text-slate-300 hover:bg-surface-3 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
               <ChevronLeft size={15} /> Prev
             </button>
             <button onClick={() => setPage((p) => p + 1)} disabled={page === pages}
-              className="flex items-center gap-1 text-sm px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
+              className="flex items-center gap-1 text-sm px-3 py-2 rounded-lg bg-surface-2 border border-line text-slate-300 hover:bg-surface-3 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
               Next <ChevronRight size={15} />
             </button>
           </div>

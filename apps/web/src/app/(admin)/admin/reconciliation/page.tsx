@@ -4,6 +4,9 @@ import toast from 'react-hot-toast';
 import { AlertTriangle, RefreshCw, Wallet, Landmark, BookOpen, PiggyBank, ChevronLeft, ChevronRight, Check, X } from 'lucide-react';
 import { adminApi } from '@/lib/api';
 import { formatNGN } from '@/lib/utils';
+import { AdminCard } from '@/components/admin/AdminCard';
+import { AdminInput, AdminSelect } from '@/components/admin/AdminInput';
+import { AdminBadge } from '@/components/admin/AdminBadge';
 import type { AdminTransactionRow, AdminLedgerEntry, AdminSavingsLockRow } from '@/types';
 
 type Tab = 'deposits' | 'withdrawals' | 'ledger' | 'savings';
@@ -36,7 +39,7 @@ export default function ReconciliationPage() {
         </p>
       </div>
 
-      <div className="flex gap-2 mb-5 border-b border-slate-800">
+      <div className="flex gap-2 mb-5 border-b border-line">
         {TABS.map(({ id, label, icon: Icon }) => (
           <button key={id} onClick={() => setTab(id)}
             className={`flex items-center gap-2 px-4 py-2.5 text-sm font-semibold border-b-2 transition-colors ${
@@ -102,14 +105,14 @@ function StuckDeposits() {
       count={rows.length}
       countLabel="stuck deposit"
     >
-      <div className="hidden lg:grid grid-cols-[110px_1fr_110px_90px_100px_1fr] gap-4 px-5 py-3 border-b border-slate-700/50">
+      <div className="hidden lg:grid grid-cols-[110px_1fr_110px_90px_100px_1fr] gap-4 px-5 py-3 border-b border-line/50">
         {['Age', 'User', 'Amount', 'Provider', 'Ref', ''].map((h) => (
           <p key={h} className="text-slate-500 text-xs font-semibold uppercase tracking-wide">{h}</p>
         ))}
       </div>
       {rows.map((tx) => (
         <div key={tx._id}
-          className="grid grid-cols-1 lg:grid-cols-[110px_1fr_110px_90px_100px_1fr] gap-1 lg:gap-4 items-center px-5 py-3.5 border-b border-slate-700/30">
+          className="grid grid-cols-1 lg:grid-cols-[110px_1fr_110px_90px_100px_1fr] gap-1 lg:gap-4 items-center px-5 py-3.5 border-b border-line/30">
           <p className="text-yellow-400 text-xs font-semibold">{ageLabel(tx.createdAt)}</p>
           <div className="min-w-0">
             {tx.userId ? (
@@ -124,12 +127,12 @@ function StuckDeposits() {
           <p className="text-slate-600 text-xs font-mono truncate">{tx.reference.slice(-10)}</p>
           <div className="flex items-center gap-2">
             {tx.meta?.provider === 'paystack' && (
-              <input
+              <AdminInput
                 type="text"
                 placeholder="Paystack txn ID (if ref lookup fails)"
                 value={txnIds[tx._id] ?? ''}
                 onChange={(e) => setTxnIds((m) => ({ ...m, [tx._id]: e.target.value }))}
-                className="min-w-0 flex-1 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-brand-blue/60"
+                className="min-w-0 flex-1 rounded-lg px-2.5 py-2 text-xs"
               />
             )}
             <button onClick={() => reconcile(tx._id)} disabled={reconcilingId === tx._id}
@@ -208,7 +211,7 @@ function PendingWithdrawals() {
       countLabel="pending withdrawal"
     >
       {rows.map((tx) => (
-        <div key={tx._id} className="px-5 py-4 border-b border-slate-700/30">
+        <div key={tx._id} className="px-5 py-4 border-b border-line/30">
           <div className="flex items-start justify-between gap-4 flex-wrap">
             <div className="min-w-0">
               <p className="text-yellow-400 text-xs font-semibold mb-1">{ageLabel(tx.createdAt)}</p>
@@ -226,7 +229,7 @@ function PendingWithdrawals() {
             </div>
           </div>
 
-          <div className="mt-3 bg-slate-900/60 border border-slate-700/40 rounded-xl px-4 py-3">
+          <div className="mt-3 bg-surface-2/60 border border-line/40 rounded-xl px-4 py-3">
             <p className="text-slate-500 text-xs font-semibold uppercase tracking-widest mb-1">To this account</p>
             <p className="text-white font-bold">{tx.meta?.counterpartyName ?? '—'}</p>
             <p className="text-slate-300 text-sm">{tx.meta?.bankName} · {tx.meta?.accountNumber}</p>
@@ -234,13 +237,13 @@ function PendingWithdrawals() {
 
           {rejectingId === tx._id ? (
             <div className="mt-3 flex gap-2">
-              <input
+              <AdminInput
                 type="text"
                 autoFocus
                 placeholder="Reason for rejection (optional)…"
                 value={rejectReason}
                 onChange={(e) => setRejectReason(e.target.value)}
-                className="flex-1 bg-slate-700 border border-slate-600 rounded-xl px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-brand-blue/60"
+                className="flex-1"
               />
               <button onClick={() => submitReject(tx._id)} disabled={busyId === tx._id}
                 className="px-4 py-2 rounded-xl text-sm font-semibold bg-red-500/20 border border-red-500/30 text-red-400 hover:bg-red-500/30 disabled:opacity-50 transition-colors">
@@ -296,15 +299,15 @@ function LedgerTab() {
 
   return (
     <>
-      <div className="bg-slate-800/60 border border-slate-700/50 rounded-2xl p-4 mb-5">
-        <input
+      <AdminCard className="p-4 mb-5">
+        <AdminInput
           type="text"
           placeholder="Search by description…"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="w-full bg-slate-700 border border-slate-600 rounded-xl px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-brand-blue/60"
+          className="w-full"
         />
-      </div>
+      </AdminCard>
 
       <Panel
         loading={loading}
@@ -316,14 +319,14 @@ function LedgerTab() {
         count={total}
         countLabel="entry"
       >
-        <div className="hidden lg:grid grid-cols-[140px_1fr_80px_100px_110px_110px_1fr] gap-4 px-5 py-3 border-b border-slate-700/50">
+        <div className="hidden lg:grid grid-cols-[140px_1fr_80px_100px_110px_110px_1fr] gap-4 px-5 py-3 border-b border-line/50">
           {['Date', 'User', 'Entry', 'Amount', 'Before', 'After', 'Description'].map((h) => (
             <p key={h} className="text-slate-500 text-xs font-semibold uppercase tracking-wide">{h}</p>
           ))}
         </div>
         {rows.map((l) => (
           <div key={l._id}
-            className="grid grid-cols-1 lg:grid-cols-[140px_1fr_80px_100px_110px_110px_1fr] gap-1 lg:gap-4 items-center px-5 py-3.5 border-b border-slate-700/30">
+            className="grid grid-cols-1 lg:grid-cols-[140px_1fr_80px_100px_110px_110px_1fr] gap-1 lg:gap-4 items-center px-5 py-3.5 border-b border-line/30">
             <p className="text-slate-500 text-xs">
               {new Date(l.createdAt).toLocaleDateString('en-NG', { day: 'numeric', month: 'short' })}
               {' '}
@@ -350,11 +353,11 @@ function LedgerTab() {
           <p className="text-slate-500 text-sm">Page {page} of {pages} · {total.toLocaleString()} entries</p>
           <div className="flex gap-2">
             <button onClick={() => setPage((p) => p - 1)} disabled={page === 1}
-              className="flex items-center gap-1 text-sm px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
+              className="flex items-center gap-1 text-sm px-3 py-2 rounded-lg bg-surface-2 border border-line text-slate-300 hover:bg-surface-3 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
               <ChevronLeft size={15} /> Prev
             </button>
             <button onClick={() => setPage((p) => p + 1)} disabled={page === pages}
-              className="flex items-center gap-1 text-sm px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
+              className="flex items-center gap-1 text-sm px-3 py-2 rounded-lg bg-surface-2 border border-line text-slate-300 hover:bg-surface-3 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
               Next <ChevronRight size={15} />
             </button>
           </div>
@@ -393,18 +396,17 @@ function SavingsTab() {
 
   return (
     <>
-      <div className="bg-slate-800/60 border border-slate-700/50 rounded-2xl p-4 mb-5 flex items-center justify-between flex-wrap gap-3">
+      <AdminCard className="p-4 mb-5 flex items-center justify-between flex-wrap gap-3">
         <div>
           <p className="text-slate-500 text-xs font-semibold uppercase tracking-widest">Total locked (active)</p>
           <p className="text-white text-xl font-black mt-0.5">{formatNGN(totalLocked)}</p>
         </div>
-        <select value={status} onChange={(e) => setStatus(e.target.value)}
-          className="bg-slate-700 border border-slate-600 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-brand-blue/60">
+        <AdminSelect value={status} onChange={(e) => setStatus(e.target.value)}>
           <option value="">All statuses</option>
           <option value="active">Active</option>
           <option value="withdrawn">Withdrawn</option>
-        </select>
-      </div>
+        </AdminSelect>
+      </AdminCard>
 
       <Panel
         loading={loading}
@@ -416,14 +418,14 @@ function SavingsTab() {
         count={total}
         countLabel="lock"
       >
-        <div className="hidden lg:grid grid-cols-[1fr_1fr_110px_90px_120px_120px] gap-4 px-5 py-3 border-b border-slate-700/50">
+        <div className="hidden lg:grid grid-cols-[1fr_1fr_110px_90px_120px_120px] gap-4 px-5 py-3 border-b border-line/50">
           {['User', 'Goal', 'Amount', 'Status', 'Started', 'Matures'].map((h) => (
             <p key={h} className="text-slate-500 text-xs font-semibold uppercase tracking-wide">{h}</p>
           ))}
         </div>
         {rows.map((lock) => (
           <div key={lock._id}
-            className="grid grid-cols-1 lg:grid-cols-[1fr_1fr_110px_90px_120px_120px] gap-1 lg:gap-4 items-center px-5 py-3.5 border-b border-slate-700/30">
+            className="grid grid-cols-1 lg:grid-cols-[1fr_1fr_110px_90px_120px_120px] gap-1 lg:gap-4 items-center px-5 py-3.5 border-b border-line/30">
             <div className="min-w-0">
               {lock.userId ? (
                 <>
@@ -434,11 +436,9 @@ function SavingsTab() {
             </div>
             <p className="text-slate-300 text-sm truncate">{lock.name}</p>
             <p className="text-white text-sm font-semibold">{formatNGN(lock.amount)}</p>
-            <span className={`text-xs px-2 py-0.5 rounded-full border font-medium inline-flex w-fit ${
-              lock.status === 'active' ? 'bg-yellow-500/10 text-yellow-400 border-yellow-500/20' : 'bg-slate-500/10 text-slate-400 border-slate-500/20'
-            }`}>
+            <AdminBadge tone={lock.status === 'active' ? 'warning' : 'neutral'} className="inline-flex w-fit">
               {lock.status}
-            </span>
+            </AdminBadge>
             <p className="text-slate-500 text-xs">{new Date(lock.startDate).toLocaleDateString('en-NG', { day: 'numeric', month: 'short' })}</p>
             <p className="text-slate-500 text-xs">{new Date(lock.maturityDate).toLocaleDateString('en-NG', { day: 'numeric', month: 'short' })}</p>
           </div>
@@ -450,11 +450,11 @@ function SavingsTab() {
           <p className="text-slate-500 text-sm">Page {page} of {pages} · {total.toLocaleString()} locks</p>
           <div className="flex gap-2">
             <button onClick={() => setPage((p) => p - 1)} disabled={page === 1}
-              className="flex items-center gap-1 text-sm px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
+              className="flex items-center gap-1 text-sm px-3 py-2 rounded-lg bg-surface-2 border border-line text-slate-300 hover:bg-surface-3 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
               <ChevronLeft size={15} /> Prev
             </button>
             <button onClick={() => setPage((p) => p + 1)} disabled={page === pages}
-              className="flex items-center gap-1 text-sm px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
+              className="flex items-center gap-1 text-sm px-3 py-2 rounded-lg bg-surface-2 border border-line text-slate-300 hover:bg-surface-3 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
               Next <ChevronRight size={15} />
             </button>
           </div>
@@ -488,14 +488,14 @@ function Panel({
         </div>
       )}
 
-      <div className="bg-slate-800/60 border border-slate-700/50 rounded-2xl overflow-hidden">
+      <AdminCard className="overflow-hidden">
         {loading && (
-          <div className="divide-y divide-slate-700/30">
+          <div className="divide-y divide-line/30">
             {[...Array(5)].map((_, i) => (
               <div key={i} className="px-5 py-3 flex gap-4 animate-pulse">
-                <div className="h-3 bg-slate-700 rounded w-24" />
-                <div className="h-3 bg-slate-700/60 rounded flex-1" />
-                <div className="h-3 bg-slate-700/40 rounded w-16" />
+                <div className="h-3 bg-surface-3 rounded w-24" />
+                <div className="h-3 bg-surface-3/60 rounded flex-1" />
+                <div className="h-3 bg-surface-3/40 rounded w-16" />
               </div>
             ))}
           </div>
@@ -509,7 +509,7 @@ function Panel({
         )}
 
         {!loading && !empty && children}
-      </div>
+      </AdminCard>
     </>
   );
 }

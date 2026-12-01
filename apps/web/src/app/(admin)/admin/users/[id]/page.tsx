@@ -39,7 +39,7 @@ const TX_TYPE_LABEL: Record<string, string> = {
 
 function InfoRow({ label, value }: { label: string; value: React.ReactNode }) {
   return (
-    <div className="flex items-center justify-between py-3 border-b border-slate-700/40 last:border-0">
+    <div className="flex items-center justify-between py-3 border-b border-line/40 last:border-0">
       <p className="text-slate-500 text-sm">{label}</p>
       <div className="text-slate-200 text-sm font-medium text-right">{value}</div>
     </div>
@@ -118,7 +118,7 @@ export default function AdminUserDetailPage() {
 
   if (loading) return (
     <div className="p-8 space-y-4">
-      {[...Array(5)].map((_, i) => <div key={i} className="h-20 bg-slate-800/40 rounded-2xl animate-pulse" />)}
+      {[...Array(5)].map((_, i) => <div key={i} className="h-20 bg-surface-2/40 rounded-2xl animate-pulse" />)}
     </div>
   );
 
@@ -152,7 +152,7 @@ export default function AdminUserDetailPage() {
             <span className={`text-xs px-2 py-0.5 rounded-full border font-medium ${STATUS_BADGE[user.status] ?? ''}`}>
               {user.status === 'pending_kyc' ? 'Pending KYC' : user.status}
             </span>
-            <span className="text-xs px-2 py-0.5 rounded-full bg-slate-700 text-slate-300 font-medium">
+            <span className="text-xs px-2 py-0.5 rounded-full bg-surface-3 text-slate-300 font-medium">
               {user.role}
             </span>
           </div>
@@ -165,7 +165,7 @@ export default function AdminUserDetailPage() {
         <div className="lg:col-span-2 space-y-5">
 
           {/* Contact info */}
-          <div className="bg-slate-800/60 border border-slate-700/50 rounded-2xl p-5">
+          <div className="bg-surface-2/60 border border-line/50 rounded-2xl p-5">
             <p className="text-slate-400 text-xs font-semibold uppercase tracking-widest mb-2">Contact</p>
             <InfoRow label="Phone"
               value={
@@ -196,7 +196,7 @@ export default function AdminUserDetailPage() {
           </div>
 
           {/* Recent transactions */}
-          <div className="bg-slate-800/60 border border-slate-700/50 rounded-2xl overflow-hidden">
+          <div className="bg-surface-2/60 border border-line/50 rounded-2xl overflow-hidden">
             <div className="flex items-center justify-between px-5 pt-5 pb-3">
               <p className="text-slate-400 text-xs font-semibold uppercase tracking-widest">Recent transactions</p>
               <a href={`/admin/transactions?userId=${user._id}`}
@@ -209,7 +209,7 @@ export default function AdminUserDetailPage() {
               <p className="text-slate-600 text-sm px-5 pb-5">No transactions yet.</p>
             )}
 
-            <div className="divide-y divide-slate-700/30">
+            <div className="divide-y divide-line/30">
               {recentTx.map((tx) => (
                 <div key={tx._id} className="flex items-center gap-3 px-5 py-3">
                   <div className={`w-2 h-2 rounded-full shrink-0 ${tx.status === 'success' ? 'bg-green-500' : tx.status === 'failed' ? 'bg-red-500' : 'bg-yellow-500'}`} />
@@ -233,7 +233,7 @@ export default function AdminUserDetailPage() {
         <div className="space-y-5">
 
           {/* Wallet */}
-          <div className="bg-slate-800/60 border border-slate-700/50 rounded-2xl p-5">
+          <div className="bg-surface-2/60 border border-line/50 rounded-2xl p-5">
             <div className="flex items-center gap-2 mb-3">
               <Wallet size={15} className="text-slate-400" />
               <p className="text-slate-400 text-xs font-semibold uppercase tracking-widest">Wallet</p>
@@ -241,8 +241,8 @@ export default function AdminUserDetailPage() {
             {wallet ? (
               <>
                 <p className="text-white text-2xl font-black mb-1">{formatNGN(wallet.balance)}</p>
-                <span className="text-xs bg-slate-700 text-slate-300 px-2 py-0.5 rounded-full">{wallet.tier}</span>
-                <div className="mt-4 space-y-2 pt-3 border-t border-slate-700/40">
+                <span className="text-xs bg-surface-3 text-slate-300 px-2 py-0.5 rounded-full">{wallet.tier}</span>
+                <div className="mt-4 space-y-2 pt-3 border-t border-line/40">
                   <div className="flex justify-between text-sm">
                     <span className="text-slate-500">Total funded</span>
                     <span className="text-slate-200">{formatNGN(wallet.totalFunded)}</span>
@@ -263,7 +263,7 @@ export default function AdminUserDetailPage() {
           </div>
 
           {/* Actions */}
-          <div className="bg-slate-800/60 border border-slate-700/50 rounded-2xl p-5 space-y-3">
+          <div className="bg-surface-2/60 border border-line/50 rounded-2xl p-5 space-y-3">
             <p className="text-slate-400 text-xs font-semibold uppercase tracking-widest mb-1">Actions</p>
 
             {/* Status */}
@@ -277,7 +277,7 @@ export default function AdminUserDetailPage() {
                     className={`text-xs px-2 py-1.5 rounded-lg font-medium transition-all disabled:opacity-40 disabled:cursor-not-allowed border ${
                       user.status === s
                         ? STATUS_BADGE[s]
-                        : 'border-slate-700 text-slate-400 hover:bg-slate-700 hover:text-white'
+                        : 'border-line text-slate-400 hover:bg-surface-3 hover:text-white'
                     }`}>
                     {s === 'pending_kyc' ? 'KYC' : s}
                   </button>
@@ -292,7 +292,7 @@ export default function AdminUserDetailPage() {
                 value={user.role}
                 onChange={(e) => changeRole(e.target.value)}
                 disabled={actionLoading}
-                className="w-full bg-slate-700 border border-slate-600 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-brand-blue/60 disabled:opacity-40">
+                className="w-full bg-surface-3 border border-line-2 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-brand-blue/60 disabled:opacity-40">
                 <option value="customer">Customer</option>
                 <option value="agent">Agent</option>
                 <option value="sub_agent">Sub-agent</option>
@@ -334,7 +334,7 @@ export default function AdminUserDetailPage() {
           </div>
 
           {/* Notify user */}
-          <div className="bg-slate-800/60 border border-slate-700/50 rounded-2xl p-5">
+          <div className="bg-surface-2/60 border border-line/50 rounded-2xl p-5">
             <button
               onClick={() => setNotifyOpen((v) => !v)}
               className="w-full flex items-center justify-between text-slate-400 text-xs font-semibold uppercase tracking-widest">
@@ -349,14 +349,14 @@ export default function AdminUserDetailPage() {
                   onChange={(e) => setNotifyTitle(e.target.value)}
                   placeholder="Title"
                   maxLength={120}
-                  className="w-full bg-slate-700 border border-slate-600 rounded-lg px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-brand-blue/60"
+                  className="w-full bg-surface-3 border border-line-2 rounded-lg px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-brand-blue/60"
                 />
                 <textarea
                   value={notifyBody}
                   onChange={(e) => setNotifyBody(e.target.value)}
                   placeholder="Message — sent as an in-app notification and, if they have an email on file, an email too."
                   rows={4}
-                  className="w-full bg-slate-700 border border-slate-600 rounded-lg px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-brand-blue/60 resize-none"
+                  className="w-full bg-surface-3 border border-line-2 rounded-lg px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-brand-blue/60 resize-none"
                 />
                 <button
                   onClick={sendNotification}

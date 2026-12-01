@@ -19,7 +19,7 @@ const TIER_LABELS: Record<keyof BonusByTier, string> = {
 
 function SettingsCard({ icon: Icon, title, sub, children }: { icon: typeof Gift; title: string; sub: string; children: React.ReactNode }) {
   return (
-    <div className="bg-slate-800/60 border border-slate-700/50 rounded-2xl p-5">
+    <div className="bg-surface-2/60 border border-line/50 rounded-2xl p-5">
       <div className="flex items-center gap-3 mb-5">
         <div className="w-10 h-10 bg-brand-blue/10 border border-brand-blue/20 rounded-xl flex items-center justify-center flex-shrink-0">
           <Icon size={18} className="text-brand-blue" />
@@ -63,7 +63,7 @@ function ReferralBonusCard() {
     <SettingsCard icon={Gift} title="Referral Bonus by Tier" sub="Paid to the referrer when their referee completes their first successful transaction.">
       {loading ? (
         <div className="space-y-3 animate-pulse">
-          {[...Array(3)].map((_, i) => <div key={i} className="h-11 bg-slate-700/50 rounded-xl" />)}
+          {[...Array(3)].map((_, i) => <div key={i} className="h-11 bg-surface-3/50 rounded-xl" />)}
         </div>
       ) : (
         <div className="flex flex-col gap-4">
@@ -78,7 +78,7 @@ function ReferralBonusCard() {
                   type="number" min={0} step="1"
                   value={values[tier]}
                   onChange={(e) => setValues((v) => ({ ...v, [tier]: Number(e.target.value) }))}
-                  className="w-full bg-slate-800 border border-slate-700 rounded-xl pl-8 pr-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-brand-blue/60 transition-colors"
+                  className="w-full bg-surface-2 border border-line rounded-xl pl-8 pr-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-brand-blue/60 transition-colors"
                 />
               </div>
             </div>
@@ -124,7 +124,7 @@ function CashbackCard() {
     <SettingsCard icon={Percent} title="Cashback Rate" sub="Percent of each VTU purchase credited back to the buyer's wallet. Set to 0 to turn off.">
       {loading ? (
         <div className="space-y-3 animate-pulse">
-          {[...Array(2)].map((_, i) => <div key={i} className="h-11 bg-slate-700/50 rounded-xl" />)}
+          {[...Array(2)].map((_, i) => <div key={i} className="h-11 bg-surface-3/50 rounded-xl" />)}
         </div>
       ) : (
         <div className="flex flex-col gap-4">
@@ -135,7 +135,7 @@ function CashbackCard() {
                 type="number" min={0} max={100} step="0.1"
                 value={values.customer}
                 onChange={(e) => setValues((v) => ({ ...v, customer: Number(e.target.value) }))}
-                className="w-full bg-slate-800 border border-slate-700 rounded-xl pl-4 pr-8 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-brand-blue/60 transition-colors"
+                className="w-full bg-surface-2 border border-line rounded-xl pl-4 pr-8 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-brand-blue/60 transition-colors"
               />
               <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-500 text-sm">%</span>
             </div>
@@ -147,7 +147,7 @@ function CashbackCard() {
                 type="number" min={0} max={100} step="0.1"
                 value={values.agent}
                 onChange={(e) => setValues((v) => ({ ...v, agent: Number(e.target.value) }))}
-                className="w-full bg-slate-800 border border-slate-700 rounded-xl pl-4 pr-8 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-brand-blue/60 transition-colors"
+                className="w-full bg-surface-2 border border-line rounded-xl pl-4 pr-8 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-brand-blue/60 transition-colors"
               />
               <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-500 text-sm">%</span>
             </div>
@@ -193,7 +193,7 @@ function EsimPricingCard() {
     <SettingsCard icon={Wifi} title="eSIM Pricing" sub="The USD→NGN rate and markup applied on top of eSIM Access's raw cost — both are where eSIM margin comes from.">
       {loading ? (
         <div className="space-y-3 animate-pulse">
-          {[...Array(2)].map((_, i) => <div key={i} className="h-11 bg-slate-700/50 rounded-xl" />)}
+          {[...Array(2)].map((_, i) => <div key={i} className="h-11 bg-surface-3/50 rounded-xl" />)}
         </div>
       ) : (
         <div className="flex flex-col gap-4">
@@ -205,7 +205,7 @@ function EsimPricingCard() {
                 type="number" min={1} step="1"
                 value={values.usdToNgnRate}
                 onChange={(e) => setValues((v) => ({ ...v, usdToNgnRate: Number(e.target.value) }))}
-                className="w-full bg-slate-800 border border-slate-700 rounded-xl pl-8 pr-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-brand-blue/60 transition-colors"
+                className="w-full bg-surface-2 border border-line rounded-xl pl-8 pr-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-brand-blue/60 transition-colors"
               />
             </div>
           </div>
@@ -216,7 +216,7 @@ function EsimPricingCard() {
                 type="number" min={0} step="0.5"
                 value={values.markupPercent}
                 onChange={(e) => setValues((v) => ({ ...v, markupPercent: Number(e.target.value) }))}
-                className="w-full bg-slate-800 border border-slate-700 rounded-xl pl-4 pr-8 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-brand-blue/60 transition-colors"
+                className="w-full bg-surface-2 border border-line rounded-xl pl-4 pr-8 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-brand-blue/60 transition-colors"
               />
               <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-500 text-sm">%</span>
             </div>
@@ -259,7 +259,7 @@ function SignupBonusCard() {
   return (
     <SettingsCard icon={UserPlus} title="Signup Bonus" sub="Paid to a new user (who registered with a referral code) once their first qualifying purchase lands — not instantly at signup, to prevent bonus farming. Set to 0 to disable.">
       {loading ? (
-        <div className="h-11 bg-slate-700/50 rounded-xl animate-pulse" />
+        <div className="h-11 bg-surface-3/50 rounded-xl animate-pulse" />
       ) : (
         <div className="flex flex-col gap-4">
           <div className="relative">
@@ -268,7 +268,7 @@ function SignupBonusCard() {
               type="number" min={0} step="1"
               value={amount}
               onChange={(e) => setAmount(Number(e.target.value))}
-              className="w-full bg-slate-800 border border-slate-700 rounded-xl pl-8 pr-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-brand-blue/60 transition-colors"
+              className="w-full bg-surface-2 border border-line rounded-xl pl-8 pr-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-brand-blue/60 transition-colors"
             />
           </div>
           <button onClick={onSave} disabled={saving}
@@ -326,7 +326,7 @@ const STATUS_OPTIONS: { value: FeatureStatus; label: string }[] = [
 const STATUS_PILL: Record<FeatureStatus, string> = {
   live: 'bg-green-500/15 text-green-400 border-green-500/30',
   coming_soon: 'bg-amber-500/15 text-amber-400 border-amber-500/30',
-  hidden: 'bg-slate-600/20 text-slate-400 border-slate-600/40',
+  hidden: 'bg-slate-600/20 text-slate-400 border-line-2/40',
 };
 
 function FeatureFlagsCard({ title, sub, keys }: { title: string; sub: string; keys: (keyof FeatureFlags)[] }) {
@@ -359,12 +359,12 @@ function FeatureFlagsCard({ title, sub, keys }: { title: string; sub: string; ke
     <SettingsCard icon={Eye} title={title} sub={sub}>
       {loading ? (
         <div className="space-y-3 animate-pulse">
-          {keys.map((k) => <div key={k} className="h-16 bg-slate-700/50 rounded-xl" />)}
+          {keys.map((k) => <div key={k} className="h-16 bg-surface-3/50 rounded-xl" />)}
         </div>
       ) : (
         <div className="flex flex-col gap-2">
           {keys.map((key) => (
-            <div key={key} className="flex flex-col gap-2.5 px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl">
+            <div key={key} className="flex flex-col gap-2.5 px-4 py-3 bg-surface-2 border border-line rounded-xl">
               <div className="flex items-center justify-between gap-4">
                 <div className="min-w-0">
                   <p className="text-white text-sm font-semibold">{FEATURE_LABELS[key].label}</p>
@@ -383,7 +383,7 @@ function FeatureFlagsCard({ title, sub, keys }: { title: string; sub: string; ke
                     className={`flex-1 text-xs font-semibold py-1.5 rounded-lg border transition-colors disabled:opacity-50 ${
                       flags[key] === opt.value
                         ? 'bg-brand-blue border-brand-blue text-white'
-                        : 'bg-slate-900 border-slate-700 text-slate-400 hover:text-white'
+                        : 'bg-surface border-line text-slate-400 hover:text-white'
                     }`}
                   >
                     {opt.label}

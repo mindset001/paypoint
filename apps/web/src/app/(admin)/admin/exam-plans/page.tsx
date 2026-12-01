@@ -57,7 +57,7 @@ function PlanRow({
   };
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-[1fr_110px_110px_84px_72px] gap-2 lg:gap-3 items-center px-5 py-3.5 border-b border-slate-700/30">
+    <div className="grid grid-cols-1 lg:grid-cols-[1fr_110px_110px_84px_72px] gap-2 lg:gap-3 items-center px-5 py-3.5 border-b border-line/30">
       <div className="min-w-0">
         <p className="text-white text-sm font-medium truncate">{plan.name}</p>
         <p className="text-slate-500 text-xs mt-0.5">
@@ -68,12 +68,12 @@ function PlanRow({
       <input
         type="number" min={0} step="1" placeholder="Customer ₦"
         value={customer} onChange={(e) => setCustomer(e.target.value)}
-        className="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-brand-blue/60 w-full"
+        className="bg-surface-2 border border-line rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-brand-blue/60 w-full"
       />
       <input
         type="number" min={0} step="1" placeholder="Reseller ₦"
         value={agent} onChange={(e) => setAgent(e.target.value)}
-        className="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-brand-blue/60 w-full"
+        className="bg-surface-2 border border-line rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-brand-blue/60 w-full"
       />
       <button onClick={save} disabled={saving}
         className="flex items-center justify-center gap-1.5 bg-brand-blue text-white text-xs font-semibold py-2 rounded-lg hover:bg-blue-700 disabled:opacity-50 transition-colors">
@@ -146,7 +146,7 @@ export default function ExamPlansPage() {
 
       {loading && (
         <div className="mt-6 space-y-4">
-          {[...Array(2)].map((_, i) => <div key={i} className="h-24 bg-slate-800/40 rounded-2xl animate-pulse" />)}
+          {[...Array(2)].map((_, i) => <div key={i} className="h-24 bg-surface-2/40 rounded-2xl animate-pulse" />)}
         </div>
       )}
 
@@ -159,8 +159,8 @@ export default function ExamPlansPage() {
                 <p className="text-white font-bold text-sm">{g.providerName}</p>
                 <span className="text-slate-600 text-xs ml-auto">{g.plans.length} plan{g.plans.length === 1 ? '' : 's'}</span>
               </div>
-              <div className="bg-slate-800/60 border border-slate-700/50 rounded-2xl overflow-hidden">
-                <div className="hidden lg:grid grid-cols-[1fr_110px_110px_84px_72px] gap-3 px-5 py-2.5 border-b border-slate-700/50">
+              <div className="bg-surface-2/60 border border-line/50 rounded-2xl overflow-hidden">
+                <div className="hidden lg:grid grid-cols-[1fr_110px_110px_84px_72px] gap-3 px-5 py-2.5 border-b border-line/50">
                   <p className="text-slate-500 text-xs font-semibold uppercase tracking-wide">Plan</p>
                   <p className="text-slate-500 text-xs font-semibold uppercase tracking-wide">Customer</p>
                   <p className="text-slate-500 text-xs font-semibold uppercase tracking-wide">Reseller</p>

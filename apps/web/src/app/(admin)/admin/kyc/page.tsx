@@ -80,18 +80,18 @@ export default function KycReviewPage() {
       {loading ? (
         <div className="space-y-3">
           {[...Array(3)].map((_, i) => (
-            <div key={i} className="h-24 bg-slate-800/60 border border-slate-700/50 rounded-2xl animate-pulse" />
+            <div key={i} className="h-24 bg-surface-2/60 border border-line/50 rounded-2xl animate-pulse" />
           ))}
         </div>
       ) : rows.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-20 text-center bg-slate-800/60 border border-slate-700/50 rounded-2xl">
+        <div className="flex flex-col items-center justify-center py-20 text-center bg-surface-2/60 border border-line/50 rounded-2xl">
           <ShieldCheck size={36} className="text-slate-600 mb-3" />
           <p className="text-slate-400 font-semibold">No KYC submissions awaiting review</p>
         </div>
       ) : (
         <div className="space-y-4">
           {rows.map((row) => (
-            <div key={row.id} className="bg-slate-800/60 border border-slate-700/50 rounded-2xl p-5">
+            <div key={row.id} className="bg-surface-2/60 border border-line/50 rounded-2xl p-5">
               <div className="flex items-start justify-between gap-4 flex-wrap">
                 <div>
                   <p className="text-slate-500 text-xs font-semibold uppercase tracking-widest mb-1">On account</p>
@@ -112,14 +112,14 @@ export default function KycReviewPage() {
               )}
 
               {rejectingId === row.id ? (
-                <div className="mt-4 pt-4 border-t border-slate-700/40 flex gap-2">
+                <div className="mt-4 pt-4 border-t border-line/40 flex gap-2">
                   <input
                     type="text"
                     autoFocus
                     placeholder="Reason for rejection…"
                     value={rejectReason}
                     onChange={(e) => setRejectReason(e.target.value)}
-                    className="flex-1 bg-slate-700 border border-slate-600 rounded-xl px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-brand-blue/60"
+                    className="flex-1 bg-surface-3 border border-line-2 rounded-xl px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-brand-blue/60"
                   />
                   <button onClick={() => submitReject(row.id)} disabled={busyId === row.id}
                     className="px-4 py-2 rounded-xl text-sm font-semibold bg-red-500/20 border border-red-500/30 text-red-400 hover:bg-red-500/30 disabled:opacity-50 transition-colors">
@@ -131,7 +131,7 @@ export default function KycReviewPage() {
                   </button>
                 </div>
               ) : (
-                <div className="mt-4 pt-4 border-t border-slate-700/40 flex gap-2">
+                <div className="mt-4 pt-4 border-t border-line/40 flex gap-2">
                   <button onClick={() => approve(row.id)} disabled={busyId === row.id}
                     className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold bg-green-500/20 border border-green-500/30 text-green-400 hover:bg-green-500/30 disabled:opacity-50 transition-colors">
                     <Check size={15} /> Approve anyway
