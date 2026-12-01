@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import Image from 'next/image';
+import { PublicFooter } from '@/components/marketing/PublicFooter';
 import {
   Phone, Wifi, Tv, Zap, BookOpen,
   Shield, Clock, Zap as ZapIcon, Star,
@@ -371,48 +372,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ── FOOTER ──────────────────────────────────── */}
-      <footer className="bg-brand-dark border-t border-white/10 px-5 py-12">
-        <div className="max-w-7xl mx-auto">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mb-10">
-            <div className="col-span-2 md:col-span-1">
-              <div className="bg-white rounded-xl px-2.5 py-1.5 inline-block mb-4">
-                <Image src="/icons/wordmark.png" alt="Paycen" width={112} height={29} className="h-[27px] w-auto" />
-              </div>
-              <p className="text-white/40 text-sm leading-relaxed">
-                Nigeria&apos;s fastest digital payments platform. Pay bills, buy airtime and data instantly.
-              </p>
-            </div>
-
-            <div>
-              <p className="text-white/40 text-xs font-semibold uppercase tracking-wide mb-3">Product</p>
-              {['Airtime', 'Data', 'Electricity', 'Cable TV', 'Exam Pins'].map((l) => (
-                <p key={l} className="text-white/60 text-sm py-0.5 hover:text-white/80 cursor-pointer transition-colors">{l}</p>
-              ))}
-            </div>
-
-            <div>
-              <p className="text-white/40 text-xs font-semibold uppercase tracking-wide mb-3">Company</p>
-              {['About', 'Contact', 'Privacy Policy', 'Terms of Use'].map((l) => (
-                <p key={l} className="text-white/60 text-sm py-0.5 hover:text-white/80 cursor-pointer transition-colors">{l}</p>
-              ))}
-            </div>
-
-            <div>
-              <p className="text-white/40 text-xs font-semibold uppercase tracking-wide mb-3">Support</p>
-              {['Help Center', 'API Docs', 'Status', 'Report Issue'].map((l) => (
-                <p key={l} className="text-white/60 text-sm py-0.5 hover:text-white/80 cursor-pointer transition-colors">{l}</p>
-              ))}
-            </div>
-          </div>
-
-          <div className="border-t border-white/10 pt-6 flex flex-col sm:flex-row justify-between gap-2">
-            <p className="text-white/30 text-xs">© {new Date().getFullYear()} Paycen. All rights reserved. Powered by Demlinks Digital Innovations.</p>
-            <p className="text-white/20 text-xs">A digital payments platform operating in Nigeria.</p>
-          </div>
-        </div>
-      </footer>
-
+      <PublicFooter />
     </div>
   );
 }

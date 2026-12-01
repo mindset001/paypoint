@@ -167,7 +167,10 @@ function RegisterContent() {
       </form>
 
       <p className="text-center text-xs text-gray-400 mt-4">
-        By signing up you agree to our Terms & Privacy Policy
+        By signing up you agree to our{' '}
+        <Link href="/terms" className="text-brand-blue font-medium">Terms</Link>
+        {' & '}
+        <Link href="/privacy" className="text-brand-blue font-medium">Privacy Policy</Link>
       </p>
       <p className="text-center text-sm text-gray-500 mt-3">
         Already have an account?{' '}
