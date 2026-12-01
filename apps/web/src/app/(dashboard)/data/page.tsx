@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
 import { motion } from 'framer-motion';
-import { ArrowLeft, Phone as PhoneIcon, UserCircle2, Wifi, Check } from 'lucide-react';
+import { ArrowLeft, Phone as PhoneIcon, UserCircle2, Wifi, Check, AlertTriangle } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { PinInput } from '@/components/ui/PinInput';
@@ -62,14 +62,22 @@ export default function DataPage() {
     dataApi.networks()
       .then((r) => {
         const live: NetworkOption<Network>[] = r.data.data || [];
+        // A network can lose all its catalogs on AidaPay with no warning —
+        // show it greyed out with a banner explaining why, rather than
+        // silently removing it.
         if (live.length > 0) {
           setAvailableNetworks(live);
-          if (!live.some((n) => n.name === network)) setNetwork(live[0].name);
+          if (!live.some((n) => n.name === network && n.available !== false)) {
+            const firstAvailable = live.find((n) => n.available !== false);
+            if (firstAvailable) setNetwork(firstAvailable.name);
+          }
         }
       })
       .catch(() => {});
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const unavailableNetworks = availableNetworks.filter((n) => n.available === false).map((n) => n.name);
 
   // Networks with more than one catalog (e.g. MTN's regular bundles vs
   // FibreX home broadband) need the bundle-type picked before plans make
@@ -174,6 +182,14 @@ export default function DataPage() {
 
       <div className="px-5 -mt-5 pb-8">
         <div className="bg-surface rounded-3xl p-5 shadow-lg shadow-black/5 flex flex-col gap-5">
+          {unavailableNetworks.length > 0 && (
+            <div className="flex items-start gap-2 bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/20 rounded-xl px-3 py-2.5 text-xs text-amber-700 dark:text-amber-400">
+              <AlertTriangle size={14} className="flex-shrink-0 mt-0.5" />
+              <span>
+                {unavailableNetworks.join(', ')} data {unavailableNetworks.length === 1 ? 'is' : 'are'} temporarily unavailable from our provider — please try again later.
+              </span>
+            </div>
+          )}
           <NetworkSelector networks={availableNetworks} value={network} onChange={setNetwork} />
 
           {catalogs.length > 1 && (

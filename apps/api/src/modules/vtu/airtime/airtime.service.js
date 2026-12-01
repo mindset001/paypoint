@@ -13,18 +13,22 @@ const availability = require('../../../services/aidapayAvailability.service');
 
 const NETWORKS = ['MTN', 'Airtel', 'Glo', '9mobile'];
 
-// Networks we support in principle, filtered down to whichever AidaPay
-// actually lists right now — a provider can disappear from their platform
-// with no warning (e.g. MTN airtime during an upstream outage), and showing
-// it as selectable just sets a user up for a debit-then-refund round trip.
+// Every network we support in principle, each flagged with whether AidaPay
+// actually lists it right now — a provider can disappear from their
+// platform with no warning (e.g. MTN airtime during an upstream outage).
+// Always returning the full list (rather than silently dropping the
+// unavailable ones) lets the UI show a banner explaining why a network is
+// greyed out instead of just making it vanish with no explanation.
 // logoUrl comes straight from AidaPay's own provider_image_url — no local
 // asset management, and it's whatever they're actively using for that brand.
 const getAvailableNetworks = async () => {
   const providers = await availability.getProviders(AidaPay.SLUGS.airtime);
   const byName = new Map(providers.map((p) => [p.provider_name?.toLowerCase(), p]));
-  return NETWORKS
-    .filter((n) => byName.has(n.toLowerCase()))
-    .map((n) => ({ name: n, logoUrl: byName.get(n.toLowerCase())?.provider_image_url || null }));
+  return NETWORKS.map((n) => ({
+    name: n,
+    logoUrl: byName.get(n.toLowerCase())?.provider_image_url || null,
+    available: byName.has(n.toLowerCase()),
+  }));
 };
 
 // `amount` is what the recipient actually receives (sent to AidaPay

@@ -2,7 +2,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import toast from 'react-hot-toast';
-import { ArrowLeft, CheckCircle2, XCircle } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, XCircle, AlertTriangle } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { PinInput } from '@/components/ui/PinInput';
 import { Skeleton } from '@/components/ui/Skeleton';
@@ -23,16 +23,20 @@ interface RecipientResult { phone: string; amount: number; status: 'success' | '
 export default function BulkDataPage() {
   const router = useRouter();
   const [network, setNetwork] = useState<Network>('MTN');
-  const [availableNetworks, setAvailableNetworks] = useState<Network[]>(NETWORKS);
+  const [unavailableNetworks, setUnavailableNetworks] = useState<Network[]>([]);
   const [catalogs, setCatalogs] = useState<Catalog[]>([]);
 
   useEffect(() => {
     dataApi.networks()
       .then((r) => {
-        const live: Network[] = (r.data.data || []).map((n: { name: Network }) => n.name);
+        const live: { name: Network; available?: boolean }[] = r.data.data || [];
         if (live.length > 0) {
-          setAvailableNetworks(live);
-          setNetwork((cur) => (live.includes(cur) ? cur : live[0]));
+          const unavailable = live.filter((n) => n.available === false).map((n) => n.name);
+          setUnavailableNetworks(unavailable);
+          setNetwork((cur) => {
+            if (!unavailable.includes(cur)) return cur;
+            return live.find((n) => n.available !== false)?.name ?? cur;
+          });
         }
       })
       .catch(() => {});
@@ -133,16 +137,29 @@ export default function BulkDataPage() {
 
       <div className="px-5 -mt-4 pb-8">
         <div className="bg-surface rounded-3xl p-5 shadow-sm flex flex-col gap-5">
+          {unavailableNetworks.length > 0 && (
+            <div className="flex items-start gap-2 bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/20 rounded-xl px-3 py-2.5 text-xs text-amber-700 dark:text-amber-400">
+              <AlertTriangle size={14} className="flex-shrink-0 mt-0.5" />
+              <span>
+                {unavailableNetworks.join(', ')} data {unavailableNetworks.length === 1 ? 'is' : 'are'} temporarily unavailable from our provider — please try again later.
+              </span>
+            </div>
+          )}
           <div>
             <label className="text-sm font-medium text-ink-muted mb-2 block">Network</label>
             <div className="grid grid-cols-3 gap-2">
-              {availableNetworks.map((n) => (
-                <button key={n} onClick={() => setNetwork(n)}
-                  className={cn('py-2 rounded-xl text-xs font-bold border-2 transition-all',
-                    network === n ? 'border-brand-blue bg-blue-50 dark:bg-blue-500/10 text-brand-blue' : 'border-line text-ink-muted')}>
-                  {n}
-                </button>
-              ))}
+              {NETWORKS.map((n) => {
+                const disabled = unavailableNetworks.includes(n);
+                return (
+                  <button key={n} type="button" onClick={() => !disabled && setNetwork(n)} disabled={disabled}
+                    className={cn('py-2 rounded-xl text-xs font-bold border-2 transition-all',
+                      disabled
+                        ? 'border-line text-ink-muted opacity-40 cursor-not-allowed'
+                        : network === n ? 'border-brand-blue bg-blue-50 dark:bg-blue-500/10 text-brand-blue' : 'border-line text-ink-muted')}>
+                    {n}
+                  </button>
+                );
+              })}
             </div>
           </div>
 

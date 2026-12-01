@@ -53,7 +53,10 @@ const getCatalogs = async (network) => {
   return pool.map(({ key, label }) => ({ key, label }));
 };
 
-// Networks with at least one currently-available catalog. logoUrl is taken
+// Every network we support in principle, each flagged with whether it has
+// at least one currently-available catalog — rather than dropping a network
+// with none, so the UI can show a banner explaining why it's greyed out
+// instead of just making it vanish with no explanation. logoUrl is taken
 // from the network's default (first) catalog's AidaPay provider_image_url —
 // no local asset management, always whatever they're actively using.
 const getAvailableNetworks = async () => {
@@ -68,11 +71,14 @@ const getAvailableNetworks = async () => {
   const results = await Promise.all(
     Object.entries(DATA_CATALOGS).map(async ([network, catalogs]) => {
       const availableCatalogs = await getCatalogs(network);
-      if (availableCatalogs.length === 0) return null;
-      return { name: network, logoUrl: codeToImage.get(catalogs[0].providerCode) || null };
+      return {
+        name: network,
+        logoUrl: codeToImage.get(catalogs[0].providerCode) || null,
+        available: availableCatalogs.length > 0,
+      };
     })
   );
-  return results.filter(Boolean);
+  return results;
 };
 
 const resolveDataProviderCode = (network, catalogKey) => {
