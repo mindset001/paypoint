@@ -183,6 +183,15 @@ const getAidapayOverview = async (req, res) => {
   }
 };
 
+const getDojahOverview = async (req, res) => {
+  try {
+    const data = await adminService.getDojahOverview();
+    return success(res, data, 'Dojah overview fetched');
+  } catch (err) {
+    return error(res, err.message, err.statusCode || 502);
+  }
+};
+
 const getEsimOverview = async (req, res) => {
   try {
     const data = await adminService.getEsimOverview();
@@ -498,6 +507,7 @@ module.exports = {
   notifyUser,
   getAnnouncements,
   getAidapayOverview,
+  getDojahOverview,
   getEsimOverview,
   getEsimPricingSettings,
   updateEsimPricingSettings,

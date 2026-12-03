@@ -105,6 +105,11 @@ export interface EsimOverview {
   lowBalanceThresholdUSD?: number;
 }
 
+export interface DojahOverview {
+  balance: number;
+  lowBalanceThreshold: number;
+}
+
 export interface AdminDataPlanRow {
   planId: string;
   name: string;

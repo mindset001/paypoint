@@ -248,6 +248,8 @@ export const adminApi = {
     api.get('/admin/stats/charts'),
   aidapayOverview: () =>
     api.get('/admin/aidapay/overview'),
+  dojahOverview: () =>
+    api.get('/admin/dojah/overview'),
   esimOverview: () =>
     api.get('/admin/esim/overview'),
   dataPlans: () =>

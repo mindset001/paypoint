@@ -7,6 +7,7 @@ const isAdmin = [authenticate, authorize('admin', 'developer')];
 router.get('/stats',                       ...isAdmin, ctrl.getStats);
 router.get('/stats/charts',                ...isAdmin, ctrl.getChartData);
 router.get('/aidapay/overview',            ...isAdmin, ctrl.getAidapayOverview);
+router.get('/dojah/overview',              ...isAdmin, ctrl.getDojahOverview);
 router.get('/esim/overview',               ...isAdmin, ctrl.getEsimOverview);
 router.get('/settings/esim-pricing',       ...isAdmin, ctrl.getEsimPricingSettings);
 router.patch('/settings/esim-pricing',     ...isAdmin, ctrl.updateEsimPricingSettings);

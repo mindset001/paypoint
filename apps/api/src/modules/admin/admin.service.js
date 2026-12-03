@@ -9,6 +9,7 @@ const Paystack = require('../../providers/paystack/paystack.client');
 const AidaPay = require('../../providers/aidapay/aidapay.client');
 const aidapayMonitor = require('../../services/aidapayMonitor.service');
 const EsimAccess = require('../../providers/esim/esimAccess.client');
+const Dojah = require('../../providers/dojah/dojah.client');
 const esimService = require('../esim/esim.service');
 const audit = require('../../services/audit.service');
 const cashbackService = require('../../services/cashback.service');
@@ -313,6 +314,25 @@ const getEsimOverview = async () => {
     balanceUSD,
     balanceNGNKobo: Math.round(balanceUSD * rate * 100),
     lowBalanceThresholdUSD: ESIM_LOW_BALANCE_USD,
+  };
+};
+
+// ── Dojah account balance ────────────────────────────────────────────────
+//
+// Every BVN/NIN verification call draws down this wallet — unlike
+// AidaPay/eSIM Access, it has no "commission" concept either, just a
+// prepaid balance (confirmed from Dojah's own docs: GET /api/v1/balance
+// returns { entity: { wallet_balance } }, nothing else). A verification
+// lookup is cheap compared to airtime/data float, so the low-balance bar
+// is set much lower than AidaPay's ₦5,000.
+const DOJAH_LOW_BALANCE_KOBO = 100000; // ₦1,000
+
+const getDojahOverview = async () => {
+  const result = await Dojah.getBalance();
+  const balanceNGN = parseFloat(result.entity?.wallet_balance ?? 0);
+  return {
+    balance: Math.round(balanceNGN * 100),
+    lowBalanceThreshold: DOJAH_LOW_BALANCE_KOBO,
   };
 };
 
@@ -943,6 +963,7 @@ module.exports = {
   getAnnouncements,
   getAidapayOverview,
   getEsimOverview,
+  getDojahOverview,
   getEsimPricingSettings,
   updateEsimPricingSettings,
   getDataPlansAdmin,

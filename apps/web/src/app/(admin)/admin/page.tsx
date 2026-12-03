@@ -5,11 +5,11 @@ import {
   ResponsiveContainer, AreaChart, Area, BarChart, Bar, LineChart, Line,
   XAxis, YAxis, CartesianGrid, Tooltip, Legend, Cell,
 } from 'recharts';
-import { Users, ArrowLeftRight, TrendingUp, AlertTriangle, Clock, CheckCircle, XCircle, ChevronRight, Coins, Wallet, Wifi, RefreshCw } from 'lucide-react';
+import { Users, ArrowLeftRight, TrendingUp, AlertTriangle, Clock, CheckCircle, XCircle, ChevronRight, Coins, Wallet, Wifi, ShieldCheck, RefreshCw } from 'lucide-react';
 import { adminApi } from '@/lib/api';
 import { formatNGN, getErrorMessage } from '@/lib/utils';
 import { useAutoRefresh } from '@/hooks/useAutoRefresh';
-import type { AdminStats, AdminChartData, AidapayOverview, EsimOverview } from '@/types';
+import type { AdminStats, AdminChartData, AidapayOverview, EsimOverview, DojahOverview } from '@/types';
 
 function AidapayOverviewCard() {
   const [data, setData] = useState<AidapayOverview | null>(null);
@@ -74,6 +74,75 @@ function AidapayOverviewCard() {
               <AlertTriangle size={15} className="text-red-400 shrink-0" />
               <p className="text-red-300 text-sm">
                 AidaPay balance is low — fund the account or live VTU purchases will start failing.
+              </p>
+            </div>
+          )}
+        </>
+      )}
+    </section>
+  );
+}
+
+// Dojah is a straight prepaid wallet too — every BVN/NIN verification call
+// draws it down, no commission concept, same single-stat shape as eSIM below.
+function DojahOverviewCard() {
+  const [data, setData] = useState<DojahOverview | null>(null);
+  const [err, setErr] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+
+  const load = useCallback(() => {
+    setRefreshing(true);
+    adminApi.dojahOverview()
+      .then((r) => { setData(r.data.data); setErr(''); })
+      .catch((e) => setErr(getErrorMessage(e)))
+      .finally(() => { setLoading(false); setRefreshing(false); });
+  }, []);
+
+  useEffect(() => { load(); }, [load]);
+  useAutoRefresh(load);
+
+  const isLow = !!data && data.balance < data.lowBalanceThreshold;
+
+  return (
+    <section className="mb-8">
+      <div className="flex items-center justify-between mb-3">
+        <p className="text-slate-400 text-xs font-semibold uppercase tracking-widest">Dojah Account</p>
+        <button onClick={load} className="flex items-center gap-2 text-slate-400 hover:text-white text-xs transition-colors">
+          <RefreshCw size={13} className={refreshing ? 'animate-spin' : ''} />
+          Refresh
+        </button>
+      </div>
+
+      {loading && (
+        <div className="grid grid-cols-2 gap-4">
+          <div className="h-24 bg-surface-2/40 rounded-2xl animate-pulse" />
+        </div>
+      )}
+
+      {!loading && err && (
+        <div className="flex items-center gap-2 text-red-400 bg-red-500/10 border border-red-500/20 rounded-xl px-4 py-3 text-sm">
+          <AlertTriangle size={15} className="shrink-0" />
+          Couldn&apos;t reach Dojah: {err}
+        </div>
+      )}
+
+      {!loading && !err && data && (
+        <>
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <StatCard
+              label="Provider Balance"
+              value={formatNGN(data.balance)}
+              sub="BVN/NIN verification"
+              icon={ShieldCheck}
+              color={isLow ? 'bg-red-500/20 text-red-400' : 'bg-violet-500/20 text-violet-400'}
+            />
+          </div>
+          {isLow && (
+            <div className="mt-3 flex items-center gap-2 bg-red-500/10 border border-red-500/20 rounded-xl px-4 py-2.5">
+              <AlertTriangle size={15} className="text-red-400 shrink-0" />
+              <p className="text-red-300 text-sm">
+                Dojah balance is low — fund the account or identity verification will start failing.
               </p>
             </div>
           )}
@@ -290,6 +359,7 @@ export default function AdminOverviewPage() {
       )}
 
       <AidapayOverviewCard />
+      <DojahOverviewCard />
       <EsimOverviewCard />
 
       {/* User stats */}

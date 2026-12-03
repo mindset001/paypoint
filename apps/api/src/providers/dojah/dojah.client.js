@@ -28,4 +28,10 @@ client.interceptors.response.use(
 const lookupNin = (nin) => client.get('/api/v1/kyc/nin', { params: { nin } });
 const lookupBvn = (bvn) => client.get('/api/v1/kyc/bvn/full', { params: { bvn } });
 
-module.exports = { lookupNin, lookupBvn };
+// Every paid Dojah call (BVN/NIN lookups) draws down this wallet balance —
+// surfaced in Admin so a draining balance is caught before verification
+// starts failing. Response shape confirmed from Dojah's own docs:
+// { entity: { wallet_balance: "14132.00" } } — balance is plain Naira.
+const getBalance = () => client.get('/api/v1/balance');
+
+module.exports = { lookupNin, lookupBvn, getBalance };
