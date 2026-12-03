@@ -13,6 +13,15 @@ const STATUS_BADGE: Record<string, string> = {
   pending_kyc: 'bg-yellow-500/10 text-yellow-400 border-yellow-500/20',
 };
 
+// KYC verification tier (0 unverified, 1 NIN, 2 BVN) — distinct from the
+// wallet's own (unrelated) `tier` field shown separately in the Wallet card.
+const TIER_LABEL: Record<0 | 1 | 2, string> = { 0: 'Unverified', 1: 'Tier 1 · NIN', 2: 'Tier 2 · BVN' };
+const TIER_BADGE: Record<0 | 1 | 2, string> = {
+  0: 'bg-surface-3 text-slate-400',
+  1: 'bg-blue-500/10 text-blue-400',
+  2: 'bg-green-500/10 text-green-400',
+};
+
 const TX_STATUS_COLOR: Record<string, string> = {
   success:  'text-green-400',
   failed:   'text-red-400',
@@ -154,6 +163,9 @@ export default function AdminUserDetailPage() {
             </span>
             <span className="text-xs px-2 py-0.5 rounded-full bg-surface-3 text-slate-300 font-medium">
               {user.role}
+            </span>
+            <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${TIER_BADGE[user.kycTier ?? 0]}`}>
+              {TIER_LABEL[user.kycTier ?? 0]}
             </span>
           </div>
         </div>

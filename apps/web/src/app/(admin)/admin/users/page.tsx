@@ -13,6 +13,15 @@ const STATUS_BADGE: Record<string, string> = {
   pending_kyc: 'bg-yellow-500/10 text-yellow-400 border-yellow-500/20',
 };
 
+// KYC verification tier (0 unverified, 1 NIN, 2 BVN) — distinct from the
+// wallet's own (unrelated) `tier` field shown separately below.
+const TIER_LABEL: Record<0 | 1 | 2, string> = { 0: 'Unverified', 1: 'Tier 1 · NIN', 2: 'Tier 2 · BVN' };
+const TIER_BADGE: Record<0 | 1 | 2, string> = {
+  0: 'bg-slate-600/10 text-slate-400',
+  1: 'bg-blue-500/10 text-blue-400',
+  2: 'bg-green-500/10 text-green-400',
+};
+
 const ROLE_BADGE: Record<string, string> = {
   admin:     'bg-purple-500/10 text-purple-400 border-purple-500/20',
   developer: 'bg-blue-500/10 text-blue-400 border-blue-500/20',
@@ -127,7 +136,7 @@ export default function AdminUsersPage() {
       <div className="bg-surface-2/60 border border-line/50 rounded-2xl overflow-hidden">
         {/* Header row */}
         <div className="hidden lg:grid grid-cols-[1fr_1fr_100px_110px_110px_80px_40px] gap-4 px-5 py-3 border-b border-line/50">
-          {['User', 'Contact', 'Role', 'Status', 'Wallet', 'Joined', ''].map((h) => (
+          {['User', 'Contact', 'Role', 'Status / Tier', 'Wallet', 'Joined', ''].map((h) => (
             <p key={h} className="text-slate-500 text-xs font-semibold uppercase tracking-wide">{h}</p>
           ))}
         </div>
@@ -183,9 +192,12 @@ export default function AdminUsersPage() {
             </div>
 
             {/* Status */}
-            <div>
+            <div className="flex flex-col gap-1 items-start">
               <span className={`text-xs px-2 py-0.5 rounded-full border font-medium ${STATUS_BADGE[u.status] ?? ''}`}>
                 {u.status === 'pending_kyc' ? 'Pending KYC' : u.status}
+              </span>
+              <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-medium ${TIER_BADGE[u.kycTier ?? 0]}`}>
+                {TIER_LABEL[u.kycTier ?? 0]}
               </span>
             </div>
 

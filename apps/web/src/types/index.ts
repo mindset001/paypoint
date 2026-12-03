@@ -76,6 +76,9 @@ export interface AdminUserRow {
   referralCode: string;
   createdAt: string;
   lastLoginAt?: string;
+  // KYC verification tier (0 unverified, 1 NIN, 2 BVN) — distinct from the
+  // wallet's own (unrelated) `tier` field just below.
+  kycTier: 0 | 1 | 2;
   wallet: { balance: number; tier: string } | null;
 }
 

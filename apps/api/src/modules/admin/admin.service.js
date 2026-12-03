@@ -119,7 +119,7 @@ const getUsers = async ({ page = 1, limit = 20, search = '', role = '', status =
 
   const [users, total] = await Promise.all([
     User.find(filter).sort({ createdAt: -1 }).skip(skip).limit(limit)
-      .select('firstName lastName email phone role status referralCode createdAt lastLoginAt'),
+      .select('firstName lastName email phone role status referralCode createdAt lastLoginAt kyc.tier'),
     User.countDocuments(filter),
   ]);
 
@@ -130,7 +130,9 @@ const getUsers = async ({ page = 1, limit = 20, search = '', role = '', status =
 
   const enriched = users.map((u) => {
     const w = walletMap[u._id.toString()];
-    return { ...u.toObject(), wallet: w ? { balance: w.balance, tier: w.tier } : null };
+    // Flattened alongside the wallet's own (unrelated) `tier` — this is the
+    // KYC verification tier (0 unverified, 1 NIN, 2 BVN), not the wallet tier.
+    return { ...u.toObject(), kycTier: u.kyc?.tier ?? 0, wallet: w ? { balance: w.balance, tier: w.tier } : null };
   });
 
   return { users: enriched, total, page, limit, pages: Math.ceil(total / limit) };
@@ -138,13 +140,17 @@ const getUsers = async ({ page = 1, limit = 20, search = '', role = '', status =
 
 const getUserById = async (id) => {
   const [user, wallet, recentTx] = await Promise.all([
-    User.findById(id).select('firstName lastName email phone role status referralCode referredBy twoFactorEnabled lastLoginAt lastLoginIp createdAt'),
+    User.findById(id).select('firstName lastName email phone role status referralCode referredBy twoFactorEnabled lastLoginAt lastLoginIp createdAt kyc.tier kyc.verifiedAt kyc.submittedAt'),
     Wallet.findOne({ userId: id }).select('balance tier dailySpendLimit totalFunded totalSpent frozenAmount'),
     Transaction.find({ userId: id }).sort({ createdAt: -1 }).limit(10)
       .select('reference type direction amount status createdAt meta failureReason'),
   ]);
   if (!user) return null;
-  return { user, wallet, recentTx };
+  // Flattened alongside the user doc's own `kyc` object for easy display —
+  // this is the KYC verification tier (0 unverified, 1 NIN, 2 BVN), distinct
+  // from the wallet's own (unrelated) `tier` field returned below.
+  const userWithTier = { ...user.toObject(), kycTier: user.kyc?.tier ?? 0 };
+  return { user: userWithTier, wallet, recentTx };
 };
 
 const updateUserStatus = async (id, status, { adminId, reason, ip } = {}) => {
