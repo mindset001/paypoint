@@ -32,21 +32,30 @@ export default function KycPage() {
   const [value, setValue] = useState('');
   const [loading, setLoading] = useState(false);
 
+  // Submitting one method (e.g. phone, which always goes to manual review)
+  // must never block trying a different, faster one — only the specific
+  // method already attempted is locked.
+  const METHOD_SUBMITTED: Record<Tab, boolean> = {
+    nin: !!user?.kycNinSubmitted,
+    bvn: !!user?.kycBvnSubmitted,
+    number: !!user?.kycPhoneSubmitted,
+  };
+
   useEffect(() => {
     servicesApi.features().then((r) => {
       const next = { ...DEFAULT_FLAGS, ...r.data.data };
       setFlags(next);
       setTab((t) => {
-        if (next[FLAG_KEY[t]] === 'hidden') {
-          const fallback = (['nin', 'bvn', 'number'] as Tab[]).find((x) => next[FLAG_KEY[x]] !== 'hidden');
+        if (next[FLAG_KEY[t]] === 'hidden' || METHOD_SUBMITTED[t]) {
+          const fallback = (['nin', 'bvn', 'number'] as Tab[]).find((x) => next[FLAG_KEY[x]] !== 'hidden' && !METHOD_SUBMITTED[x]);
           return fallback ?? t;
         }
         return t;
       });
     }).catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const alreadySubmitted = !!user?.kycSubmittedAt || user?.status === 'pending_kyc';
   const isVerified = user?.status === 'active' && !!user?.kycSubmittedAt;
 
   const handleSubmit = async () => {
@@ -60,6 +69,12 @@ export default function KycPage() {
       const { data } = await profileApi.submitKyc(payload);
       setUser(data.data);
       toast.success(data.message || 'KYC submitted! We\'ll review within 24 hours.');
+      setValue('');
+      // Hop to the next not-yet-tried method, if any, instead of sitting on
+      // the one just submitted (now disabled).
+      const submittedNow: Record<Tab, boolean> = { nin: !!data.data.kycNinSubmitted, bvn: !!data.data.kycBvnSubmitted, number: !!data.data.kycPhoneSubmitted };
+      const next = (['nin', 'bvn', 'number'] as Tab[]).find((t) => flags[FLAG_KEY[t]] !== 'hidden' && !submittedNow[t]);
+      if (next) setTab(next);
     } catch (err) {
       toast.error(getErrorMessage(err));
     } finally {
@@ -69,6 +84,7 @@ export default function KycPage() {
 
   const visibleTabs = (['nin', 'bvn', 'number'] as Tab[]).filter((t) => flags[FLAG_KEY[t]] !== 'hidden');
   const comingSoon = flags[FLAG_KEY[tab]] === 'coming_soon';
+  const allMethodsSubmitted = visibleTabs.every((t) => METHOD_SUBMITTED[t]);
 
   return (
     <div className="min-h-screen bg-canvas">
@@ -121,27 +137,30 @@ export default function KycPage() {
           ))}
         </div>
 
-        {/* Form — only show if not yet submitted */}
-        {!alreadySubmitted && (
+        {/* Form — hidden only once fully verified, or every method's been tried */}
+        {!isVerified && !allMethodsSubmitted && (
           <div className="bg-surface rounded-2xl p-5 shadow-sm">
             {/* Number / NIN / BVN tabs */}
             <div className="flex bg-surface-2 rounded-xl p-1 mb-5">
               {visibleTabs.map((t) => {
                 const tComingSoon = flags[FLAG_KEY[t]] === 'coming_soon';
+                const tSubmitted = METHOD_SUBMITTED[t];
+                const tDisabled = tComingSoon || tSubmitted;
                 return (
                   <button
                     key={t}
-                    disabled={tComingSoon}
+                    disabled={tDisabled}
                     onClick={() => { setTab(t); setValue(''); }}
                     className={cn(
                       'flex-1 py-2 rounded-lg text-sm font-bold transition-all flex flex-col items-center gap-0.5',
-                      tComingSoon
+                      tDisabled
                         ? 'text-ink-muted/60 cursor-not-allowed'
                         : tab === t ? 'bg-surface text-ink shadow-sm' : 'text-ink-muted',
                     )}
                   >
                     {TAB_LABEL[t].toUpperCase()}
                     {tComingSoon && <span className="text-[9px] font-semibold uppercase tracking-wide text-amber-600">Soon</span>}
+                    {tSubmitted && <span className="text-[9px] font-semibold uppercase tracking-wide text-green-600">Submitted</span>}
                   </button>
                 );
               })}
@@ -150,6 +169,10 @@ export default function KycPage() {
             {comingSoon ? (
               <p className="text-ink-muted text-sm text-center py-2">
                 {TAB_LABEL[tab]} verification isn&apos;t available yet — check back soon.
+              </p>
+            ) : METHOD_SUBMITTED[tab] ? (
+              <p className="text-ink-muted text-sm text-center py-2">
+                You&apos;ve already submitted your {TAB_LABEL[tab]} — {tab === 'number' ? 'it’s under manual review.' : 'check back for the result.'}
               </p>
             ) : (
               <div className="flex flex-col gap-4">

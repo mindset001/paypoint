@@ -10,6 +10,11 @@ export interface User {
   status: 'active' | 'suspended' | 'pending_kyc';
   referralCode: string;
   kycSubmittedAt: string | null;
+  // Tracked per method — submitting one (e.g. phone, which always goes to
+  // manual review) doesn't block trying a different, faster one.
+  kycNinSubmitted: boolean;
+  kycBvnSubmitted: boolean;
+  kycPhoneSubmitted: boolean;
   needsPhone: boolean;
 }
 

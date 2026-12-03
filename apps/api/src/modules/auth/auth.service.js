@@ -137,7 +137,7 @@ const verifyOtp = async ({ identifier, otpCode }) => {
       ? { 'phone.number': { $in: phoneVariants(identifier) } }
       : { 'email.address': identifier.toLowerCase() };
 
-    user = await User.findOne(query);
+    user = await User.findOne(query).select('+kyc.nin +kyc.bvn +kyc.phoneNumber');
     if (!user) throw Object.assign(new Error('User not found'), { statusCode: 404 });
 
     if (isPhone) {
@@ -161,7 +161,7 @@ const login = async ({ identifier, password, ip }) => {
     ? { 'phone.number': { $in: phoneVariants(identifier) } }
     : { 'email.address': identifier.toLowerCase() };
 
-  const user = await User.findOne(query).select('+passwordHash');
+  const user = await User.findOne(query).select('+passwordHash +kyc.nin +kyc.bvn +kyc.phoneNumber');
   if (!user) throw Object.assign(new Error('Invalid credentials'), { statusCode: 401 });
 
   if (!user.passwordHash) {
@@ -213,7 +213,7 @@ const googleAuth = async ({ idToken, ip }) => {
   }
 
   const normalizedEmail = payload.email.toLowerCase();
-  let user = await User.findOne({ $or: [{ googleId: payload.sub }, { 'email.address': normalizedEmail }] });
+  let user = await User.findOne({ $or: [{ googleId: payload.sub }, { 'email.address': normalizedEmail }] }).select('+kyc.nin +kyc.bvn +kyc.phoneNumber');
 
   if (user) {
     if (user.status === 'suspended') {
@@ -272,7 +272,7 @@ const appleAuth = async ({ idToken, fullName, ip }) => {
   }
 
   const normalizedEmail = payload.email.toLowerCase();
-  let user = await User.findOne({ $or: [{ appleId: payload.sub }, { 'email.address': normalizedEmail }] });
+  let user = await User.findOne({ $or: [{ appleId: payload.sub }, { 'email.address': normalizedEmail }] }).select('+kyc.nin +kyc.bvn +kyc.phoneNumber');
 
   if (user) {
     if (user.status === 'suspended') {
@@ -323,7 +323,7 @@ const addPhone = async (userId, phone) => {
   const existing = await User.findOne({ 'phone.number': { $in: phoneVariants(phone) } });
   if (existing) throw Object.assign(new Error('That phone number is already registered'), { statusCode: 409 });
 
-  const user = await User.findByIdAndUpdate(userId, { 'phone.number': phone }, { new: true });
+  const user = await User.findByIdAndUpdate(userId, { 'phone.number': phone }, { new: true }).select('+kyc.nin +kyc.bvn +kyc.phoneNumber');
   if (!user) throw Object.assign(new Error('User not found'), { statusCode: 404 });
   return sanitize(user);
 };
@@ -396,6 +396,12 @@ const sanitize = (user) => ({
   status: user.status,
   referralCode: user.referralCode,
   kycSubmittedAt: user.kyc?.submittedAt ?? null,
+  // Tracked per method so submitting one (e.g. phone, which always goes to
+  // manual review) doesn't block trying another, faster one (NIN/BVN) —
+  // only the specific method already attempted is locked.
+  kycNinSubmitted: !!user.kyc?.nin,
+  kycBvnSubmitted: !!user.kyc?.bvn,
+  kycPhoneSubmitted: !!user.kyc?.phoneNumber,
   needsPhone: !user.phone?.number,
 });
 
@@ -528,7 +534,7 @@ const updateProfile = async (userId, { firstName, lastName }) => {
   const update = {};
   if (firstName) update.firstName = firstName.trim();
   if (lastName)  update.lastName  = lastName.trim();
-  const user = await User.findByIdAndUpdate(userId, update, { new: true });
+  const user = await User.findByIdAndUpdate(userId, update, { new: true }).select('+kyc.nin +kyc.bvn +kyc.phoneNumber');
   if (!user) throw Object.assign(new Error('User not found'), { statusCode: 404 });
   return sanitize(user);
 };
@@ -544,17 +550,28 @@ const submitKyc = async (userId, { nin, bvn, number }) => {
   if (bvn && !/^\d{11}$/.test(bvn)) throw Object.assign(new Error('BVN must be 11 digits'), { statusCode: 400 });
   if (number && !/^\+?[0-9]{10,14}$/.test(number)) throw Object.assign(new Error('Enter a valid phone number'), { statusCode: 400 });
 
-  const user = await User.findById(userId);
+  const user = await User.findById(userId).select('+kyc.nin +kyc.bvn +kyc.phoneNumber');
   if (!user) throw Object.assign(new Error('User not found'), { statusCode: 404 });
 
+  // Submitting one method (e.g. phone, which always goes to manual review)
+  // must never block trying a different, faster one — only the specific
+  // method already attempted is locked, so re-check per method rather than
+  // on the account's overall status.
+  if (nin && user.kyc?.nin) throw Object.assign(new Error('You already submitted a NIN for verification'), { statusCode: 409 });
+  if (bvn && user.kyc?.bvn) throw Object.assign(new Error('You already submitted a BVN for verification'), { statusCode: 409 });
+  if (number && user.kyc?.phoneNumber) throw Object.assign(new Error('You already submitted a phone number for review'), { statusCode: 409 });
+
   // Phone-number verification has no automated lookup provider — it always
-  // goes to the manual KYC review queue rather than through Dojah.
+  // goes to the manual KYC review queue rather than through Dojah. But if
+  // the account is already verified via NIN/BVN (e.g. submitted as a backup
+  // method), don't downgrade a good account back to pending over a weaker
+  // check.
   if (number) {
     const updated = await User.findByIdAndUpdate(userId, {
       'kyc.submittedAt': new Date(),
       'kyc.phoneNumber': number,
-      status: 'pending_kyc',
-    }, { new: true });
+      ...(user.kyc?.verifiedAt ? {} : { status: 'pending_kyc' }),
+    }, { new: true }).select('+kyc.nin +kyc.bvn +kyc.phoneNumber');
     return {
       ...sanitize(updated),
       message: 'Submitted for manual review — we\'ll verify your number within 24 hours.',
@@ -575,21 +592,26 @@ const submitKyc = async (userId, { nin, bvn, number }) => {
   const verifiedName = `${entity.first_name} ${entity.last_name}`.trim();
   const isMatch = namesRoughlyMatch(entity.first_name, user.firstName) && namesRoughlyMatch(entity.last_name, user.lastName);
 
+  const alreadyVerified = !!user.kyc?.verifiedAt;
   const update = {
     'kyc.submittedAt': new Date(),
     'kyc.verifiedName': verifiedName,
-    status: isMatch ? 'active' : 'pending_kyc',
+    // A mismatch on a second/backup method shouldn't downgrade an account
+    // that's already verified via a different one.
+    status: isMatch ? 'active' : (alreadyVerified ? user.status : 'pending_kyc'),
   };
   if (isMatch) update['kyc.verifiedAt'] = new Date();
   if (nin) update['kyc.nin'] = nin;
   if (bvn) update['kyc.bvn'] = bvn;
 
-  const updated = await User.findByIdAndUpdate(userId, update, { new: true });
+  const updated = await User.findByIdAndUpdate(userId, update, { new: true }).select('+kyc.nin +kyc.bvn +kyc.phoneNumber');
   return {
     ...sanitize(updated),
     message: isMatch
       ? 'Identity verified successfully!'
-      : `The name on your account doesn't match the name on your ${nin ? 'NIN' : 'BVN'} record (${verifiedName}) — submitted for manual review.`,
+      : alreadyVerified
+        ? `The name on your ${nin ? 'NIN' : 'BVN'} record (${verifiedName}) doesn't match — your account stays verified via your other method.`
+        : `The name on your account doesn't match the name on your ${nin ? 'NIN' : 'BVN'} record (${verifiedName}) — submitted for manual review.`,
   };
 };
 
