@@ -402,6 +402,9 @@ const sanitize = (user) => ({
   kycNinSubmitted: !!user.kyc?.nin,
   kycBvnSubmitted: !!user.kyc?.bvn,
   kycPhoneSubmitted: !!user.kyc?.phoneNumber,
+  // 0 unverified, 1 NIN, 2 BVN — see wallet.service.js#debit() for the
+  // actual per-tier spend limits this gates.
+  kycTier: user.kyc?.tier ?? 0,
   needsPhone: !user.phone?.number,
 });
 
@@ -593,16 +596,20 @@ const submitKyc = async (userId, { nin, bvn, number }) => {
   const isMatch = namesRoughlyMatch(entity.first_name, user.firstName) && namesRoughlyMatch(entity.last_name, user.lastName);
 
   const alreadyVerified = !!user.kyc?.verifiedAt;
-  const update = {
+  const set = {
     'kyc.submittedAt': new Date(),
     'kyc.verifiedName': verifiedName,
     // A mismatch on a second/backup method shouldn't downgrade an account
     // that's already verified via a different one.
     status: isMatch ? 'active' : (alreadyVerified ? user.status : 'pending_kyc'),
   };
-  if (isMatch) update['kyc.verifiedAt'] = new Date();
-  if (nin) update['kyc.nin'] = nin;
-  if (bvn) update['kyc.bvn'] = bvn;
+  if (isMatch) set['kyc.verifiedAt'] = new Date();
+  if (nin) set['kyc.nin'] = nin;
+  if (bvn) set['kyc.bvn'] = bvn;
+
+  // $max rather than a plain set — tier is monotonic, so verifying NIN after
+  // already being BVN-verified (tier 2) must never drop it back to 1.
+  const update = { $set: set, ...(isMatch ? { $max: { 'kyc.tier': nin ? 1 : 2 } } : {}) };
 
   const updated = await User.findByIdAndUpdate(userId, update, { new: true }).select('+kyc.nin +kyc.bvn +kyc.phoneNumber');
   return {

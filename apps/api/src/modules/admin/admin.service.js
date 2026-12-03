@@ -239,6 +239,23 @@ const updateReferralBonusSettings = async ({ basic, standard, premium }) => {
   };
 };
 
+// Tier 1 = NIN-verified, Tier 2 = BVN-verified — see wallet.service.js#debit()
+// for where these are actually enforced, on every transaction.
+const getTierLimitsSettings = async () => {
+  const limits = await walletService.getTierLimits();
+  return {
+    1: { dailyLimitNGN: limits[1].dailyLimit / 100, weeklyLimitNGN: limits[1].weeklyLimit / 100 },
+    2: { dailyLimitNGN: limits[2].dailyLimit / 100, weeklyLimitNGN: limits[2].weeklyLimit / 100 },
+  };
+};
+
+const updateTierLimitsSettings = async (tier, { dailyLimitNGN, weeklyLimitNGN }, { adminId, ip } = {}) => {
+  const before = await getTierLimitsSettings();
+  const updated = await walletService.updateTierLimit(tier, { dailyLimitNGN, weeklyLimitNGN });
+  audit.record({ adminId, action: 'settings.tierLimits.update', before: before[tier], after: { dailyLimitNGN, weeklyLimitNGN }, ip });
+  return { dailyLimitNGN: updated.dailyLimit / 100, weeklyLimitNGN: updated.weeklyLimit / 100 };
+};
+
 const getSignupBonusSettings = async () => {
   const kobo = await referralService.getSignupBonus();
   return { amount: kobo / 100 };
@@ -937,6 +954,8 @@ module.exports = {
   getUserTransactions,
   getReferralBonusSettings,
   updateReferralBonusSettings,
+  getTierLimitsSettings,
+  updateTierLimitsSettings,
   getSignupBonusSettings,
   updateSignupBonusSettings,
   getCashbackSettings,

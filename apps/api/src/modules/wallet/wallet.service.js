@@ -7,11 +7,40 @@ const notify = require('../notifications/notifications.service');
 const env = require('../../config/env');
 const { phoneVariants } = require('../../utils/phone');
 const fraud = require('../../services/fraud.service');
+const settings = require('../../services/settings.service');
 
 const getWallet = async (userId) => {
   const wallet = await Wallet.findOne({ userId });
   if (!wallet) throw Object.assign(new Error('Wallet not found'), { statusCode: 404 });
   return { ...wallet.toObject(), balanceNGN: wallet.balance / 100 };
+};
+
+// ── Tiered transaction limits ───────────────────────────────────────────
+//
+// Tier 1 (NIN-verified) keeps the original conservative ceiling; Tier 2
+// (BVN-verified — a bank-linked identity check, a stronger signal) gets a
+// much higher one. Admin-configurable (see admin.service.js), these are
+// just the fallback before any admin override exists. Tier 0 (unverified)
+// isn't listed here — it's blocked from transacting at all, above.
+const TIER_LIMITS_KEY = 'tier_limits';
+const DEFAULT_TIER_LIMITS = {
+  1: { dailyLimit: 5000000, weeklyLimit: 20000000 },     // ₦50,000 / ₦200,000
+  2: { dailyLimit: 50000000, weeklyLimit: 200000000 },   // ₦500,000 / ₦2,000,000
+};
+
+const getTierLimits = async () => {
+  const stored = await settings.get(TIER_LIMITS_KEY);
+  return { ...DEFAULT_TIER_LIMITS, ...(stored || {}) };
+};
+
+const updateTierLimit = async (tier, { dailyLimitNGN, weeklyLimitNGN }) => {
+  const current = await getTierLimits();
+  current[tier] = {
+    dailyLimit: Math.max(0, Math.round(dailyLimitNGN * 100)),
+    weeklyLimit: Math.max(0, Math.round(weeklyLimitNGN * 100)),
+  };
+  await settings.set(TIER_LIMITS_KEY, current);
+  return current[tier];
 };
 
 // debit() is the one choke point every spend path routes through (airtime,
@@ -23,9 +52,32 @@ const getWallet = async (userId) => {
 // accounts with no KYC farming bonuses and spending/cashing them out.
 const debit = async (userId, amountKobo, session) => {
   const User = require('../../models/User');
-  const user = await User.findById(userId).select('kyc.verifiedAt').session(session);
+  const user = await User.findById(userId).select('kyc.verifiedAt kyc.tier').session(session);
   if (!user?.kyc?.verifiedAt) {
     throw Object.assign(new Error('Verify your identity (BVN or NIN) before transacting — go to Profile > Identity Verification'), { statusCode: 403 });
+  }
+
+  const tier = user.kyc?.tier ?? 0;
+  const tierLimits = (await getTierLimits())[tier];
+  if (tierLimits) {
+    const since24h = new Date(Date.now() - 24 * 60 * 60 * 1000);
+    const since7d = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+    const spentSince = async (since) => {
+      const [agg] = await Transaction.aggregate([
+        { $match: { userId: user._id, direction: 'debit', status: { $in: ['pending', 'success'] }, createdAt: { $gte: since } } },
+        { $group: { _id: null, total: { $sum: '$amount' } } },
+      ]).session(session);
+      return agg?.total ?? 0;
+    };
+    const [spentToday, spentThisWeek] = await Promise.all([spentSince(since24h), spentSince(since7d)]);
+    const upgradeHint = tier === 1 ? ' — verify your BVN for a higher limit' : '';
+
+    if (spentToday + amountKobo > tierLimits.dailyLimit) {
+      throw Object.assign(new Error(`Daily transaction limit of ₦${(tierLimits.dailyLimit / 100).toLocaleString()} reached for your verification tier${upgradeHint}.`), { statusCode: 403 });
+    }
+    if (spentThisWeek + amountKobo > tierLimits.weeklyLimit) {
+      throw Object.assign(new Error(`Weekly transaction limit of ₦${(tierLimits.weeklyLimit / 100).toLocaleString()} reached for your verification tier${upgradeHint}.`), { statusCode: 403 });
+    }
   }
 
   const wallet = await Wallet.findOne({ userId }).session(session);
@@ -696,4 +748,5 @@ module.exports = {
   initiateWalletFund, verifyPayment, getOrCreateVirtualAccount,
   handlePaystackWebhook, handleFlutterwaveWebhook, handleMonnifyWebhook, handleAidaPayWebhook,
   transfer, verifyRecipient, getRecentRecipients, getTransactions, getTransactionByReference,
+  getTierLimits, updateTierLimit,
 };

@@ -201,6 +201,10 @@ export const adminApi = {
     api.get('/admin/settings/referral-bonus'),
   updateReferralBonusSettings: (data: { basic: number; standard: number; premium: number }) =>
     api.patch('/admin/settings/referral-bonus', data),
+  getTierLimitsSettings: () =>
+    api.get('/admin/settings/tier-limits'),
+  updateTierLimitsSettings: (tier: 1 | 2, data: { dailyLimitNGN: number; weeklyLimitNGN: number }) =>
+    api.patch(`/admin/settings/tier-limits/${tier}`, data),
   getSignupBonusSettings: () =>
     api.get('/admin/settings/signup-bonus'),
   updateSignupBonusSettings: (amount: number) =>

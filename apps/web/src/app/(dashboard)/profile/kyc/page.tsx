@@ -102,8 +102,14 @@ export default function KycPage() {
           <div className="bg-green-50 border border-green-200 rounded-2xl p-4 flex items-center gap-3">
             <CheckCircle2 size={24} className="text-green-600 flex-shrink-0" />
             <div>
-              <p className="font-bold text-green-800 text-sm">Identity Verified</p>
-              <p className="text-green-600 text-xs">Your account is fully verified.</p>
+              <p className="font-bold text-green-800 text-sm">
+                Identity Verified — Tier {user?.kycTier}
+              </p>
+              <p className="text-green-600 text-xs">
+                {user?.kycTier === 1
+                  ? 'NIN verified. Verify your BVN too for higher transaction limits.'
+                  : 'BVN verified — you have the highest transaction limits.'}
+              </p>
             </div>
           </div>
         ) : user?.status === 'pending_kyc' ? (

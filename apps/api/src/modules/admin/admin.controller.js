@@ -119,6 +119,28 @@ const updateReferralBonusSettings = async (req, res) => {
   }
 };
 
+const getTierLimitsSettings = async (req, res) => {
+  try {
+    const data = await adminService.getTierLimitsSettings();
+    return success(res, data, 'Tier limit settings fetched');
+  } catch (err) {
+    return error(res, err.message, 500);
+  }
+};
+
+const updateTierLimitsSettings = async (req, res) => {
+  try {
+    const tier = Number(req.params.tier);
+    if (![1, 2].includes(tier)) return error(res, 'tier must be 1 or 2', 400);
+    const { dailyLimitNGN, weeklyLimitNGN } = req.body;
+    if (dailyLimitNGN == null || weeklyLimitNGN == null) return error(res, 'dailyLimitNGN and weeklyLimitNGN are required', 400);
+    const data = await adminService.updateTierLimitsSettings(tier, { dailyLimitNGN, weeklyLimitNGN }, { adminId: req.user._id, ip: req.ip });
+    return success(res, data, 'Tier limit settings updated');
+  } catch (err) {
+    return error(res, err.message, 400);
+  }
+};
+
 const getSignupBonusSettings = async (req, res) => {
   try {
     const data = await adminService.getSignupBonusSettings();
@@ -482,6 +504,8 @@ module.exports = {
   getUserTransactions,
   getReferralBonusSettings,
   updateReferralBonusSettings,
+  getTierLimitsSettings,
+  updateTierLimitsSettings,
   getSignupBonusSettings,
   updateSignupBonusSettings,
   getCashbackSettings,

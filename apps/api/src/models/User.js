@@ -50,6 +50,11 @@ const userSchema = new mongoose.Schema(
       verifiedAt: Date,
       verifiedName: String, // name on file at Dojah, for audit against a name mismatch
       rejectionReason: String,
+      // Monotonic — never decreases, even if a later verification attempt
+      // on a weaker/different method fails. 0: unverified (blocked from all
+      // transactions). 1: NIN verified. 2: BVN verified (higher limits — a
+      // bank-linked identity check is a stronger signal than NIN alone).
+      tier: { type: Number, enum: [0, 1, 2], default: 0 },
     },
     twoFactorEnabled: { type: Boolean, default: false },
     lastLoginAt: Date,

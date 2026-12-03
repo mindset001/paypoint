@@ -29,6 +29,8 @@ router.get('/transactions/:id',            ...isAdmin, ctrl.getTransactionDetail
 router.get('/transactions',                ...isAdmin, ctrl.getTransactions);
 router.get('/settings/referral-bonus',     ...isAdmin, ctrl.getReferralBonusSettings);
 router.patch('/settings/referral-bonus',   ...isAdmin, ctrl.updateReferralBonusSettings);
+router.get('/settings/tier-limits',        ...isAdmin, ctrl.getTierLimitsSettings);
+router.patch('/settings/tier-limits/:tier',...isAdmin, ctrl.updateTierLimitsSettings);
 router.get('/settings/signup-bonus',       ...isAdmin, ctrl.getSignupBonusSettings);
 router.patch('/settings/signup-bonus',     ...isAdmin, ctrl.updateSignupBonusSettings);
 router.get('/settings/cashback',           ...isAdmin, ctrl.getCashbackSettings);

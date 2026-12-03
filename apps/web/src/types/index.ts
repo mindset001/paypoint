@@ -15,6 +15,8 @@ export interface User {
   kycNinSubmitted: boolean;
   kycBvnSubmitted: boolean;
   kycPhoneSubmitted: boolean;
+  // 0 unverified, 1 NIN, 2 BVN — gates transaction limits, see profile/kyc.
+  kycTier: 0 | 1 | 2;
   needsPhone: boolean;
 }
 

@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
-import { Gift, RefreshCw, Percent, Eye, UserPlus, Wifi } from 'lucide-react';
+import { Gift, RefreshCw, Percent, Eye, UserPlus, Wifi, ShieldCheck } from 'lucide-react';
 import { adminApi } from '@/lib/api';
 import { getErrorMessage } from '@/lib/utils';
 
@@ -31,6 +31,90 @@ function SettingsCard({ icon: Icon, title, sub, children }: { icon: typeof Gift;
       </div>
       {children}
     </div>
+  );
+}
+
+interface TierLimits {
+  dailyLimitNGN: number;
+  weeklyLimitNGN: number;
+}
+
+const TIER_SETTINGS_LABEL: Record<1 | 2, string> = { 1: 'Tier 1 — NIN verified', 2: 'Tier 2 — BVN verified' };
+
+function TierLimitsCard() {
+  const [values, setValues] = useState<Record<1 | 2, TierLimits>>({
+    1: { dailyLimitNGN: 0, weeklyLimitNGN: 0 },
+    2: { dailyLimitNGN: 0, weeklyLimitNGN: 0 },
+  });
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState<1 | 2 | null>(null);
+
+  useEffect(() => {
+    adminApi.getTierLimitsSettings()
+      .then((r) => setValues(r.data.data))
+      .catch((e) => toast.error(getErrorMessage(e)))
+      .finally(() => setLoading(false));
+  }, []);
+
+  const onSave = async (tier: 1 | 2) => {
+    setSaving(tier);
+    try {
+      const r = await adminApi.updateTierLimitsSettings(tier, values[tier]);
+      setValues((v) => ({ ...v, [tier]: r.data.data }));
+      toast.success(`${TIER_SETTINGS_LABEL[tier]} limits updated`);
+    } catch (e) {
+      toast.error(getErrorMessage(e));
+    } finally {
+      setSaving(null);
+    }
+  };
+
+  return (
+    <SettingsCard icon={ShieldCheck} title="Tiered Transaction Limits" sub="How much a user can spend per day/week, based on which identity check they've passed — unverified accounts can't transact at all.">
+      {loading ? (
+        <div className="space-y-3 animate-pulse">
+          {[...Array(2)].map((_, i) => <div key={i} className="h-24 bg-surface-3/50 rounded-xl" />)}
+        </div>
+      ) : (
+        <div className="flex flex-col gap-5">
+          {([1, 2] as const).map((tier) => (
+            <div key={tier} className="border border-line rounded-xl p-4">
+              <p className="text-slate-300 text-sm font-semibold mb-3">{TIER_SETTINGS_LABEL[tier]}</p>
+              <div className="grid grid-cols-2 gap-3 mb-3">
+                <div>
+                  <label className="block text-slate-400 text-xs font-semibold uppercase tracking-wide mb-1.5">Daily limit</label>
+                  <div className="relative">
+                    <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 text-sm">₦</span>
+                    <input
+                      type="number" min={0} step="1"
+                      value={values[tier].dailyLimitNGN}
+                      onChange={(e) => setValues((v) => ({ ...v, [tier]: { ...v[tier], dailyLimitNGN: Number(e.target.value) } }))}
+                      className="w-full bg-surface-2 border border-line rounded-xl pl-8 pr-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-brand-blue/60 transition-colors"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label className="block text-slate-400 text-xs font-semibold uppercase tracking-wide mb-1.5">Weekly limit</label>
+                  <div className="relative">
+                    <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 text-sm">₦</span>
+                    <input
+                      type="number" min={0} step="1"
+                      value={values[tier].weeklyLimitNGN}
+                      onChange={(e) => setValues((v) => ({ ...v, [tier]: { ...v[tier], weeklyLimitNGN: Number(e.target.value) } }))}
+                      className="w-full bg-surface-2 border border-line rounded-xl pl-8 pr-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-brand-blue/60 transition-colors"
+                    />
+                  </div>
+                </div>
+              </div>
+              <button onClick={() => onSave(tier)} disabled={saving === tier}
+                className="w-full bg-brand-blue text-white font-bold py-2.5 rounded-xl hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-sm">
+                {saving === tier ? 'Saving…' : `Save ${TIER_SETTINGS_LABEL[tier]}`}
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+    </SettingsCard>
   );
 }
 
@@ -430,6 +514,7 @@ export default function AdminSettingsPage() {
           sub="Which KYC methods customers can submit on the Identity Verification page."
           keys={FEATURE_GROUPS[2].map((g) => g.key)}
         />
+        <TierLimitsCard />
         <CashbackCard />
         <EsimPricingCard />
         <SignupBonusCard />
