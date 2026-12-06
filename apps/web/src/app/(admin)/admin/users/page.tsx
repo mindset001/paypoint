@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { Search, ChevronRight, ChevronLeft, AlertTriangle, Users, RefreshCw, Download } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { adminApi } from '@/lib/api';
+import { WhatsAppLink } from '@/components/admin/WhatsAppLink';
 import { formatNGN, downloadBlob } from '@/lib/utils';
 import type { AdminUserRow } from '@/types';
 
@@ -180,7 +181,7 @@ export default function AdminUsersPage() {
 
             {/* Contact */}
             <div className="lg:block">
-              <p className="text-slate-300 text-sm">{u.phone?.number}</p>
+              <p className="text-slate-300 text-sm"><WhatsAppLink phone={u.phone?.number} /></p>
               <p className="text-slate-500 text-xs truncate">{u.email?.address}</p>
             </div>
 

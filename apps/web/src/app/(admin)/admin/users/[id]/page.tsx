@@ -5,6 +5,7 @@ import { ArrowLeft, Phone, Mail, Shield, Clock, Wallet, AlertTriangle, CheckCirc
 import toast from 'react-hot-toast';
 import { adminApi } from '@/lib/api';
 import { formatNGN } from '@/lib/utils';
+import { WhatsAppLink } from '@/components/admin/WhatsAppLink';
 import type { AdminUserDetail } from '@/types';
 
 const STATUS_BADGE: Record<string, string> = {
@@ -183,7 +184,7 @@ export default function AdminUserDetailPage() {
               value={
                 <span className="flex items-center gap-1.5">
                   <Phone size={13} />
-                  {user.phone?.number}
+                  <WhatsAppLink phone={user.phone?.number} />
                   {user.phone?.verified
                     ? <CheckCircle size={13} className="text-green-400" />
                     : <XCircle size={13} className="text-red-400" />}

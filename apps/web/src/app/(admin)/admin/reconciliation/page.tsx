@@ -7,6 +7,7 @@ import { formatNGN } from '@/lib/utils';
 import { AdminCard } from '@/components/admin/AdminCard';
 import { AdminInput, AdminSelect } from '@/components/admin/AdminInput';
 import { AdminBadge } from '@/components/admin/AdminBadge';
+import { WhatsAppLink } from '@/components/admin/WhatsAppLink';
 import type { AdminTransactionRow, AdminLedgerEntry, AdminSavingsLockRow } from '@/types';
 
 type Tab = 'deposits' | 'withdrawals' | 'ledger' | 'savings';
@@ -118,7 +119,7 @@ function StuckDeposits() {
             {tx.userId ? (
               <>
                 <p className="text-slate-200 text-sm font-medium truncate">{tx.userId.firstName} {tx.userId.lastName}</p>
-                <p className="text-slate-500 text-xs">{tx.userId.phone?.number}</p>
+                <p className="text-slate-500 text-xs"><WhatsAppLink phone={tx.userId.phone?.number} /></p>
               </>
             ) : <p className="text-slate-500 text-sm">—</p>}
           </div>
@@ -218,7 +219,7 @@ function PendingWithdrawals() {
               {tx.userId ? (
                 <>
                   <p className="text-slate-200 text-sm font-medium truncate">{tx.userId.firstName} {tx.userId.lastName}</p>
-                  <p className="text-slate-500 text-xs">{tx.userId.phone?.number}</p>
+                  <p className="text-slate-500 text-xs"><WhatsAppLink phone={tx.userId.phone?.number} /></p>
                 </>
               ) : <p className="text-slate-500 text-sm">—</p>}
             </div>
@@ -430,7 +431,7 @@ function SavingsTab() {
               {lock.userId ? (
                 <>
                   <p className="text-slate-200 text-sm font-medium truncate">{lock.userId.firstName} {lock.userId.lastName}</p>
-                  <p className="text-slate-500 text-xs">{lock.userId.phone?.number}</p>
+                  <p className="text-slate-500 text-xs"><WhatsAppLink phone={lock.userId.phone?.number} /></p>
                 </>
               ) : <p className="text-slate-500 text-sm">—</p>}
             </div>

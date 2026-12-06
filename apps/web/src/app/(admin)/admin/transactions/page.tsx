@@ -7,6 +7,7 @@ import toast from 'react-hot-toast';
 import { adminApi } from '@/lib/api';
 import { formatNGN, downloadBlob, getErrorMessage } from '@/lib/utils';
 import type { AdminTransactionRow, AdminTransactionDetail } from '@/types';
+import { WhatsAppLink } from '@/components/admin/WhatsAppLink';
 
 const STATUS_BADGE: Record<string, string> = {
   success:  'bg-green-500/10 text-green-400 border-green-500/20',
@@ -197,7 +198,7 @@ function TransactionsInner() {
                   <p className="text-slate-200 text-sm font-medium truncate">
                     {tx.userId.firstName} {tx.userId.lastName}
                   </p>
-                  <p className="text-slate-500 text-xs">{tx.userId.phone?.number}</p>
+                  <p className="text-slate-500 text-xs"><WhatsAppLink phone={tx.userId.phone?.number} /></p>
                 </>
               ) : (
                 <p className="text-slate-500 text-sm">—</p>
@@ -357,7 +358,10 @@ function TransactionDetailModal({ id, onClose }: { id: string; onClose: () => vo
                 <div className="flex items-center justify-between bg-surface-2/60 border border-line/50 rounded-xl px-4 py-3">
                   <div>
                     <p className="text-slate-200 text-sm font-medium">{detail.userId.firstName} {detail.userId.lastName}</p>
-                    <p className="text-slate-500 text-xs">{detail.userId.phone?.number} {detail.userId.email?.address ? `· ${detail.userId.email.address}` : ''}</p>
+                    <p className="text-slate-500 text-xs">
+                      <WhatsAppLink phone={detail.userId.phone?.number} />
+                      {detail.userId.email?.address ? ` · ${detail.userId.email.address}` : ''}
+                    </p>
                   </div>
                   <Link href={`/admin/users/${detail.userId._id}`} className="flex items-center gap-1 text-brand-blue text-xs font-semibold hover:underline">
                     View user <ExternalLink size={12} />

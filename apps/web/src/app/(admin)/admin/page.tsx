@@ -7,6 +7,7 @@ import {
 } from 'recharts';
 import { Users, ArrowLeftRight, TrendingUp, AlertTriangle, Clock, CheckCircle, XCircle, ChevronRight, Coins, Wallet, Wifi, ShieldCheck, RefreshCw } from 'lucide-react';
 import { adminApi } from '@/lib/api';
+import { WhatsAppLink } from '@/components/admin/WhatsAppLink';
 import { formatNGN, getErrorMessage } from '@/lib/utils';
 import { useAutoRefresh } from '@/hooks/useAutoRefresh';
 import type { AdminStats, AdminChartData, AidapayOverview, EsimOverview, DojahOverview } from '@/types';
@@ -527,7 +528,7 @@ export default function AdminOverviewPage() {
               </div>
               <div className="flex-1 min-w-0">
                 <p className="text-white text-sm font-semibold truncate">{u.firstName} {u.lastName}</p>
-                <p className="text-slate-500 text-xs truncate">{u.phone?.number}</p>
+                <p className="text-slate-500 text-xs truncate"><WhatsAppLink phone={u.phone?.number} /></p>
               </div>
               <div className="flex items-center gap-2 shrink-0">
                 <span className={`text-xs px-2 py-0.5 rounded-full border font-medium ${STATUS_COLORS[u.status] ?? ''}`}>
