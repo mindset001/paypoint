@@ -90,7 +90,7 @@ const subscribe = async (userId, { provider, smartcardNumber, planCode, pin }) =
     }
     return { message: isCompleted ? 'Cable subscription successful' : 'Your cable subscription is processing — we\'ll notify you once it completes', reference: tx.reference };
   } catch (providerErr) {
-    const { balanceBefore: revBefore, balanceAfter: revAfter } = await walletService.credit(userId, amountKobo, null);
+    const { balanceBefore: revBefore, balanceAfter: revAfter } = await walletService.refundDebit(userId, amountKobo, null);
     await Transaction.findByIdAndUpdate(tx._id, { status: 'failed', failureReason: providerErr.message, balanceAfter: revAfter });
     await ledger.record({
       transactionId: tx._id, userId, walletId: tx.walletId, entry: 'credit',

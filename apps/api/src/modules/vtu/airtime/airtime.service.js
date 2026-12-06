@@ -126,7 +126,7 @@ const buy = async (userId, { network, phone, amount: rawAmount, pin }) => {
     // movement (ledger entry + the transaction's own balance snapshot
     // updated), not just a silent wallet.balance change the receipt never
     // reflects.
-    const { balanceBefore: revBefore, balanceAfter: revAfter } = await walletService.credit(userId, amountKobo, null);
+    const { balanceBefore: revBefore, balanceAfter: revAfter } = await walletService.refundDebit(userId, amountKobo, null);
     await Transaction.findByIdAndUpdate(tx._id, {
       status: 'failed',
       failureReason: providerErr.message,
@@ -223,7 +223,7 @@ const bulkBuy = async (userId, { network, recipients, pin }) => {
   const update = { 'meta.recipients': results };
 
   if (refundKobo > 0) {
-    const refund = await walletService.credit(userId, refundKobo, null);
+    const refund = await walletService.refundDebit(userId, refundKobo, null);
     update.balanceAfter = refund.balanceAfter;
     await ledger.record({
       transactionId: tx._id, userId, walletId: tx.walletId, entry: 'credit',

@@ -102,6 +102,26 @@ const credit = async (userId, amountKobo, session) => {
   return { wallet, balanceBefore: before, balanceAfter: wallet.balance };
 };
 
+// Reverses a PRIOR debit() — a failed purchase, a rejected/failed
+// withdrawal, a matured savings lock returning to spendable balance, a
+// manually force-failed stuck transaction. Confirmed live as a real,
+// previously-uncaught bug: every one of these used plain credit() instead,
+// which bumps totalFunded as if this were fresh external money — inflating
+// every "lifetime funded" figure in the admin UI by the sum of every
+// refund ever issued. The original debit() already (optimistically)
+// bumped totalSpent before the purchase outcome was known; this undoes
+// that instead, floored at 0 so a totalSpent that's already inconsistent
+// from past refunds (recorded before this fix existed) can't go negative.
+const refundDebit = async (userId, amountKobo, session) => {
+  const wallet = await Wallet.findOne({ userId }).session(session || null);
+  if (!wallet) throw Object.assign(new Error('Wallet not found'), { statusCode: 404 });
+  const before = wallet.balance;
+  wallet.balance += amountKobo;
+  wallet.totalSpent = Math.max(0, wallet.totalSpent - amountKobo);
+  await wallet.save({ session: session || undefined });
+  return { wallet, balanceBefore: before, balanceAfter: wallet.balance };
+};
+
 // ── Wallet Funding ─────────────────────────────────────────────────────
 
 // CLIENT_URL may be a comma-separated allowlist (same convention app.js's
@@ -412,7 +432,7 @@ const handleTransferWebhook = async (event) => {
       type: 'wallet', meta: { reference: tx.reference },
     });
   } else {
-    const { balanceBefore: revBefore, balanceAfter: revAfter } = await credit(tx.userId, tx.amount, null);
+    const { balanceBefore: revBefore, balanceAfter: revAfter } = await refundDebit(tx.userId, tx.amount, null);
     await Transaction.findByIdAndUpdate(tx._id, {
       status: 'failed', providerStatus: status, providerResponse: event.data,
       failureReason: `Paystack reported: ${event.event}`,
@@ -536,7 +556,7 @@ const handleAidaPayWebhook = async (event) => {
       });
     }
   } else if (status === 'Cancelled' || status === 'Refund') {
-    const { balanceBefore: revBefore, balanceAfter: revAfter } = await credit(tx.userId, tx.amount, null);
+    const { balanceBefore: revBefore, balanceAfter: revAfter } = await refundDebit(tx.userId, tx.amount, null);
     await Transaction.findByIdAndUpdate(tx._id, {
       status: 'failed',
       providerStatus: status,
@@ -766,7 +786,7 @@ const getTransactionByReference = async (userId, reference) => {
 };
 
 module.exports = {
-  getWallet, debit, credit,
+  getWallet, debit, credit, refundDebit,
   initiateWalletFund, verifyPayment, getOrCreateVirtualAccount,
   handlePaystackWebhook, handleFlutterwaveWebhook, handleMonnifyWebhook, handleAidaPayWebhook,
   transfer, verifyRecipient, getRecentRecipients, getTransactions, getTransactionByReference,

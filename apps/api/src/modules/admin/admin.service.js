@@ -611,7 +611,7 @@ const forceFailTransaction = async (txId, { adminId, ip, reason } = {}) => {
       return { outcome: 'already_processed' };
     }
 
-    const { wallet, balanceBefore, balanceAfter } = await walletService.credit(tx.userId, tx.amount, session);
+    const { wallet, balanceBefore, balanceAfter } = await walletService.refundDebit(tx.userId, tx.amount, session);
     await Transaction.findByIdAndUpdate(tx._id, { balanceAfter }, { session });
     await ledgerService.record({
       transactionId: tx._id, userId: tx.userId, walletId: wallet._id, entry: 'credit',
@@ -763,7 +763,7 @@ const rejectWithdrawal = async (txId, reason, { adminId, ip } = {}) => {
   if (tx.type !== 'withdrawal') throw Object.assign(new Error('Not a withdrawal transaction'), { statusCode: 400 });
   if (tx.status !== 'pending') return { outcome: 'already_processed', status: tx.status };
 
-  const { balanceBefore, balanceAfter } = await walletService.credit(tx.userId, tx.amount, null);
+  const { balanceBefore, balanceAfter } = await walletService.refundDebit(tx.userId, tx.amount, null);
   await Transaction.findByIdAndUpdate(tx._id, {
     status: 'failed', failureReason: reason || 'Rejected by admin', balanceAfter,
   });

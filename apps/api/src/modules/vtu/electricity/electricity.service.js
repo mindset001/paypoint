@@ -97,7 +97,7 @@ const pay = async (userId, { disco, meterNumber, meterType, amount: rawAmount, p
     }
     return { message: token ? 'Electricity payment successful' : 'Electricity payment is processing', reference: tx.reference, token, units };
   } catch (providerErr) {
-    const { balanceBefore: revBefore, balanceAfter: revAfter } = await walletService.credit(userId, amountKobo, null);
+    const { balanceBefore: revBefore, balanceAfter: revAfter } = await walletService.refundDebit(userId, amountKobo, null);
     await Transaction.findByIdAndUpdate(tx._id, { status: 'failed', failureReason: providerErr.message, balanceAfter: revAfter });
     await ledger.record({
       transactionId: tx._id, userId, walletId: tx.walletId, entry: 'credit',

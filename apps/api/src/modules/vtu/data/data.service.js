@@ -231,7 +231,7 @@ const buy = async (userId, { network, catalog, phone, planId, pin }) => {
     }
     return { message: isCompleted ? 'Data purchased successfully' : 'Your data purchase is processing — we\'ll notify you once it completes', reference: tx.reference };
   } catch (providerErr) {
-    const { balanceBefore: revBefore, balanceAfter: revAfter } = await walletService.credit(userId, amountKobo, null);
+    const { balanceBefore: revBefore, balanceAfter: revAfter } = await walletService.refundDebit(userId, amountKobo, null);
     await Transaction.findByIdAndUpdate(tx._id, { status: 'failed', failureReason: providerErr.message, balanceAfter: revAfter });
     await ledger.record({
       transactionId: tx._id, userId, walletId: tx.walletId, entry: 'credit',
@@ -327,7 +327,7 @@ const bulkBuy = async (userId, { network, catalog, planId, phones, pin }) => {
 
   const update = { 'meta.recipients': results };
   if (refundKobo > 0) {
-    const refund = await walletService.credit(userId, refundKobo, null);
+    const refund = await walletService.refundDebit(userId, refundKobo, null);
     update.balanceAfter = refund.balanceAfter;
     await ledger.record({
       transactionId: tx._id, userId, walletId: tx.walletId, entry: 'credit',

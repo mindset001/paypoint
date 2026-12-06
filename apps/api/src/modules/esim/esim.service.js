@@ -225,7 +225,7 @@ const buy = async (userId, { packageCode, pin }) => {
     order.status = 'failed';
     await order.save();
 
-    const { balanceBefore: revBefore, balanceAfter: revAfter } = await walletService.credit(userId, pkg.priceNGNKobo, null);
+    const { balanceBefore: revBefore, balanceAfter: revAfter } = await walletService.refundDebit(userId, pkg.priceNGNKobo, null);
     await Transaction.findByIdAndUpdate(tx._id, {
       status: 'failed', failureReason: err.message, balanceAfter: revAfter,
     });

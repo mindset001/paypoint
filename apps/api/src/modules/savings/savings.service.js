@@ -157,7 +157,7 @@ const withdrawLock = async (userId, lockId) => {
   session.startTransaction();
   let tx;
   try {
-    const { wallet, balanceBefore, balanceAfter } = await walletService.credit(userId, lock.amount, session);
+    const { wallet, balanceBefore, balanceAfter } = await walletService.refundDebit(userId, lock.amount, session);
 
     const reference = otp.generateRef();
     [tx] = await Transaction.create([{
