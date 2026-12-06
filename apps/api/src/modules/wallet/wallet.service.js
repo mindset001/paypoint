@@ -255,8 +255,18 @@ const completeWalletFund = async ({ reference, providerAmountKobo, providerTrans
       return { outcome: 'already_processed' };
     }
 
+    // A hard rejection, not just a logged warning — confirmed live as a real
+    // gap: a mismatch here previously still credited tx.amount regardless,
+    // trusting whatever the provider lookup said without actually requiring
+    // it to agree with what we expected. Throwing aborts the whole session,
+    // so the atomic claim above rolls back too — the transaction stays
+    // 'pending' for a real investigation instead of being silently (and
+    // possibly wrongly) marked resolved.
     if (providerAmountKobo != null && providerAmountKobo !== tx.amount) {
-      console.error(`[wallet] amount mismatch on ${reference}: expected ${tx.amount}, provider reported ${providerAmountKobo}`);
+      throw Object.assign(
+        new Error(`Amount mismatch on ${reference}: expected ₦${(tx.amount / 100).toLocaleString()}, provider reported ₦${(providerAmountKobo / 100).toLocaleString()} — not crediting, needs manual review`),
+        { statusCode: 409 }
+      );
     }
 
     const { balanceBefore, balanceAfter } = await credit(tx.userId, tx.amount, session);
@@ -554,8 +564,20 @@ const verifyPayment = async (provider, reference, transactionId) => {
       ? await Paystack.fetchTransactionById(transactionId)
       : await Paystack.verifyTransaction(reference);
     if (result.data?.status !== 'success') throw new Error('Payment not successful');
+    // Trust the provider's OWN reported reference, not the one we were
+    // asked to verify — matches how the Flutterwave/Monnify branches below
+    // already do this. Confirmed live as a real gap: the admin's manual
+    // "Paystack txn ID" override (for when reference-lookup 404s — a known
+    // quirk on dynamic-account bank transfers) fetches a transaction by raw
+    // ID with no cross-check that it's actually THIS payment. An unrelated
+    // ID that happens to resolve successfully would previously still credit
+    // whatever stuck transaction the admin had selected, regardless of
+    // whether it was really that transaction's payment. Using the
+    // provider's own reference means completeWalletFund can only ever
+    // credit the transaction the provider actually confirms — an unrelated
+    // ID now 404s as "Unknown payment reference" instead.
     const completion = await completeWalletFund({
-      reference,
+      reference: result.data.reference,
       providerAmountKobo: result.data.amount,
       providerTransactionId: result.data.id,
       channel: result.data.channel,
