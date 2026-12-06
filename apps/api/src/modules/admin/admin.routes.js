@@ -25,6 +25,7 @@ router.patch('/users/:id/role',            ...isAdmin, ctrl.updateUserRole);
 router.get('/users/:id/transactions',      ...isAdmin, ctrl.getUserTransactions);
 router.post('/users/:id/notify',           ...isAdmin, ctrl.notifyUser);
 router.get('/transactions/export',         ...isAdmin, ctrl.exportTransactionsCsv);
+router.get('/transactions/stuck',          ...isAdmin, ctrl.getStuckTransactions); // before /transactions/:id — "stuck" would otherwise match as an id
 router.get('/transactions/:id',            ...isAdmin, ctrl.getTransactionDetail);
 router.get('/transactions',                ...isAdmin, ctrl.getTransactions);
 router.get('/settings/referral-bonus',     ...isAdmin, ctrl.getReferralBonusSettings);
@@ -40,6 +41,7 @@ router.patch('/settings/features',         ...isAdmin, ctrl.updateFeatureFlags);
 
 router.get('/deposits/stuck',              ...isAdmin, ctrl.getStuckDeposits);
 router.post('/deposits/:id/reconcile',     ...isAdmin, ctrl.reconcileDeposit);
+router.post('/transactions/:id/force-fail',...isAdmin, ctrl.forceFailTransaction);
 router.get('/withdrawals/pending',         ...isAdmin, ctrl.getPendingWithdrawals);
 router.post('/withdrawals/:id/reconcile',  ...isAdmin, ctrl.reconcileWithdrawal);
 router.post('/withdrawals/:id/approve',    ...isAdmin, ctrl.approveWithdrawal);

@@ -351,6 +351,24 @@ const reconcileDeposit = async (req, res) => {
   }
 };
 
+const getStuckTransactions = async (req, res) => {
+  try {
+    const data = await adminService.getStuckTransactions();
+    return success(res, data, 'Stuck transactions fetched');
+  } catch (err) {
+    return error(res, err.message, 500);
+  }
+};
+
+const forceFailTransaction = async (req, res) => {
+  try {
+    const data = await adminService.forceFailTransaction(req.params.id, { adminId: req.user._id, ip: req.ip, reason: req.body?.reason });
+    return success(res, data, 'Transaction marked failed and refunded');
+  } catch (err) {
+    return error(res, err.message, err.statusCode || 400);
+  }
+};
+
 const getPendingWithdrawals = async (req, res) => {
   try {
     const data = await adminService.getPendingWithdrawals();
@@ -514,6 +532,8 @@ module.exports = {
   updateFeatureFlags,
   getStuckDeposits,
   reconcileDeposit,
+  getStuckTransactions,
+  forceFailTransaction,
   getPendingWithdrawals,
   reconcileWithdrawal,
   approveWithdrawal,

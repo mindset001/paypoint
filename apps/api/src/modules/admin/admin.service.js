@@ -1,3 +1,4 @@
+const mongoose = require('mongoose');
 const User = require('../../models/User');
 const Wallet = require('../../models/Wallet');
 const Transaction = require('../../models/Transaction');
@@ -559,6 +560,87 @@ const reconcileDeposit = async (txId, { adminId, ip } = {}, transactionId) => {
   }
 };
 
+// Every other debit type (airtime, data, cable, electricity, exam, esim,
+// savings, ajo, transfers) normally resolves to success/failed within
+// seconds via its own provider webhook or inline response — wallet_fund
+// and withdrawal have their own dedicated tabs above/below precisely
+// because THEY commonly need this fallback. If one of these instead sits
+// 'pending' past the cutoff, its webhook likely never arrived (the exact
+// failure mode confirmed live for deposits — see the Sekinat Abdulkareem
+// case) and the wallet is already debited with no resolution in sight —
+// worth surfacing before a user notices their airtime/data never arrived
+// and the balance is just gone.
+const STUCK_TRANSACTION_AGE_MS = 15 * 60 * 1000;
+
+const getStuckTransactions = async () => {
+  const cutoff = new Date(Date.now() - STUCK_TRANSACTION_AGE_MS);
+  const txs = await Transaction.find({
+    type: { $nin: ['wallet_fund', 'withdrawal'] },
+    direction: 'debit',
+    status: 'pending',
+    createdAt: { $lt: cutoff },
+  })
+    .sort({ createdAt: 1 })
+    .populate('userId', 'firstName lastName email phone')
+    .select('reference userId type amount meta createdAt');
+  return txs;
+};
+
+// Manually resolves a purchase stuck pending too long: refunds the wallet
+// and marks it failed. Idempotent via the same atomic claim every other
+// reversal in this file uses (findOneAndUpdate on status:'pending') — if
+// the real webhook finally arrives and completes it first, this becomes a
+// safe no-op instead of a double-refund.
+const forceFailTransaction = async (txId, { adminId, ip, reason } = {}) => {
+  const existing = await Transaction.findById(txId);
+  if (!existing) throw Object.assign(new Error('Transaction not found'), { statusCode: 404 });
+  if (['wallet_fund', 'withdrawal'].includes(existing.type)) {
+    throw Object.assign(new Error('Use the Stuck Deposits / Pending Withdrawals tools for this transaction type'), { statusCode: 400 });
+  }
+
+  const session = await mongoose.startSession();
+  session.startTransaction();
+  try {
+    const tx = await Transaction.findOneAndUpdate(
+      { _id: txId, status: 'pending' },
+      { status: 'failed', failureReason: reason || 'Manually marked failed by admin — stuck past expected completion time' },
+      { session, new: true }
+    );
+    if (!tx) {
+      await session.abortTransaction();
+      return { outcome: 'already_processed' };
+    }
+
+    const { wallet, balanceBefore, balanceAfter } = await walletService.credit(tx.userId, tx.amount, session);
+    await Transaction.findByIdAndUpdate(tx._id, { balanceAfter }, { session });
+    await ledgerService.record({
+      transactionId: tx._id, userId: tx.userId, walletId: wallet._id, entry: 'credit',
+      amount: tx.amount, balanceBefore, balanceAfter,
+      description: `Refund: ${tx.type} transaction manually marked failed (stuck pending)`,
+    }, session);
+
+    await session.commitTransaction();
+
+    await Notification.create({
+      userId: tx.userId,
+      title: 'Transaction Refunded',
+      body: `Your ${tx.type.replace(/_/g, ' ')} purchase of ₦${(tx.amount / 100).toLocaleString()} couldn't be completed — your wallet has been refunded.`,
+      type: 'wallet',
+    });
+    audit.record({
+      adminId, action: 'transaction.forceFail', targetUserId: tx.userId, targetTransactionId: tx._id,
+      before: { status: 'pending' }, after: { status: 'failed', refunded: tx.amount }, reason, ip,
+    });
+
+    return { outcome: 'refunded', tx };
+  } catch (err) {
+    await session.abortTransaction();
+    throw err;
+  } finally {
+    session.endSession();
+  }
+};
+
 // Risk flags surfaced on every pending withdrawal, defense-in-depth
 // alongside the hard KYC block now in withdraw.service.js#withdraw() —
 // confirmed live as a real referral-bonus-farming pattern, not theoretical:
@@ -970,6 +1052,8 @@ module.exports = {
   updateFeatureFlagsAdmin,
   getStuckDeposits,
   reconcileDeposit,
+  getStuckTransactions,
+  forceFailTransaction,
   getPendingWithdrawals,
   reconcileWithdrawal,
   approveWithdrawal,

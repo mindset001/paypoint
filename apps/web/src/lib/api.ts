@@ -228,6 +228,10 @@ export const adminApi = {
     api.get('/admin/deposits/stuck'),
   reconcileDeposit: (id: string, transactionId?: string) =>
     api.post(`/admin/deposits/${id}/reconcile`, transactionId ? { transactionId } : {}),
+  stuckTransactions: () =>
+    api.get('/admin/transactions/stuck'),
+  forceFailTransaction: (id: string, reason?: string) =>
+    api.post(`/admin/transactions/${id}/force-fail`, reason ? { reason } : {}),
   pendingWithdrawals: () =>
     api.get('/admin/withdrawals/pending'),
   reconcileWithdrawal: (id: string) =>

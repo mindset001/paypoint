@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState, useCallback } from 'react';
 import toast from 'react-hot-toast';
-import { AlertTriangle, RefreshCw, Wallet, Landmark, BookOpen, PiggyBank, ChevronLeft, ChevronRight, Check, X } from 'lucide-react';
+import { AlertTriangle, RefreshCw, Wallet, Landmark, BookOpen, PiggyBank, ChevronLeft, ChevronRight, Check, X, ArrowLeftRight } from 'lucide-react';
 import { adminApi } from '@/lib/api';
 import { formatNGN } from '@/lib/utils';
 import { AdminCard } from '@/components/admin/AdminCard';
@@ -10,13 +10,14 @@ import { AdminBadge } from '@/components/admin/AdminBadge';
 import { WhatsAppLink } from '@/components/admin/WhatsAppLink';
 import type { AdminTransactionRow, AdminLedgerEntry, AdminSavingsLockRow } from '@/types';
 
-type Tab = 'deposits' | 'withdrawals' | 'ledger' | 'savings';
+type Tab = 'deposits' | 'transactions' | 'withdrawals' | 'ledger' | 'savings';
 
 const TABS: { id: Tab; label: string; icon: typeof Wallet }[] = [
-  { id: 'deposits',    label: 'Stuck Deposits',      icon: Wallet },
-  { id: 'withdrawals', label: 'Pending Withdrawals',  icon: Landmark },
-  { id: 'ledger',      label: 'Ledger',               icon: BookOpen },
-  { id: 'savings',     label: 'Savings Locks',        icon: PiggyBank },
+  { id: 'deposits',     label: 'Stuck Deposits',      icon: Wallet },
+  { id: 'transactions', label: 'Stuck Transactions',  icon: ArrowLeftRight },
+  { id: 'withdrawals',  label: 'Pending Withdrawals', icon: Landmark },
+  { id: 'ledger',       label: 'Ledger',              icon: BookOpen },
+  { id: 'savings',      label: 'Savings Locks',       icon: PiggyBank },
 ];
 
 const ageLabel = (createdAt: string) => {
@@ -53,6 +54,7 @@ export default function ReconciliationPage() {
       </div>
 
       {tab === 'deposits' && <StuckDeposits />}
+      {tab === 'transactions' && <StuckTransactions />}
       {tab === 'withdrawals' && <PendingWithdrawals />}
       {tab === 'ledger' && <LedgerTab />}
       {tab === 'savings' && <SavingsTab />}
@@ -142,6 +144,118 @@ function StuckDeposits() {
               Verify now
             </button>
           </div>
+        </div>
+      ))}
+    </Panel>
+  );
+}
+
+const TYPE_LABEL: Record<string, string> = {
+  airtime: 'Airtime', data: 'Data', bulk_airtime: 'Bulk Airtime', bulk_data: 'Bulk Data',
+  cable: 'Cable TV', electricity: 'Electricity', exam: 'Exam Pin', esim: 'eSIM',
+  savings: 'Savings', ajo_contribution: 'Ajo Contribution', wallet_transfer_debit: 'Transfer',
+};
+
+// Everything that isn't wallet_fund/withdrawal (those have their own tabs
+// above/below) and has sat 'pending' too long — the provider webhook likely
+// never arrived, the wallet is already debited, and nothing will resolve
+// this on its own. "Mark failed & refund" is the one safe action: it only
+// ever claims a still-pending row once, so if the real webhook finally
+// shows up first, this becomes a no-op instead of a double-refund.
+function StuckTransactions() {
+  const [rows, setRows] = useState<AdminTransactionRow[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [err, setErr] = useState('');
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [confirmingId, setConfirmingId] = useState<string | null>(null);
+  const [reason, setReason] = useState('');
+
+  const load = useCallback(() => {
+    setLoading(true);
+    setErr('');
+    adminApi.stuckTransactions()
+      .then((r) => setRows(r.data.data))
+      .catch((e) => setErr(e.response?.data?.message ?? 'Failed to load stuck transactions'))
+      .finally(() => setLoading(false));
+  }, []);
+
+  useEffect(() => { load(); }, [load]);
+
+  const forceFail = async (id: string) => {
+    setBusyId(id);
+    try {
+      const { data } = await adminApi.forceFailTransaction(id, reason.trim() || undefined);
+      const outcome = data.data.outcome;
+      if (outcome === 'refunded') toast.success('Marked failed — wallet refunded');
+      else toast.success('Already resolved (the provider confirmed it first)');
+      setConfirmingId(null);
+      setReason('');
+      load();
+    } catch (e: unknown) {
+      const msg = (e as { response?: { data?: { message?: string } } }).response?.data?.message ?? 'Action failed';
+      toast.error(msg);
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  return (
+    <Panel
+      loading={loading}
+      err={err}
+      onRefresh={load}
+      empty={rows.length === 0}
+      emptyIcon={ArrowLeftRight}
+      emptyText="No stuck transactions right now"
+      count={rows.length}
+      countLabel="stuck transaction"
+    >
+      <div className="hidden lg:grid grid-cols-[110px_1fr_120px_110px_100px_1fr] gap-4 px-5 py-3 border-b border-line/50">
+        {['Age', 'User', 'Type', 'Amount', 'Ref', ''].map((h) => (
+          <p key={h} className="text-slate-500 text-xs font-semibold uppercase tracking-wide">{h}</p>
+        ))}
+      </div>
+      {rows.map((tx) => (
+        <div key={tx._id}
+          className="grid grid-cols-1 lg:grid-cols-[110px_1fr_120px_110px_100px_1fr] gap-1 lg:gap-4 items-center px-5 py-3.5 border-b border-line/30">
+          <p className="text-yellow-400 text-xs font-semibold">{ageLabel(tx.createdAt)}</p>
+          <div className="min-w-0">
+            {tx.userId ? (
+              <>
+                <p className="text-slate-200 text-sm font-medium truncate">{tx.userId.firstName} {tx.userId.lastName}</p>
+                <p className="text-slate-500 text-xs"><WhatsAppLink phone={tx.userId.phone?.number} /></p>
+              </>
+            ) : <p className="text-slate-500 text-sm">—</p>}
+          </div>
+          <p className="text-slate-300 text-sm">{TYPE_LABEL[tx.type] ?? tx.type}</p>
+          <p className="text-white text-sm font-semibold">{formatNGN(tx.amount)}</p>
+          <p className="text-slate-600 text-xs font-mono truncate">{tx.reference.slice(-10)}</p>
+          {confirmingId === tx._id ? (
+            <div className="flex items-center gap-2">
+              <AdminInput
+                type="text"
+                autoFocus
+                placeholder="Reason (optional)…"
+                value={reason}
+                onChange={(e) => setReason(e.target.value)}
+                className="min-w-0 flex-1 rounded-lg px-2.5 py-2 text-xs"
+              />
+              <button onClick={() => forceFail(tx._id)} disabled={busyId === tx._id}
+                className="px-3 py-2 rounded-lg text-xs font-semibold bg-red-500/20 border border-red-500/30 text-red-400 hover:bg-red-500/30 disabled:opacity-50 transition-colors flex-shrink-0">
+                {busyId === tx._id ? '…' : 'Confirm'}
+              </button>
+              <button onClick={() => { setConfirmingId(null); setReason(''); }}
+                className="px-2 py-2 text-xs text-slate-400 hover:text-white transition-colors flex-shrink-0">
+                Cancel
+              </button>
+            </div>
+          ) : (
+            <button onClick={() => setConfirmingId(tx._id)}
+              className="flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-lg bg-red-500/10 border border-red-500/20 text-red-400 hover:bg-red-500/20 transition-colors w-fit flex-shrink-0">
+              <X size={13} />
+              Mark failed & refund
+            </button>
+          )}
         </div>
       ))}
     </Panel>
