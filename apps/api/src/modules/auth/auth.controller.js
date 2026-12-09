@@ -3,7 +3,7 @@ const { success, error } = require('../../utils/response');
 
 const register = async (req, res, next) => {
   try {
-    const data = await authService.register(req.body);
+    const data = await authService.register({ ...req.body, ip: req.ip });
     return success(res, data, 'Verification code sent. Verify it to complete registration.', 201);
   } catch (err) {
     next(err);

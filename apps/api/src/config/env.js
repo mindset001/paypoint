@@ -62,6 +62,8 @@ const env = {
 
   // Web OAuth client ID from Google Cloud Console — verifies the ID token
   // "Sign in with Google" hands us client-side (see auth.service.js#googleAuth).
+  // Max accounts that may be created from one IP address. 0 disables the check.
+  MAX_ACCOUNTS_PER_IP: parseInt(process.env.MAX_ACCOUNTS_PER_IP || '1', 10),
   GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID,
   // The `aud` claim Apple's identity token must carry — for the native iOS
   // app this is just the app's own bundle ID (Apple's AuthenticationServices

@@ -141,7 +141,7 @@ const getUsers = async ({ page = 1, limit = 20, search = '', role = '', status =
 
 const getUserById = async (id) => {
   const [user, wallet, recentTx] = await Promise.all([
-    User.findById(id).select('firstName lastName email phone role status referralCode referredBy twoFactorEnabled lastLoginAt lastLoginIp createdAt kyc.tier kyc.verifiedAt kyc.submittedAt'),
+    User.findById(id).select('firstName lastName email phone role status referralCode referredBy twoFactorEnabled lastLoginAt lastLoginIp registrationIp createdAt kyc.tier kyc.verifiedAt kyc.submittedAt'),
     Wallet.findOne({ userId: id }).select('balance tier dailySpendLimit totalFunded totalSpent frozenAmount'),
     Transaction.find({ userId: id }).sort({ createdAt: -1 }).limit(10)
       .select('reference type direction amount status createdAt meta failureReason'),

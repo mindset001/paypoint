@@ -31,7 +31,22 @@ const sendOtpEmailSafely = async (to, code, opts) => {
 // Nothing is written to User/Wallet here — the account only gets created
 // once the OTP is verified (see verifyOtp below), so an unconfirmed email
 // never leaves an orphaned record behind.
-const register = async ({ firstName, lastName, email, phone, password, referralCode }) => {
+// One IP, one account (limit set by MAX_ACCOUNTS_PER_IP). Existing users
+// created before this field existed have no registrationIp and aren't counted.
+const assertIpCanRegister = async (ip) => {
+  const max = env.MAX_ACCOUNTS_PER_IP;
+  if (!max || !ip) return;
+  const count = await User.countDocuments({ registrationIp: ip });
+  if (count >= max) {
+    throw Object.assign(
+      new Error('An account has already been created from this network. Please log in to it or contact support.'),
+      { statusCode: 403 }
+    );
+  }
+};
+
+const register = async ({ firstName, lastName, email, phone, password, referralCode, ip }) => {
+  await assertIpCanRegister(ip);
   const normalizedEmail = email.toLowerCase();
   const existing = await User.findOne({
     $or: [{ 'email.address': normalizedEmail }, { 'phone.number': { $in: phoneVariants(phone) } }],
@@ -58,6 +73,7 @@ const register = async ({ firstName, lastName, email, phone, password, referralC
     passwordHash,
     referredBy,
     referralCode: referralCode || null,
+    ip: ip || null,
   });
 
   console.log(`[OTP] ${normalizedEmail}: ${otpCode}`);
@@ -87,6 +103,10 @@ const verifyOtp = async ({ identifier, otpCode }) => {
     // until now; create it from the payload stashed at register() time.
     const payload = result.pending;
 
+    // Re-check at creation time: several registrations from one IP can all
+    // pass register()'s check while pending, then verify one after another.
+    await assertIpCanRegister(payload.ip);
+
     // register()'s own duplicate check only looks at already-created
     // Users — it can't see another pending (unverified) registration that
     // reserved the same phone/email. Two people (or one person retrying
@@ -115,6 +135,7 @@ const verifyOtp = async ({ identifier, otpCode }) => {
       passwordHash: payload.passwordHash,
       referralCode: code,
       referredBy: payload.referredBy,
+      registrationIp: payload.ip || undefined,
     });
 
     await Wallet.create({ userId: user._id });
@@ -229,12 +250,14 @@ const googleAuth = async ({ idToken, ip }) => {
       user.email.verifiedAt = new Date();
     }
   } else {
+    await assertIpCanRegister(ip);
     let code;
     do {
       code = generateReferralCode();
     } while (await User.findOne({ referralCode: code }));
 
     user = await User.create({
+      registrationIp: ip,
       firstName: payload.given_name || 'Paycen',
       lastName: payload.family_name || 'User',
       email: { address: normalizedEmail, verified: true, verifiedAt: new Date() },
@@ -288,12 +311,14 @@ const appleAuth = async ({ idToken, fullName, ip }) => {
       user.email.verifiedAt = new Date();
     }
   } else {
+    await assertIpCanRegister(ip);
     let code;
     do {
       code = generateReferralCode();
     } while (await User.findOne({ referralCode: code }));
 
     user = await User.create({
+      registrationIp: ip,
       firstName: fullName?.givenName || 'Paycen',
       lastName: fullName?.familyName || 'User',
       email: { address: normalizedEmail, verified: true, verifiedAt: new Date() },

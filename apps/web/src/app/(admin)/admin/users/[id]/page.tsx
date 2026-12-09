@@ -206,6 +206,7 @@ export default function AdminUserDetailPage() {
             <InfoRow label="Last login"
               value={user.lastLoginAt ? new Date(user.lastLoginAt).toLocaleString('en-NG') : 'Never'} />
             {user.lastLoginIp && <InfoRow label="Last IP" value={<code className="text-xs">{user.lastLoginIp}</code>} />}
+            {user.registrationIp && <InfoRow label="Signup IP" value={<code className="text-xs">{user.registrationIp}</code>} />}
           </div>
 
           {/* Recent transactions */}

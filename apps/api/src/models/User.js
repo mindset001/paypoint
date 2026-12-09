@@ -59,6 +59,9 @@ const userSchema = new mongoose.Schema(
     twoFactorEnabled: { type: Boolean, default: false },
     lastLoginAt: Date,
     lastLoginIp: String,
+    // IP the account was created from — used to stop one IP opening many
+    // accounts (see auth.service.js#assertIpCanRegister).
+    registrationIp: { type: String, index: true },
   },
   { timestamps: true }
 );
