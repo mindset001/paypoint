@@ -18,6 +18,8 @@ export interface User {
   // 0 unverified, 1 NIN, 2 BVN — gates transaction limits, see profile/kyc.
   kycTier: 0 | 1 | 2;
   needsPhone: boolean;
+  // Set while a self-service deletion is pending its 7-day grace period.
+  deletion?: { requestedAt: string; scheduledFor: string };
 }
 
 export interface Wallet {

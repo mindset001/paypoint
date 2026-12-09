@@ -12,7 +12,7 @@ const authenticate = async (req, res, next) => {
   try {
     const payload = verifyAccessToken(token);
     const user = await User.findById(payload.userId).select('+role +status');
-    if (!user) return error(res, 'User not found', 401);
+    if (!user || user.deletedAt) return error(res, 'User not found', 401);
     if (user.status === 'suspended') return error(res, 'Account suspended', 403);
     req.user = user;
     next();

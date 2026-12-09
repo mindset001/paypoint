@@ -103,8 +103,8 @@ const sections: LegalSectionData[] = [
     body: (
       <p>
         We retain your account and transaction data for as long as your account is active, and for a further period
-        afterward as required by Nigerian financial record-keeping regulations. If you ask us to delete your
-        account, we will remove or anonymize personal data that we are not legally required to retain, and keep the
+        afterward as required by Nigerian financial record-keeping regulations. If you delete your account
+        (Profile → Delete Account, see <a href="/delete-account">how deletion works</a>), we will remove or anonymize personal data that we are not legally required to retain, and keep the
         minimum transaction records regulation requires.
       </p>
     ),

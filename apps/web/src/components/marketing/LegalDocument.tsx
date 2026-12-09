@@ -43,7 +43,7 @@ export function LegalDocument({ title, effectiveDate, intro, sections }: {
             {sections.map((s, i) => (
               <section key={s.id} id={s.id} className="scroll-mt-20">
                 <h2 className="text-gray-900 text-lg font-bold mb-3">{i + 1}. {s.title}</h2>
-                <div className="text-gray-600 text-sm leading-relaxed space-y-3 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:space-y-1.5 [&_strong]:text-gray-900 [&_strong]:font-semibold [&_a]:text-brand-blue [&_a]:underline">
+                <div className="text-gray-600 text-sm leading-relaxed space-y-3 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:space-y-1.5 [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:space-y-1.5 [&_strong]:text-gray-900 [&_strong]:font-semibold [&_a]:text-brand-blue [&_a]:underline">
                   {s.body}
                 </div>
               </section>

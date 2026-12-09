@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { useAuthStore } from '@/store/auth.store';
 import { useAuth } from '@/hooks/useAuth';
-import { User, Copy, LogOut, ChevronRight, Shield, Bell, HelpCircle, Pencil, Check, X, FileCheck, ShieldCheck } from 'lucide-react';
+import { User, Copy, LogOut, ChevronRight, Shield, Bell, HelpCircle, Pencil, Check, X, FileCheck, ShieldCheck, Trash2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import Link from 'next/link';
 import { profileApi } from '@/lib/api';
@@ -180,6 +180,7 @@ export default function ProfilePage() {
           {(user?.role === 'admin' || user?.role === 'developer') && (
             <MenuItem icon={ShieldCheck} label="Admin Panel" href="/admin" />
           )}
+          <MenuItem icon={Trash2} label="Delete Account" href="/profile/delete-account" danger />
           <button
             onClick={logout}
             className="w-full flex items-center gap-3 p-4 text-red-500"

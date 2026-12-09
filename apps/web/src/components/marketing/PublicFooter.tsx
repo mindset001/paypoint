@@ -17,6 +17,7 @@ const COMPANY_LINKS = [
   { label: 'About', href: '/about' },
   { label: 'Privacy Policy', href: '/privacy' },
   { label: 'Terms of Use', href: '/terms' },
+  { label: 'Delete Account', href: '/delete-account' },
 ];
 
 export function PublicFooter() {

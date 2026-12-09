@@ -151,6 +151,9 @@ export const securityApi = {
   confirmChangePin: (otp: string) =>
     api.post('/auth/change-pin/confirm', { otp }),
   forgotPin: () => api.post('/auth/forgot-pin'),
+  deleteAccount: (data: { password?: string; pin?: string }) =>
+    api.post('/auth/delete-account', data),
+  cancelDeleteAccount: () => api.post('/auth/delete-account/cancel'),
   resetPin: (otp: string, newPin: string) =>
     api.post('/auth/reset-pin', { otp, newPin }),
 };

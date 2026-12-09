@@ -49,6 +49,8 @@ router.post('/change-pin/confirm', otpLimiter, authenticate, ctrl.confirmChangeP
 router.post('/forgot-pin', authLimiter, authenticate, ctrl.forgotPin);
 router.post('/reset-pin', otpLimiter, authenticate, ctrl.resetPin);
 router.patch('/profile', authenticate, ctrl.updateProfile);
+router.post('/delete-account', authLimiter, authenticate, ctrl.requestAccountDeletion);
+router.post('/delete-account/cancel', authenticate, ctrl.cancelAccountDeletion);
 router.post('/kyc', authenticate, ctrl.submitKyc);
 
 module.exports = router;

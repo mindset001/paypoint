@@ -61,6 +61,14 @@ const userSchema = new mongoose.Schema(
     lastLoginIp: String,
     // IP the account was created from — used to stop one IP opening many
     // accounts (see auth.service.js#assertIpCanRegister).
+    // Self-service account deletion: requested -> 7-day grace period (user can
+    // cancel) -> anonymized by accountDeletion.service.js#purgeDue, which sets
+    // deletedAt. Transactions/ledger are kept (financial record-keeping).
+    deletion: {
+      requestedAt: Date,
+      scheduledFor: { type: Date, index: true },
+    },
+    deletedAt: Date,
     registrationIp: { type: String, index: true },
   },
   { timestamps: true }

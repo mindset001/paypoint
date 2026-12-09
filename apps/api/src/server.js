@@ -12,6 +12,7 @@ const { connect: connectDB } = require('./config/database');
 const redis = require('./config/redis');
 const aidapayMonitor = require('./services/aidapayMonitor.service');
 const ajoScheduler = require('./services/ajoScheduler.service');
+const accountDeletion = require('./services/accountDeletion.service');
 
 const AIDAPAY_CHECK_INTERVAL_MS = 30 * 60 * 1000; // 30 minutes
 const AJO_CHECK_INTERVAL_MS = 60 * 60 * 1000; // 1 hour — due dates are date-granularity, not time-sensitive
@@ -35,6 +36,11 @@ const start = async () => {
   ajoScheduler.tick().catch((err) => console.error('[ajo-scheduler] startup tick failed:', err.message));
   setInterval(() => {
     ajoScheduler.tick().catch((err) => console.error('[ajo-scheduler] tick failed:', err.message));
+  }, AJO_CHECK_INTERVAL_MS);
+
+  accountDeletion.purgeDue().catch((err) => console.error('[account-deletion] startup purge failed:', err.message));
+  setInterval(() => {
+    accountDeletion.purgeDue().catch((err) => console.error('[account-deletion] purge failed:', err.message));
   }, AJO_CHECK_INTERVAL_MS);
 };
 

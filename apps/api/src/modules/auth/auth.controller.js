@@ -1,4 +1,5 @@
 const authService = require('./auth.service');
+const accountDeletion = require('../../services/accountDeletion.service');
 const { success, error } = require('../../utils/response');
 
 const register = async (req, res, next) => {
@@ -98,6 +99,24 @@ const resendOtp = async (req, res, next) => {
   }
 };
 
+const requestAccountDeletion = async (req, res, next) => {
+  try {
+    const data = await accountDeletion.requestDeletion(req.user._id, { password: req.body.password, pin: req.body.pin });
+    return success(res, data, 'Account deletion scheduled');
+  } catch (err) {
+    next(err);
+  }
+};
+
+const cancelAccountDeletion = async (req, res, next) => {
+  try {
+    const data = await accountDeletion.cancelDeletion(req.user._id);
+    return success(res, data, 'Account deletion cancelled');
+  } catch (err) {
+    next(err);
+  }
+};
+
 const me = async (req, res) => {
   // req.user is the raw Mongoose doc (see auth.middleware#authenticate), so
   // needsPhone isn't on it automatically the way it is on authService's own
@@ -177,4 +196,4 @@ const submitKyc = async (req, res, next) => {
   } catch (err) { next(err); }
 };
 
-module.exports = { register, verifyOtp, login, googleAuth, appleAuth, addPhone, refresh, setPin, logout, resendOtp, me, forgotPassword, resetPassword, changePassword, confirmChangePassword, changePin, confirmChangePin, forgotPin, resetPin, updateProfile, submitKyc };
+module.exports = { register, verifyOtp, login, googleAuth, appleAuth, addPhone, refresh, setPin, logout, resendOtp, me, forgotPassword, resetPassword, changePassword, confirmChangePassword, changePin, confirmChangePin, forgotPin, resetPin, updateProfile, submitKyc, requestAccountDeletion, cancelAccountDeletion };
