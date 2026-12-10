@@ -26,6 +26,8 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 1,
   userScalable: false,
+  // Needed for env(safe-area-inset-*) to be non-zero on iOS (notch / Dynamic Island).
+  viewportFit: 'cover',
 };
 
 // Runs before paint so the page never flashes the wrong theme on load.

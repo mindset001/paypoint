@@ -4,7 +4,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
   return (
     <div className="min-h-screen bg-gradient-to-b from-brand-dark to-brand-navy flex flex-col">
       {/* Logo */}
-      <div className="flex justify-center pt-12 pb-4 lg:pt-16">
+      <div className="flex justify-center pt-[max(3rem,calc(env(safe-area-inset-top)+0.75rem))] pb-4 lg:pt-16">
         <div className="bg-white rounded-2xl px-4 py-2.5 shadow-lg">
           <Image src="/icons/wordmark.png" alt="Paycen" width={160} height={41} priority className="h-[38px] w-auto" />
         </div>
