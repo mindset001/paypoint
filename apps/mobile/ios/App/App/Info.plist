@@ -79,5 +79,7 @@
 	</array>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<true/>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Paycen uses Face ID to unlock the app and confirm payments.</string>
 </dict>
 </plist>

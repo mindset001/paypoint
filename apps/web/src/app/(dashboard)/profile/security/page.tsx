@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { PinInput } from '@/components/ui/PinInput';
 import { securityApi } from '@/lib/api';
+import { BiometricSettings } from '@/components/BiometricSettings';
 import { getErrorMessage } from '@/lib/utils';
 
 interface PasswordForm {
@@ -184,6 +185,8 @@ export default function SecurityPage() {
       </div>
 
       <div className="px-4 py-5 flex flex-col gap-4">
+        <BiometricSettings />
+
         {/* Change Password */}
         <div className="bg-surface rounded-2xl p-5 border border-line">
           <div className="flex items-center gap-3 mb-5">

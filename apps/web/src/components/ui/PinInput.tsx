@@ -1,5 +1,8 @@
 'use client';
-import { useRef, useState, KeyboardEvent } from 'react';
+import { useEffect, useRef, useState, KeyboardEvent } from 'react';
+import { Fingerprint } from 'lucide-react';
+import { useAuthStore } from '@/store/auth.store';
+import { isPayEnabled, readPinWithBiometric } from '@/lib/biometrics';
 import { cn } from '@/lib/cn';
 
 interface PinInputProps {
@@ -7,11 +10,29 @@ interface PinInputProps {
   onComplete: (pin: string) => void;
   error?: string;
   label?: string;
+  // Offer fingerprint / Face ID in place of typing (transaction PIN only).
+  biometric?: boolean;
 }
 
-export function PinInput({ length = 4, onComplete, error, label }: PinInputProps) {
+export function PinInput({ length = 4, onComplete, error, label, biometric }: PinInputProps) {
   const [values, setValues] = useState<string[]>(Array(length).fill(''));
   const refs = useRef<(HTMLInputElement | null)[]>([]);
+
+  const userId = useAuthStore((s) => s.user?.id);
+  const [canScan, setCanScan] = useState(false);
+  const scanning = useRef(false);
+
+  useEffect(() => {
+    setCanScan(!!biometric && !!userId && isPayEnabled(userId));
+  }, [biometric, userId]);
+
+  const scan = async () => {
+    if (!userId || scanning.current) return;
+    scanning.current = true;
+    const pin = await readPinWithBiometric(userId);
+    scanning.current = false;
+    if (pin) onComplete(pin);
+  };
 
   const handleChange = (idx: number, value: string) => {
     if (!/^\d*$/.test(value)) return;
@@ -51,6 +72,11 @@ export function PinInput({ length = 4, onComplete, error, label }: PinInputProps
           />
         ))}
       </div>
+      {canScan && (
+        <button type="button" onClick={scan} className="mt-2 mx-auto flex items-center gap-2 text-sm font-semibold text-brand-blue">
+          <Fingerprint size={20} /> Use fingerprint / Face ID
+        </button>
+      )}
       {error && <p className="text-xs text-red-500 text-center">{error}</p>}
     </div>
   );

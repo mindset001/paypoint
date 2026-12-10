@@ -173,7 +173,7 @@ export default function CablePage() {
                 <p className="text-ink-muted text-sm">Subscribing <strong>{verified?.name}</strong> to</p>
                 <p className="font-bold text-ink">{selectedPlan?.name}</p>
               </div>
-              <PinInput length={4} onComplete={handlePinComplete} label="Enter Transaction PIN" />
+              <PinInput length={4} onComplete={handlePinComplete} label="Enter Transaction PIN" biometric />
               {loading && <div className="w-6 h-6 border-2 border-purple-600 border-t-transparent rounded-full animate-spin" />}
               <button onClick={() => setShowPin(false)} className="text-sm text-ink-muted underline">Go back</button>
             </div>

@@ -292,7 +292,7 @@ export default function DataPage() {
                 <p className="text-ink-muted text-sm">Sending <strong className="text-ink">{selectedPlan?.name}</strong> to</p>
                 <p className="font-bold text-ink">{phone} · {network}</p>
               </div>
-              <PinInput length={4} onComplete={handlePinComplete} label="Enter Transaction PIN" />
+              <PinInput length={4} onComplete={handlePinComplete} label="Enter Transaction PIN" biometric />
               {loading && <div className="w-6 h-6 border-2 border-brand-blue border-t-transparent rounded-full animate-spin" />}
               <button onClick={() => setShowPin(false)} className="text-sm text-ink-muted underline">Go back</button>
             </div>

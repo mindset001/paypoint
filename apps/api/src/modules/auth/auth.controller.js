@@ -117,6 +117,15 @@ const cancelAccountDeletion = async (req, res, next) => {
   }
 };
 
+const verifyPin = async (req, res, next) => {
+  try {
+    const data = await authService.verifyPin(req.user._id, req.body.pin);
+    return success(res, data, 'PIN verified');
+  } catch (err) {
+    next(err);
+  }
+};
+
 const me = async (req, res) => {
   // req.user is the raw Mongoose doc (see auth.middleware#authenticate), so
   // needsPhone isn't on it automatically the way it is on authService's own
@@ -196,4 +205,4 @@ const submitKyc = async (req, res, next) => {
   } catch (err) { next(err); }
 };
 
-module.exports = { register, verifyOtp, login, googleAuth, appleAuth, addPhone, refresh, setPin, logout, resendOtp, me, forgotPassword, resetPassword, changePassword, confirmChangePassword, changePin, confirmChangePin, forgotPin, resetPin, updateProfile, submitKyc, requestAccountDeletion, cancelAccountDeletion };
+module.exports = { register, verifyOtp, login, googleAuth, appleAuth, addPhone, refresh, setPin, logout, resendOtp, me, forgotPassword, resetPassword, changePassword, confirmChangePassword, changePin, confirmChangePin, forgotPin, resetPin, updateProfile, submitKyc, requestAccountDeletion, cancelAccountDeletion, verifyPin };

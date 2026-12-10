@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useAuthStore } from '@/store/auth.store';
 import { authApi } from '@/lib/api';
 import toast from 'react-hot-toast';
+import { disableBiometricPay } from '@/lib/biometrics';
 
 export const useAuth = () => {
   const { user, isAuthenticated, setAuth, setUser, clearAuth } = useAuthStore();
@@ -38,10 +39,11 @@ export const useAuth = () => {
 
   const logout = useCallback(async () => {
     try { await authApi.logout(); } catch {}
+    await disableBiometricPay(user?.id);
     clearAuth();
     localStorage.clear();
     router.push('/login');
-  }, [clearAuth, router]);
+  }, [clearAuth, router, user?.id]);
 
   const fetchMe = useCallback(async () => {
     const { data } = await authApi.me();

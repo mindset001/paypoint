@@ -37,6 +37,15 @@ router.post('/google', authLimiter, ctrl.googleAuth);
 router.post('/apple', authLimiter, ctrl.appleAuth);
 router.post('/add-phone', authenticate, ctrl.addPhone);
 router.post('/refresh', refreshValidator, validate, ctrl.refresh);
+// Checked when turning on fingerprint payments. Keyed by user, and tight:
+// short PINs must not be guessable through this.
+const verifyPinLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 5,
+  keyGenerator: (req) => String(req.user._id),
+  message: { success: false, message: 'Too many attempts, try again later.' },
+});
+router.post('/verify-pin', authenticate, verifyPinLimiter, ctrl.verifyPin);
 router.post('/set-pin', authenticate, setPinValidator, validate, ctrl.setPin);
 router.post('/logout', authenticate, ctrl.logout);
 router.get('/me', authenticate, ctrl.me);

@@ -1,3 +1,5 @@
+import { disableBiometricPay } from '@/lib/biometrics';
+import { useAuthStore } from '@/store/auth.store';
 import axios, { AxiosError } from 'axios';
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api/v1';
@@ -16,9 +18,19 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
+// A PIN saved for fingerprint payments is useless once the PIN changes (here
+// or on another device) — forget it so the user types the new one.
+const forgetSavedPin = () => disableBiometricPay(useAuthStore.getState().user?.id);
+
 api.interceptors.response.use(
-  (res) => res,
-  async (error: AxiosError) => {
+  (res) => {
+    if (/\/auth\/(change-pin\/confirm|reset-pin)$/.test(res.config.url ?? '')) forgetSavedPin();
+    return res;
+  },
+  async (error: AxiosError<{ message?: string }>) => {
+    if (error.response?.status === 403 && /invalid (transaction )?pin/i.test(error.response.data?.message ?? '')) {
+      forgetSavedPin();
+    }
     const original = error.config as typeof error.config & { _retry?: boolean };
     if (error.response?.status === 401 && !original._retry) {
       original._retry = true;
@@ -150,6 +162,7 @@ export const securityApi = {
     api.patch('/auth/change-pin', { currentPin, newPin }),
   confirmChangePin: (otp: string) =>
     api.post('/auth/change-pin/confirm', { otp }),
+  verifyPin: (pin: string) => api.post('/auth/verify-pin', { pin }),
   forgotPin: () => api.post('/auth/forgot-pin'),
   deleteAccount: (data: { password?: string; pin?: string }) =>
     api.post('/auth/delete-account', data),

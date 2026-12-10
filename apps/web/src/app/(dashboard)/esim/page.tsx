@@ -123,7 +123,7 @@ export default function EsimPage() {
                 <p className="text-ink-muted text-sm">Buying <strong className="text-ink">{selected.name}</strong></p>
                 <p className="font-black text-lg text-cyan-600">{formatNGN(selected.priceNGNKobo)}</p>
               </div>
-              <PinInput length={4} onComplete={handlePinComplete} label="Enter Transaction PIN" />
+              <PinInput length={4} onComplete={handlePinComplete} label="Enter Transaction PIN" biometric />
               {buying && <div className="w-6 h-6 border-2 border-cyan-500 border-t-transparent rounded-full animate-spin" />}
               <button onClick={() => setShowPin(false)} className="text-sm text-ink-muted underline">Go back</button>
             </div>

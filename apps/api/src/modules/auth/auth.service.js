@@ -497,6 +497,15 @@ const confirmChangePassword = async (userId, otpCode) => {
   return { message: 'Password changed successfully' };
 };
 
+const verifyPin = async (userId, pin) => {
+  const user = await User.findById(userId).select('+pinHash');
+  if (!user?.pinHash) throw Object.assign(new Error('Set a transaction PIN first'), { statusCode: 400 });
+  if (typeof pin !== 'string' || !(await user.comparePin(pin))) {
+    throw Object.assign(new Error('Invalid transaction PIN'), { statusCode: 403 });
+  }
+  return { valid: true };
+};
+
 // Same confirm-by-OTP pattern as changePassword above.
 const changePin = async (userId, currentPin, newPin) => {
   const user = await User.findById(userId).select('+pinHash');
@@ -647,4 +656,4 @@ const submitKyc = async (userId, { nin, bvn, number }) => {
   };
 };
 
-module.exports = { register, verifyOtp, login, googleAuth, appleAuth, addPhone, refreshTokens, setPin, logout, resendOtp, forgotPassword, resetPassword, changePassword, confirmChangePassword, changePin, confirmChangePin, forgotPin, resetPin, updateProfile, submitKyc };
+module.exports = { register, verifyOtp, login, googleAuth, appleAuth, addPhone, refreshTokens, setPin, logout, resendOtp, forgotPassword, resetPassword, changePassword, confirmChangePassword, changePin, confirmChangePin, forgotPin, resetPin, updateProfile, submitKyc, verifyPin };

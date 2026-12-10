@@ -159,7 +159,7 @@ export default function TransferPage() {
                 </p>
                 <p className="text-2xl font-black text-ink">₦{parseFloat(formData?.amount || '0').toLocaleString()}</p>
               </div>
-              <PinInput length={4} onComplete={handlePinComplete} label="Enter Transaction PIN" />
+              <PinInput length={4} onComplete={handlePinComplete} label="Enter Transaction PIN" biometric />
               {loading && <div className="w-6 h-6 border-2 border-green-600 border-t-transparent rounded-full animate-spin" />}
               <button onClick={() => setShowPin(false)} className="text-sm text-ink-muted underline">Go back</button>
             </div>

@@ -169,7 +169,7 @@ export default function SavingsPage() {
                   <p className="text-ink-muted text-sm">Adding <strong>₦{topUpAmount}</strong> to</p>
                   <p className="font-bold text-ink">&quot;{topUpTarget.name}&quot;</p>
                 </div>
-                <PinInput length={4} onComplete={handleTopUpPinComplete} label="Enter Transaction PIN" />
+                <PinInput length={4} onComplete={handleTopUpPinComplete} label="Enter Transaction PIN" biometric />
                 {toppingUp && <div className="w-6 h-6 border-2 border-pink-500 border-t-transparent rounded-full animate-spin" />}
                 <button onClick={() => setTopUpShowPin(false)} className="text-sm text-ink-muted underline">Go back</button>
               </div>
@@ -277,7 +277,7 @@ export default function SavingsPage() {
                 <p className="text-ink-muted text-sm">Locking <strong>₦{formData?.amount}</strong> for</p>
                 <p className="font-bold text-ink">{duration} days — &quot;{formData?.name}&quot;</p>
               </div>
-              <PinInput length={4} onComplete={handlePinComplete} label="Enter Transaction PIN" />
+              <PinInput length={4} onComplete={handlePinComplete} label="Enter Transaction PIN" biometric />
               {creating && <div className="w-6 h-6 border-2 border-pink-500 border-t-transparent rounded-full animate-spin" />}
               <button onClick={() => setShowPin(false)} className="text-sm text-ink-muted underline">Go back</button>
             </div>

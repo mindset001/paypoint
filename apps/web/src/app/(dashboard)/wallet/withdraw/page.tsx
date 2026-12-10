@@ -287,7 +287,7 @@ function WithdrawPageInner() {
                 <p className="text-ink-muted text-sm">Withdrawing <strong>{formatNGN(parseFloat(amount) * 100)}</strong> to</p>
                 <p className="font-bold text-ink">{selectedAccount.bankName} · {selectedAccount.accountNumber}</p>
               </div>
-              <PinInput length={4} onComplete={handlePinComplete} label="Enter Transaction PIN" />
+              <PinInput length={4} onComplete={handlePinComplete} label="Enter Transaction PIN" biometric />
               {withdrawing && <div className="w-6 h-6 border-2 border-teal-600 border-t-transparent rounded-full animate-spin" />}
               <button onClick={() => setStep('amount')} className="text-sm text-ink-muted underline">Go back</button>
             </div>

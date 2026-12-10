@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   description: 'How Paycen collects, uses, and protects your personal data.',
 };
 
-const EFFECTIVE_DATE = 'December 9, 2026';
+const EFFECTIVE_DATE = 'December 10, 2026';
 
 const sections: LegalSectionData[] = [
   {
@@ -33,6 +33,7 @@ const sections: LegalSectionData[] = [
         <p><strong>Identity verification data</strong>, only if you choose to verify your identity to unlock withdrawals and transactions: your BVN or NIN, verified through our licensed verification partner, and the name on file with that record. We never store this to display it back to you or anyone else — it exists solely to confirm you are who you say you are.</p>
         <p><strong>Financial and transaction data</strong>: your wallet balance, transaction history, the bank accounts you add for withdrawals (account number, bank name, account holder name), and metadata about each purchase (network, amount, recipient number).</p>
         <p><strong>Sign-in data</strong>, if you use &quot;Continue with Google&quot; or &quot;Sign in with Apple&quot;: the email address and name associated with that account, and a stable identifier from Google or Apple so we can recognize your account on a later sign-in.</p>
+        <p><strong>Fingerprint / Face ID</strong>: if you turn it on, the scan is handled entirely by your phone. We never receive or store your biometric data.</p>
         <p><strong>Device and usage data</strong>: your IP address and timestamp when you sign up and when you log in, used for fraud prevention (including limiting the number of accounts created from one network) and security monitoring — never for advertising.</p>
         <p><strong>Information you choose to share</strong>: if you use the contact picker to fill in a recipient&apos;s phone number, that number is read only for that one action and is not uploaded to or stored on our servers.</p>
       </>
