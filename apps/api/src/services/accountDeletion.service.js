@@ -91,6 +91,7 @@ const anonymize = async (user) => {
         passwordHash: '',
         pinHash: '',
         kyc: '',
+        avatar: '',
         lastLoginIp: '',
         lastLoginAt: '',
         registrationIp: '',

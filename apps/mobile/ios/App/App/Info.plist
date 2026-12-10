@@ -79,6 +79,10 @@
 	</array>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>Paycen uses the camera when you take a profile picture.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Paycen opens your photos when you choose a profile picture.</string>
 	<key>NSFaceIDUsageDescription</key>
 	<string>Paycen uses Face ID to unlock the app and confirm payments.</string>
 </dict>

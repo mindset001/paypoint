@@ -30,6 +30,7 @@ const sections: LegalSectionData[] = [
     body: (
       <>
         <p><strong>Account information</strong> you give us directly: your name, email address, phone number, and a password (stored as an irreversible hash, never in plain text).</p>
+        <p><strong>Profile picture</strong>, only if you choose to add one. You can remove it at any time from your profile.</p>
         <p><strong>Identity verification data</strong>, only if you choose to verify your identity to unlock withdrawals and transactions: your BVN or NIN, verified through our licensed verification partner, and the name on file with that record. We never store this to display it back to you or anyone else — it exists solely to confirm you are who you say you are.</p>
         <p><strong>Financial and transaction data</strong>: your wallet balance, transaction history, the bank accounts you add for withdrawals (account number, bank name, account holder name), and metadata about each purchase (network, amount, recipient number).</p>
         <p><strong>Sign-in data</strong>, if you use &quot;Continue with Google&quot; or &quot;Sign in with Apple&quot;: the email address and name associated with that account, and a stable identifier from Google or Apple so we can recognize your account on a later sign-in.</p>

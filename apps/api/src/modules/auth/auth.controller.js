@@ -1,4 +1,5 @@
 const authService = require('./auth.service');
+const avatar = require('../../services/avatar.service');
 const accountDeletion = require('../../services/accountDeletion.service');
 const { success, error } = require('../../utils/response');
 
@@ -126,6 +127,30 @@ const verifyPin = async (req, res, next) => {
   }
 };
 
+const getAvatar = async (req, res, next) => {
+  try {
+    return success(res, await avatar.get(req.user._id), 'Profile picture fetched');
+  } catch (err) {
+    next(err);
+  }
+};
+
+const setAvatar = async (req, res, next) => {
+  try {
+    return success(res, await avatar.set(req.user._id, req.body.image), 'Profile picture updated');
+  } catch (err) {
+    next(err);
+  }
+};
+
+const removeAvatar = async (req, res, next) => {
+  try {
+    return success(res, await avatar.remove(req.user._id), 'Profile picture removed');
+  } catch (err) {
+    next(err);
+  }
+};
+
 const me = async (req, res) => {
   // req.user is the raw Mongoose doc (see auth.middleware#authenticate), so
   // needsPhone isn't on it automatically the way it is on authService's own
@@ -205,4 +230,4 @@ const submitKyc = async (req, res, next) => {
   } catch (err) { next(err); }
 };
 
-module.exports = { register, verifyOtp, login, googleAuth, appleAuth, addPhone, refresh, setPin, logout, resendOtp, me, forgotPassword, resetPassword, changePassword, confirmChangePassword, changePin, confirmChangePin, forgotPin, resetPin, updateProfile, submitKyc, requestAccountDeletion, cancelAccountDeletion, verifyPin };
+module.exports = { register, verifyOtp, login, googleAuth, appleAuth, addPhone, refresh, setPin, logout, resendOtp, me, forgotPassword, resetPassword, changePassword, confirmChangePassword, changePin, confirmChangePin, forgotPin, resetPin, updateProfile, submitKyc, requestAccountDeletion, cancelAccountDeletion, verifyPin, getAvatar, setAvatar, removeAvatar };

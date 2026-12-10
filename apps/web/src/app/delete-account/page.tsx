@@ -49,7 +49,7 @@ const sections: LegalSectionData[] = [
     title: 'What is deleted',
     body: (
       <ul>
-        <li>Your name, email address and phone number.</li>
+        <li>Your name, email address, phone number and profile picture.</li>
         <li>Your BVN/NIN and other identity-verification details.</li>
         <li>Saved bank accounts and in-app notifications.</li>
         <li>Your password, PIN, Google/Apple sign-in links, and the IP addresses we recorded.</li>

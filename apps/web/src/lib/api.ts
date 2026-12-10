@@ -142,6 +142,9 @@ export const electricityApi = {
 
 // ── Profile & KYC ────────────────────────────────────────────────────
 export const profileApi = {
+  getAvatar: () => api.get('/auth/avatar'),
+  setAvatar: (image: string) => api.put('/auth/avatar', { image }),
+  removeAvatar: () => api.delete('/auth/avatar'),
   update: (data: { firstName: string; lastName: string }) =>
     api.patch('/auth/profile', data),
   submitKyc: (data: { nin?: string; bvn?: string }) =>

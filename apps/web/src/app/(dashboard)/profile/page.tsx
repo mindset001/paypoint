@@ -9,6 +9,7 @@ import { profileApi } from '@/lib/api';
 import { getErrorMessage } from '@/lib/utils';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { cn } from '@/lib/cn';
+import { AvatarPicker } from '@/components/AvatarPicker';
 
 const MenuItem = ({ icon: Icon, label, href, danger }: { icon: React.ElementType; label: string; href?: string; danger?: boolean }) => {
   const content = (
@@ -81,11 +82,7 @@ export default function ProfilePage() {
           <ThemeToggle className="bg-white/10 text-white/70 hover:text-white" />
         </div>
         <div className="flex items-start gap-4">
-          <div className="w-16 h-16 bg-brand-blue rounded-full flex items-center justify-center flex-shrink-0">
-            <span className="text-white text-2xl font-black">
-              {user?.firstName?.[0]}{user?.lastName?.[0]}
-            </span>
-          </div>
+          <AvatarPicker initials={`${user?.firstName?.[0] ?? ''}${user?.lastName?.[0] ?? ''}`} />
           <div className="flex-1 min-w-0">
             {editing ? (
               <div className="flex flex-col gap-2">

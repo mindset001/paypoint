@@ -39,6 +39,9 @@ const userSchema = new mongoose.Schema(
       enum: ['active', 'suspended', 'pending_kyc'],
       default: 'active',
     },
+    // Small square profile picture as a data URL (see utils/avatar.js). Not
+    // selected by default so it isn't loaded on every authenticated request.
+    avatar: { type: String, select: false },
     referralCode: { type: String, unique: true },
     referredBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
     agentId: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
