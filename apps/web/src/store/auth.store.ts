@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { User } from '@/types';
+import { forgetOtherAccounts } from '@/lib/biometrics';
 
 interface AuthState {
   user: User | null;
@@ -22,8 +23,10 @@ export const useAuthStore = create<AuthState>()(
       refreshToken: null,
       isAuthenticated: false,
       _hasHydrated: false,
-      setAuth: (user, accessToken, refreshToken) =>
-        set({ user, accessToken, refreshToken, isAuthenticated: true }),
+      setAuth: (user, accessToken, refreshToken) => {
+        forgetOtherAccounts(user.id);
+        set({ user, accessToken, refreshToken, isAuthenticated: true });
+      },
       setUser: (user) => set({ user }),
       clearAuth: () =>
         set({ user: null, accessToken: null, refreshToken: null, isAuthenticated: false }),
@@ -33,7 +36,9 @@ export const useAuthStore = create<AuthState>()(
       name: 'paycen-auth',
       onRehydrateStorage: () => (state) => {
         state?.setHasHydrated(true);
-        if (state?.accessToken) {
+        // Only seed storage that has no tokens. The API replaces them on every
+        // refresh, so the copy saved at login goes stale and must not win.
+        if (state?.accessToken && !localStorage.getItem('refreshToken')) {
           localStorage.setItem('accessToken', state.accessToken);
           localStorage.setItem('refreshToken', state.refreshToken || '');
         }

@@ -70,3 +70,21 @@ export const readPinWithBiometric = async (userId: string) => {
     return null;
   }
 };
+
+// An expired session is not a sign-out: drop the stored login but keep this
+// phone's fingerprint settings, so they work again after the password.
+export const clearStorageKeepingBiometrics = () => {
+  Object.keys(localStorage)
+    .filter((key) => !key.startsWith('bio:'))
+    .forEach((key) => localStorage.removeItem(key));
+};
+
+// Someone else signing in on this phone must not inherit the previous
+// person's settings or stored PIN.
+export const forgetOtherAccounts = (userId: string) => {
+  const others = Object.keys(localStorage).filter((key) => key.startsWith('bio:') && !key.endsWith(`:${userId}`));
+  if (!others.length) return;
+  const hadStoredPin = others.some((key) => key.startsWith('bio:pay:'));
+  others.forEach((key) => localStorage.removeItem(key));
+  if (hadStoredPin) disableBiometricPay();
+};

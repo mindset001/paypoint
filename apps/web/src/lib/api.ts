@@ -1,4 +1,4 @@
-import { disableBiometricPay } from '@/lib/biometrics';
+import { clearStorageKeepingBiometrics, disableBiometricPay } from '@/lib/biometrics';
 import { useAuthStore } from '@/store/auth.store';
 import axios, { AxiosError } from 'axios';
 
@@ -22,6 +22,21 @@ api.interceptors.request.use((config) => {
 // or on another device) — forget it so the user types the new one.
 const forgetSavedPin = () => disableBiometricPay(useAuthStore.getState().user?.id);
 
+// Requests that expire together share one refresh: each refresh token is only
+// good once.
+let refreshing: Promise<string | null> | null = null;
+const refreshOnce = () => {
+  refreshing ??= (async () => {
+    const refreshToken = localStorage.getItem('refreshToken');
+    if (!refreshToken) return null;
+    const { data } = await axios.post(`${BASE_URL}/auth/refresh`, { refreshToken });
+    localStorage.setItem('accessToken', data.data.accessToken);
+    localStorage.setItem('refreshToken', data.data.refreshToken);
+    return data.data.accessToken as string;
+  })().finally(() => { refreshing = null; });
+  return refreshing;
+};
+
 api.interceptors.response.use(
   (res) => {
     if (/\/auth\/(change-pin\/confirm|reset-pin)$/.test(res.config.url ?? '')) forgetSavedPin();
@@ -35,17 +50,18 @@ api.interceptors.response.use(
     if (error.response?.status === 401 && !original._retry) {
       original._retry = true;
       try {
-        const refresh = localStorage.getItem('refreshToken');
-        if (refresh) {
-          const { data } = await axios.post(`${BASE_URL}/auth/refresh`, { refreshToken: refresh });
-          localStorage.setItem('accessToken', data.data.accessToken);
-          localStorage.setItem('refreshToken', data.data.refreshToken);
-          original.headers!.Authorization = `Bearer ${data.data.accessToken}`;
+        const accessToken = await refreshOnce();
+        if (accessToken) {
+          original.headers!.Authorization = `Bearer ${accessToken}`;
           return api(original);
         }
-      } catch {
-        localStorage.clear();
-        window.location.href = '/login';
+      } catch (refreshError) {
+        // Sign out only when the server says the session is over — not because
+        // it was unreachable or still waking up.
+        if ((refreshError as AxiosError).response?.status === 401) {
+          clearStorageKeepingBiometrics();
+          window.location.href = '/login';
+        }
       }
     }
     return Promise.reject(error);

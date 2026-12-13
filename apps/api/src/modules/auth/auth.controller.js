@@ -84,7 +84,7 @@ const setPin = async (req, res, next) => {
 
 const logout = async (req, res, next) => {
   try {
-    const data = await authService.logout(req.user._id);
+    const data = await authService.logout(req.sessionId);
     return success(res, data, 'Logged out');
   } catch (err) {
     next(err);
@@ -183,7 +183,7 @@ const changePassword = async (req, res, next) => {
 
 const confirmChangePassword = async (req, res, next) => {
   try {
-    const data = await authService.confirmChangePassword(req.user._id, req.body.otp);
+    const data = await authService.confirmChangePassword(req.user._id, req.body.otp, req.sessionId);
     return success(res, data, 'Password changed');
   } catch (err) { next(err); }
 };

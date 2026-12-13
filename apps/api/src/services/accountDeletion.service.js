@@ -4,7 +4,7 @@ const SavingsLock = require('../models/SavingsLock');
 const AjoPlan = require('../models/AjoPlan');
 const BankAccount = require('../models/BankAccount');
 const Notification = require('../models/Notification');
-const redis = require('../config/redis');
+const sessions = require('./session.service');
 
 const GRACE_DAYS = 7;
 const GRACE_MS = GRACE_DAYS * 24 * 60 * 60 * 1000;
@@ -101,7 +101,7 @@ const anonymize = async (user) => {
   );
   await BankAccount.deleteMany({ userId: user._id });
   await Notification.deleteMany({ userId: user._id });
-  try { await redis.del(`refresh:${user._id}`); } catch {}
+  await sessions.revokeAll(user._id);
 };
 
 const purgeDue = async () => {

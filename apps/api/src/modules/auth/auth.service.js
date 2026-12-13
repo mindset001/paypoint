@@ -1,8 +1,7 @@
 const User = require('../../models/User');
 const Wallet = require('../../models/Wallet');
 const otp = require('../../utils/otp');
-const jwt = require('../../utils/jwt');
-const redis = require('../../config/redis');
+const sessions = require('../../services/session.service');
 const crypto = require('crypto');
 const { phoneVariants } = require('../../utils/phone');
 const referralService = require('../referral/referral.service');
@@ -172,7 +171,7 @@ const verifyOtp = async ({ identifier, otpCode }) => {
     await otp.consume(key);
   }
 
-  const tokens = issueTokens(user);
+  const tokens = await sessions.create(user);
   return { user: sanitize(user), ...tokens };
 };
 
@@ -208,8 +207,7 @@ const login = async ({ identifier, password, ip }) => {
   user.lastLoginIp = ip;
   await user.save();
 
-  const tokens = issueTokens(user);
-  try { await redis.set(`refresh:${user._id}`, tokens.refreshToken, 'EX', 7 * 24 * 3600); } catch {}
+  const tokens = await sessions.create(user);
 
   return { user: sanitize(user), ...tokens };
 };
@@ -271,8 +269,7 @@ const googleAuth = async ({ idToken, ip }) => {
   user.lastLoginIp = ip;
   await user.save();
 
-  const tokens = issueTokens(user);
-  try { await redis.set(`refresh:${user._id}`, tokens.refreshToken, 'EX', 7 * 24 * 3600); } catch {}
+  const tokens = await sessions.create(user);
 
   return { user: sanitize(user), ...tokens };
 };
@@ -332,8 +329,7 @@ const appleAuth = async ({ idToken, fullName, ip }) => {
   user.lastLoginIp = ip;
   await user.save();
 
-  const tokens = issueTokens(user);
-  try { await redis.set(`refresh:${user._id}`, tokens.refreshToken, 'EX', 7 * 24 * 3600); } catch {}
+  const tokens = await sessions.create(user);
 
   return { user: sanitize(user), ...tokens };
 };
@@ -353,30 +349,7 @@ const addPhone = async (userId, phone) => {
   return sanitize(user);
 };
 
-const refreshTokens = async (refreshToken) => {
-  let payload;
-  try {
-    payload = jwt.verifyRefreshToken(refreshToken);
-  } catch {
-    throw Object.assign(new Error('Invalid refresh token'), { statusCode: 401 });
-  }
-
-  try {
-    const stored = await redis.get(`refresh:${payload.userId}`);
-    if (stored !== null && stored !== refreshToken) {
-      throw Object.assign(new Error('Refresh token revoked'), { statusCode: 401 });
-    }
-  } catch (err) {
-    if (err.statusCode === 401) throw err;
-  }
-
-  const user = await User.findById(payload.userId);
-  if (!user) throw Object.assign(new Error('User not found'), { statusCode: 401 });
-
-  const tokens = issueTokens(user);
-  try { await redis.set(`refresh:${user._id}`, tokens.refreshToken, 'EX', 7 * 24 * 3600); } catch {}
-  return tokens;
-};
+const refreshTokens = (refreshToken) => sessions.refresh(refreshToken);
 
 const setPin = async (userId, pin) => {
   const pinHash = await User.hashPin(pin);
@@ -384,8 +357,8 @@ const setPin = async (userId, pin) => {
   return { message: 'Transaction PIN set successfully' };
 };
 
-const logout = async (userId) => {
-  try { await redis.del(`refresh:${userId}`); } catch {}
+const logout = async (sessionId) => {
+  await sessions.revoke(sessionId);
   return { message: 'Logged out successfully' };
 };
 
@@ -400,14 +373,6 @@ const resendOtp = async (identifier) => {
   return {
     message: 'OTP resent',
     ...(process.env.NODE_ENV !== 'production' && { devOtp: code }),
-  };
-};
-
-const issueTokens = (user) => {
-  const payload = { userId: user._id.toString(), role: user.role };
-  return {
-    accessToken: jwt.generateAccessToken(payload),
-    refreshToken: jwt.generateRefreshToken(payload),
   };
 };
 
@@ -460,6 +425,7 @@ const resetPassword = async (identifier, otpCode, newPassword) => {
 
   user.passwordHash = await User.hashPassword(newPassword);
   await user.save();
+  await sessions.revokeAll(user._id);
   return { message: 'Password reset successfully' };
 };
 
@@ -485,7 +451,7 @@ const changePassword = async (userId, currentPassword, newPassword) => {
   };
 };
 
-const confirmChangePassword = async (userId, otpCode) => {
+const confirmChangePassword = async (userId, otpCode, sessionId) => {
   const result = await otp.verify(`changepw:${userId}`, otpCode);
   if (!result) throw Object.assign(new Error('Invalid or expired code'), { statusCode: 400 });
 
@@ -494,6 +460,7 @@ const confirmChangePassword = async (userId, otpCode) => {
 
   user.passwordHash = result.pending.newPasswordHash;
   await user.save();
+  await sessions.revokeAll(userId, { except: sessionId });
   return { message: 'Password changed successfully' };
 };
 
