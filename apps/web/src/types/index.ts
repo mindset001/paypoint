@@ -129,6 +129,8 @@ export interface AdminDataPlanRow {
   validity: string;
   customerPrice: number | null;
   agentPrice: number | null;
+  // Set when AidaPay's cost moved and the plan was disabled (Naira).
+  priceChange: { from: number; to: number } | null;
 }
 
 export interface AdminDataPlanGroup {
@@ -144,6 +146,8 @@ export interface AdminExamPlanRow {
   rawAmount: number;
   customerPrice: number | null;
   agentPrice: number | null;
+  // Set when AidaPay's cost moved and the plan was disabled (Naira).
+  priceChange: { from: number; to: number } | null;
 }
 
 export interface AdminExamPlanGroup {

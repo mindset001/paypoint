@@ -299,13 +299,13 @@ export const adminApi = {
     api.get('/admin/esim/overview'),
   dataPlans: () =>
     api.get('/admin/data-plans'),
-  setDataPlanPrice: (planId: string, data: { customer: number; agent: number }) =>
+  setDataPlanPrice: (planId: string, data: { customer: number; agent: number; costSeen: number }) =>
     api.patch(`/admin/data-plans/${encodeURIComponent(planId)}`, data),
   removeDataPlanPrice: (planId: string) =>
     api.delete(`/admin/data-plans/${encodeURIComponent(planId)}`),
   examPlans: () =>
     api.get('/admin/exam-plans'),
-  setExamPlanPrice: (planId: string, data: { customer: number; agent: number }) =>
+  setExamPlanPrice: (planId: string, data: { customer: number; agent: number; costSeen: number }) =>
     api.patch(`/admin/exam-plans/${encodeURIComponent(planId)}`, data),
   removeExamPlanPrice: (planId: string) =>
     api.delete(`/admin/exam-plans/${encodeURIComponent(planId)}`),

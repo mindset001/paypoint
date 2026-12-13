@@ -9,6 +9,7 @@ const referralService = require('../../referral/referral.service');
 const cashbackService = require('../../../services/cashback.service');
 const pricing = require('../../../services/pricing.service');
 const dataPlanPricing = require('../../../services/dataPlanPricing.service');
+const priceGuard = require('../../../services/planPriceGuard.service');
 const availability = require('../../../services/aidapayAvailability.service');
 
 // AidaPay's data-bundle-sme catalog doesn't map one network to one
@@ -143,10 +144,16 @@ const getPlans = async (network, catalogKey, user) => {
   const packages = result.data?.data ?? [];
   const allPrices = await dataPlanPricing.getAllPrices();
   const reseller = pricing.isReseller(user);
+  const disabled = await priceGuard.review(
+    'data',
+    packages.map((p) => ({ planId: p.package_api_code, name: p.package_name, rawAmount: Number(p.package_amount) })),
+    allPrices
+  );
 
   return packages
     .map((p) => {
       const planId = p.package_api_code;
+      if (disabled.has(planId)) return null;
       const entry = allPrices[planId];
       const priceKobo = entry ? (reseller ? entry.agent : entry.customer) : null;
       if (priceKobo == null) return null;
@@ -167,7 +174,18 @@ const getRawPackagePrice = async (providerCode, planId) => {
   const result = await AidaPay.getPackages(providerCode);
   const pkg = (result.data?.data ?? []).find((p) => p.package_api_code === planId);
   if (!pkg) throw Object.assign(new Error('Plan not found'), { statusCode: 404 });
-  return Number(pkg.package_amount);
+  // Checked against the live cost at the moment of purchase, so nothing is
+  // sold at a stale price between sweeps.
+  const rawAmount = Number(pkg.package_amount);
+  const disabled = await priceGuard.review(
+    'data',
+    [{ planId, name: pkg.package_name, rawAmount }],
+    await dataPlanPricing.getAllPrices()
+  );
+  if (disabled.has(planId)) {
+    throw Object.assign(new Error('This plan is not currently available'), { statusCode: 400 });
+  }
+  return rawAmount;
 };
 
 const buy = async (userId, { network, catalog, phone, planId, pin }) => {

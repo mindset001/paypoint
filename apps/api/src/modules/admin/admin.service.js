@@ -1,3 +1,4 @@
+const priceGuard = require('../../services/planPriceGuard.service');
 const mongoose = require('mongoose');
 const User = require('../../models/User');
 const Wallet = require('../../models/Wallet');
@@ -388,6 +389,8 @@ const getDataPlansAdmin = async () => {
 
   return Promise.all(combos.map(async ({ network, catalogKey, catalogLabel }) => {
     const plans = await dataService.getRawPlans(network, catalogKey);
+    await priceGuard.review('data', plans, allPrices);
+    const changes = await priceGuard.changesFor(plans.map((p) => p.planId));
     return {
       network,
       catalogKey,
@@ -398,18 +401,20 @@ const getDataPlansAdmin = async () => {
           ...p,
           customerPrice: entry?.customer != null ? entry.customer / 100 : null,
           agentPrice: entry?.agent != null ? entry.agent / 100 : null,
+          priceChange: changes.get(p.planId) ?? null,
         };
       }),
     };
   }));
 };
 
-const setDataPlanPrice = async (planId, { customer, agent }, { adminId, ip } = {}) => {
+const setDataPlanPrice = async (planId, { customer, agent, costSeen }, { adminId, ip } = {}) => {
   if (customer == null || agent == null || Number(customer) < 0 || Number(agent) < 0) {
     throw Object.assign(new Error('Both customer and reseller prices are required and must be non-negative'), { statusCode: 400 });
   }
   const before = (await dataPlanPricing.getAllPrices())[planId] ?? null;
   const after = await dataPlanPricing.setPrice(planId, { customer: Number(customer) * 100, agent: Number(agent) * 100 });
+  await priceGuard.accept('data', planId, costSeen);
   audit.record({ adminId, action: 'data_plan.price.update', before, after: { planId, ...after }, ip });
   return { planId, customerPrice: after.customer / 100, agentPrice: after.agent / 100 };
 };
@@ -417,6 +422,7 @@ const setDataPlanPrice = async (planId, { customer, agent }, { adminId, ip } = {
 const removeDataPlanPrice = async (planId, { adminId, ip } = {}) => {
   const before = (await dataPlanPricing.getAllPrices())[planId] ?? null;
   await dataPlanPricing.removePrice(planId);
+  await priceGuard.forget(planId);
   audit.record({ adminId, action: 'data_plan.price.remove', before, after: { planId }, ip });
   return { planId };
 };
@@ -429,6 +435,8 @@ const removeDataPlanPrice = async (planId, { adminId, ip } = {}) => {
 const getExamPlansAdmin = async () => {
   const raw = await examService.getRawPlans();
   const allPrices = await examPlanPricing.getAllPrices();
+  await priceGuard.review('exam', raw, allPrices);
+  const changes = await priceGuard.changesFor(raw.map((p) => p.planId));
 
   const groups = new Map();
   for (const p of raw) {
@@ -440,17 +448,19 @@ const getExamPlansAdmin = async () => {
       rawAmount: p.rawAmount,
       customerPrice: entry?.customer != null ? entry.customer / 100 : null,
       agentPrice: entry?.agent != null ? entry.agent / 100 : null,
+      priceChange: changes.get(p.planId) ?? null,
     });
   }
   return Array.from(groups.values());
 };
 
-const setExamPlanPrice = async (planId, { customer, agent }, { adminId, ip } = {}) => {
+const setExamPlanPrice = async (planId, { customer, agent, costSeen }, { adminId, ip } = {}) => {
   if (customer == null || agent == null || Number(customer) < 0 || Number(agent) < 0) {
     throw Object.assign(new Error('Both customer and reseller prices are required and must be non-negative'), { statusCode: 400 });
   }
   const before = (await examPlanPricing.getAllPrices())[planId] ?? null;
   const after = await examPlanPricing.setPrice(planId, { customer: Number(customer) * 100, agent: Number(agent) * 100 });
+  await priceGuard.accept('exam', planId, costSeen);
   audit.record({ adminId, action: 'exam_plan.price.update', before, after: { planId, ...after }, ip });
   return { planId, customerPrice: after.customer / 100, agentPrice: after.agent / 100 };
 };
@@ -458,6 +468,7 @@ const setExamPlanPrice = async (planId, { customer, agent }, { adminId, ip } = {
 const removeExamPlanPrice = async (planId, { adminId, ip } = {}) => {
   const before = (await examPlanPricing.getAllPrices())[planId] ?? null;
   await examPlanPricing.removePrice(planId);
+  await priceGuard.forget(planId);
   audit.record({ adminId, action: 'exam_plan.price.remove', before, after: { planId }, ip });
   return { planId };
 };

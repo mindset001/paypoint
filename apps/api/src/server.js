@@ -14,8 +14,10 @@ const aidapayMonitor = require('./services/aidapayMonitor.service');
 const ajoScheduler = require('./services/ajoScheduler.service');
 const accountDeletion = require('./services/accountDeletion.service');
 const keepAlive = require('./services/keepAlive.service');
+const planPriceSweep = require('./services/planPriceSweep.service');
 
 const AIDAPAY_CHECK_INTERVAL_MS = 30 * 60 * 1000; // 30 minutes
+const PLAN_PRICE_CHECK_INTERVAL_MS = 10 * 60 * 1000; // 10 minutes
 const AJO_CHECK_INTERVAL_MS = 60 * 60 * 1000; // 1 hour — due dates are date-granularity, not time-sensitive
 
 const start = async () => {
@@ -35,6 +37,11 @@ const start = async () => {
   setInterval(() => {
     aidapayMonitor.checkBalance().catch((err) => console.error('[aidapay-monitor] check failed:', err.message));
   }, AIDAPAY_CHECK_INTERVAL_MS);
+
+  const checkPlanPrices = () =>
+    planPriceSweep.sweep().catch((err) => console.error('[plan-price] check failed:', err.message));
+  checkPlanPrices();
+  setInterval(checkPlanPrices, PLAN_PRICE_CHECK_INTERVAL_MS);
 
   ajoScheduler.tick().catch((err) => console.error('[ajo-scheduler] startup tick failed:', err.message));
   setInterval(() => {

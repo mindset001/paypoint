@@ -31,8 +31,8 @@ function PlanRow({
     }
     setSaving(true);
     try {
-      const r = await adminApi.setDataPlanPrice(plan.planId, { customer: c, agent: a });
-      onSaved({ customerPrice: r.data.data.customerPrice, agentPrice: r.data.data.agentPrice });
+      const r = await adminApi.setDataPlanPrice(plan.planId, { customer: c, agent: a, costSeen: plan.rawAmount });
+      onSaved({ customerPrice: r.data.data.customerPrice, agentPrice: r.data.data.agentPrice, priceChange: null });
       toast.success(`${plan.name} priced`);
     } catch (e) {
       toast.error(getErrorMessage(e));
@@ -63,6 +63,11 @@ function PlanRow({
         <p className="text-slate-500 text-xs mt-0.5">
           AidaPay cost ₦{plan.rawAmount.toLocaleString()} · {plan.validity}
           {!priced && <span className="ml-2 text-amber-400 font-semibold">Unpriced — hidden</span>}
+          {plan.priceChange && (
+            <span className="block text-red-400 font-semibold">
+              AidaPay price changed ₦{plan.priceChange.from.toLocaleString()} → ₦{plan.priceChange.to.toLocaleString()} — hidden. Save to re-enable.
+            </span>
+          )}
         </p>
       </div>
       <input
@@ -173,7 +178,7 @@ export default function DataPlansPage() {
                     key={p.planId}
                     plan={p}
                     onSaved={(patch) => updatePlan(g.network, g.catalogKey, p.planId, patch)}
-                    onRemoved={() => updatePlan(g.network, g.catalogKey, p.planId, { customerPrice: null, agentPrice: null })}
+                    onRemoved={() => updatePlan(g.network, g.catalogKey, p.planId, { customerPrice: null, agentPrice: null, priceChange: null })}
                   />
                 ))}
               </div>

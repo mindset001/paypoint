@@ -254,8 +254,8 @@ const getDataPlansAdmin = async (req, res) => {
 
 const setDataPlanPrice = async (req, res) => {
   try {
-    const { customer, agent } = req.body;
-    const data = await adminService.setDataPlanPrice(req.params.planId, { customer, agent }, { adminId: req.user._id, ip: req.ip });
+    const { customer, agent, costSeen } = req.body;
+    const data = await adminService.setDataPlanPrice(req.params.planId, { customer, agent, costSeen }, { adminId: req.user._id, ip: req.ip });
     return success(res, data, 'Price updated');
   } catch (err) {
     return error(res, err.message, err.statusCode || 400);
@@ -282,8 +282,8 @@ const getExamPlansAdmin = async (req, res) => {
 
 const setExamPlanPrice = async (req, res) => {
   try {
-    const { customer, agent } = req.body;
-    const data = await adminService.setExamPlanPrice(req.params.planId, { customer, agent }, { adminId: req.user._id, ip: req.ip });
+    const { customer, agent, costSeen } = req.body;
+    const data = await adminService.setExamPlanPrice(req.params.planId, { customer, agent, costSeen }, { adminId: req.user._id, ip: req.ip });
     return success(res, data, 'Price updated');
   } catch (err) {
     return error(res, err.message, err.statusCode || 400);

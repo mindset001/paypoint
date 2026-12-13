@@ -9,6 +9,7 @@ const referralService = require('../../referral/referral.service');
 const cashbackService = require('../../../services/cashback.service');
 const pricing = require('../../../services/pricing.service');
 const examPlanPricing = require('../../../services/examPlanPricing.service');
+const priceGuard = require('../../../services/planPriceGuard.service');
 
 // AidaPay has no dedicated "exam types" endpoint — exam boards are listed
 // as providers under the generic education service slug. Verified live:
@@ -45,8 +46,10 @@ const getPlans = async (user) => {
   const raw = await getRawPlans();
   const allPrices = await examPlanPricing.getAllPrices();
   const reseller = pricing.isReseller(user);
+  const disabled = await priceGuard.review('exam', raw, allPrices);
 
   return raw
+    .filter((p) => !disabled.has(p.planId))
     .map((p) => {
       const entry = allPrices[p.planId];
       const priceKobo = entry ? (reseller ? entry.agent : entry.customer) : null;
@@ -74,6 +77,9 @@ const buy = async (userId, { planId, quantity = 1, pin }) => {
   const raw = await getRawPlans();
   const plan = raw.find((p) => p.planId === planId);
   if (!plan) throw Object.assign(new Error('Exam plan not found'), { statusCode: 404 });
+  if ((await priceGuard.review('exam', [plan], await examPlanPricing.getAllPrices())).has(planId)) {
+    throw Object.assign(new Error('This exam PIN is not currently available'), { statusCode: 400 });
+  }
 
   // Never trust a client-supplied amount for what to charge — look up the
   // admin-set price directly, same as data/cable pricing.
