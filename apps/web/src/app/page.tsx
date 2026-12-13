@@ -327,9 +327,9 @@ export default function LandingPage() {
           <div className="max-w-2xl mx-auto bg-green-50 border border-green-100 rounded-2xl p-5 flex gap-4 items-start hover:shadow-md transition-shadow">
             <CheckCircle size={22} className="text-green-600 flex-shrink-0 mt-0.5" />
             <div>
-              <p className="text-green-800 font-bold">CBN compliant</p>
+              <p className="text-green-800 font-bold">Licensed partners</p>
               <p className="text-green-700/70 text-sm mt-0.5">
-                Paycen operates within CBN guidelines for digital payments and agent banking in Nigeria.
+                Paycen processes payments through licensed partner companies.
               </p>
             </div>
           </div>

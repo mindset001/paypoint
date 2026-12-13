@@ -32,7 +32,7 @@ const FAQS = [
   },
   {
     q: 'Is my money safe on Paycen?',
-    a: 'Yes. Paycen operates within CBN guidelines. Funds in your wallet are held in a dedicated escrow account and are not used for any other purpose.',
+    a: 'Payments are processed through licensed partner companies, and your wallet is protected by your password and transaction PIN. Never share either of them.',
   },
   {
     q: 'How do I verify my account (KYC)?',
