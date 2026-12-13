@@ -3,10 +3,16 @@ import { type ReactNode } from 'react';
 import './globals.css';
 import { Providers } from './providers';
 import { AppSplash } from '@/components/AppSplash';
+import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from '@/lib/site';
 
 export const metadata: Metadata = {
-  title: 'Paycen — Pay Bills & Buy Airtime',
-  description: 'Buy airtime, data, pay electricity bills, cable TV and more with Paycen.',
+  // Resolves canonical and preview-image URLs to the real domain, so copies on
+  // other hostnames (e.g. *.vercel.app) point search engines back to it.
+  metadataBase: new URL(SITE_URL),
+  title: SITE_TITLE,
+  description: SITE_DESCRIPTION,
+  openGraph: { type: 'website', siteName: SITE_NAME, locale: 'en_NG' },
+  twitter: { card: 'summary_large_image' },
   manifest: '/manifest.json',
   appleWebApp: {
     capable: true,

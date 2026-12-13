@@ -1,0 +1,25 @@
+# Paycen
+
+> Paycen is a Nigerian bill-payment wallet, available on the web at https://www.paycen.ng. Users fund a Naira wallet and use it to buy airtime and data, pay electricity bills, renew cable TV and buy exam pins.
+
+## What you can do
+- Buy airtime and data, singly or in bulk
+- Pay electricity bills
+- Renew DStv, GOtv and StarTimes
+- Buy exam pins
+- Transfer between Paycen wallets and withdraw to a bank account
+- Save with time-locked savings and group savings (Ajo)
+
+## Key facts
+- Wallet funding: card, bank transfer or USSD
+- Identity verification (BVN or NIN) is required before spending, transferring or withdrawing
+- Users must be 18 or older; one account per person
+- If a purchase fails after the wallet is debited, the wallet is refunded automatically
+- Support: support@paycen.ng
+
+## Pages
+- [About](https://www.paycen.ng/about)
+- [Frequently asked questions](https://www.paycen.ng/faq)
+- [Terms of Use](https://www.paycen.ng/terms)
+- [Privacy Policy](https://www.paycen.ng/privacy)
+- [Delete your account](https://www.paycen.ng/delete-account)

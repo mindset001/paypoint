@@ -7,6 +7,7 @@ import { LegalDocument, type LegalSectionData } from '@/components/marketing/Leg
 export const metadata: Metadata = {
   title: 'Delete Your Account — Paycen',
   description: 'How to delete your Paycen account and what happens to your data.',
+  alternates: { canonical: '/delete-account' },
 };
 
 const EFFECTIVE_DATE = 'December 9, 2026';

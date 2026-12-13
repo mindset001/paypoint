@@ -7,6 +7,7 @@ import { PublicFooter } from '@/components/marketing/PublicFooter';
 export const metadata: Metadata = {
   title: 'About — Paycen',
   description: 'Paycen is Nigeria\'s fastest digital payments platform — pay bills, buy airtime and data, and manage your money in one wallet.',
+  alternates: { canonical: '/about' },
 };
 
 const VALUES = [

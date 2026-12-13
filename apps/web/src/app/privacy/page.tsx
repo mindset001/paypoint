@@ -6,6 +6,7 @@ import { LegalDocument, type LegalSectionData } from '@/components/marketing/Leg
 export const metadata: Metadata = {
   title: 'Privacy Policy — Paycen',
   description: 'How Paycen collects, uses, and protects your personal data.',
+  alternates: { canonical: '/privacy' },
 };
 
 const EFFECTIVE_DATE = 'December 10, 2026';

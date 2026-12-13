@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import Image from 'next/image';
 import { PublicFooter } from '@/components/marketing/PublicFooter';
@@ -7,6 +8,33 @@ import {
   ArrowRight, CheckCircle, ChevronRight,
   Layers, Smartphone,
 } from 'lucide-react';
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL, SUPPORT_EMAIL } from '@/lib/site';
+
+export const metadata: Metadata = { alternates: { canonical: '/' } };
+
+// Tells search engines and AI assistants who Paycen is. Verifiable facts only:
+// no ratings or user counts.
+const SITE_SCHEMA = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Organization',
+      '@id': `${SITE_URL}/#organization`,
+      name: SITE_NAME,
+      url: SITE_URL,
+      logo: `${SITE_URL}/icons/icon-512.png`,
+      email: SUPPORT_EMAIL,
+      areaServed: 'NG',
+      description: SITE_DESCRIPTION,
+    },
+    {
+      '@type': 'WebSite',
+      name: SITE_NAME,
+      url: SITE_URL,
+      publisher: { '@id': `${SITE_URL}/#organization` },
+    },
+  ],
+};
 
 const SERVICES = [
   { icon: Phone, label: 'Airtime', desc: 'All networks', color: 'bg-yellow-50 text-yellow-600', border: 'border-yellow-100', glow: 'hover:shadow-yellow-100' },
@@ -38,6 +66,7 @@ const TESTIMONIALS = [
 export default function LandingPage() {
   return (
     <div className="min-h-screen bg-white overflow-x-hidden">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(SITE_SCHEMA) }} />
 
       {/* ── NAV ─────────────────────────────────────── */}
       <nav className="fixed top-0 left-0 right-0 z-50 bg-brand-dark/95 backdrop-blur-md border-b border-white/10">

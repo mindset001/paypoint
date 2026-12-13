@@ -6,6 +6,7 @@ import { LegalDocument, type LegalSectionData } from '@/components/marketing/Leg
 export const metadata: Metadata = {
   title: 'Terms of Use — Paycen',
   description: 'The terms that govern your use of the Paycen app and wallet.',
+  alternates: { canonical: '/terms' },
 };
 
 const EFFECTIVE_DATE = 'December 1, 2026';
