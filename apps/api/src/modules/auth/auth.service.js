@@ -172,7 +172,11 @@ const verifyOtp = async ({ identifier, otpCode }) => {
   }
 
   const tokens = await sessions.create(user);
-  return { user: sanitize(user), ...tokens };
+  // Tells the app whether to send them to "Set PIN": new accounts have none,
+  // an existing account verifying its email may already have one.
+  const needsPin = !(await User.exists({ _id: user._id, pinHash: { $exists: true } }));
+
+  return { user: sanitize(user), needsPin, ...tokens };
 };
 
 const login = async ({ identifier, password, ip }) => {
@@ -351,9 +355,16 @@ const addPhone = async (userId, phone) => {
 
 const refreshTokens = (refreshToken) => sessions.refresh(refreshToken);
 
+// First-time setup only. Replacing a PIN must go through changePin (needs the
+// current one) or forgotPin/resetPin (needs an emailed code) — otherwise a
+// signed-in phone is enough to take over every payment.
 const setPin = async (userId, pin) => {
   const pinHash = await User.hashPin(pin);
-  await User.findByIdAndUpdate(userId, { pinHash });
+  // The condition is part of the write, so two requests can't both succeed.
+  const { matchedCount } = await User.updateOne({ _id: userId, pinHash: null }, { $set: { pinHash } });
+  if (!matchedCount) {
+    throw Object.assign(new Error('You already have a PIN. Change it under Profile → Security & PIN.'), { statusCode: 409 });
+  }
   return { message: 'Transaction PIN set successfully' };
 };
 

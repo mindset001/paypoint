@@ -9,7 +9,7 @@ import { authApi } from '@/lib/api';
 import { getErrorMessage } from '@/lib/utils';
 
 function VerifyOtpContent() {
-  const { login } = useAuth();
+  const { loginWithOtp } = useAuth();
   const router = useRouter();
   const params = useSearchParams();
   const identifier = params.get('identifier') || '';
@@ -29,16 +29,10 @@ function VerifyOtpContent() {
     if (pin.length < 4) return;
     setLoading(true);
     try {
-      const { data } = await authApi.verifyOtp(identifier, pin);
-      const { user, accessToken, refreshToken } = data.data;
-      localStorage.setItem('accessToken', accessToken);
-      localStorage.setItem('refreshToken', refreshToken);
+      const { needsPin } = await loginWithOtp(identifier, pin);
       toast.success(isEmail ? 'Email verified!' : 'Phone verified!');
-      if (!user.pinHash) {
-        router.push('/set-pin');
-      } else {
-        router.push('/home');
-      }
+      // Only an explicit false skips the step, so an older API still offers it.
+      router.push(needsPin === false ? '/home' : '/set-pin');
     } catch (err) {
       toast.error(getErrorMessage(err));
     } finally {

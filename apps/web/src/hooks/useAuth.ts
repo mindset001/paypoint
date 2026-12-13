@@ -19,6 +19,16 @@ export const useAuth = () => {
     return u;
   }, [setAuth]);
 
+  // Verifying the emailed code signs the user in, same as a password would.
+  const loginWithOtp = useCallback(async (identifier: string, code: string) => {
+    const { data } = await authApi.verifyOtp(identifier, code);
+    const { user: u, accessToken, refreshToken, needsPin } = data.data;
+    setAuth(u, accessToken, refreshToken);
+    localStorage.setItem('accessToken', accessToken);
+    localStorage.setItem('refreshToken', refreshToken);
+    return { user: u, needsPin: needsPin as boolean | undefined };
+  }, [setAuth]);
+
   const loginWithGoogle = useCallback(async (idToken: string) => {
     const { data } = await authApi.google(idToken);
     const { user: u, accessToken, refreshToken } = data.data;
@@ -51,5 +61,5 @@ export const useAuth = () => {
     return data.data.user;
   }, [setUser]);
 
-  return { user, isAuthenticated, login, loginWithGoogle, loginWithApple, logout, fetchMe };
+  return { user, isAuthenticated, login, loginWithOtp, loginWithGoogle, loginWithApple, logout, fetchMe };
 };
