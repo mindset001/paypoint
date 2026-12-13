@@ -8,6 +8,7 @@ const referralService = require('../referral/referral.service');
 const emailService = require('../../services/email.service');
 const Dojah = require('../../providers/dojah/dojah.client');
 const env = require('../../config/env');
+const devCode = require('../../utils/devCode');
 const { OAuth2Client } = require('google-auth-library');
 const AppleAuth = require('../../providers/apple/apple.client');
 
@@ -79,7 +80,7 @@ const register = async ({ firstName, lastName, email, phone, password, referralC
 
   return {
     message: 'OTP sent to your email address. Verify it to finish creating your account.',
-    ...(process.env.NODE_ENV === 'development' && { devOtp: otpCode }),
+    ...devCode(otpCode),
   };
 };
 
@@ -380,7 +381,7 @@ const resendOtp = async (identifier) => {
   if (!isPhone) await sendOtpEmailSafely(identifier, code, { heading: 'Your verification code' });
   return {
     message: 'OTP resent',
-    ...(process.env.NODE_ENV === 'development' && { devOtp: code }),
+    ...devCode(code),
   };
 };
 
@@ -417,7 +418,7 @@ const forgotPassword = async (identifier) => {
   if (!isPhone) await sendOtpEmailSafely(user.email.address, code, { heading: 'Your password reset code' });
   return {
     message: 'Reset code sent',
-    ...(process.env.NODE_ENV === 'development' && { devOtp: code }),
+    ...devCode(code),
   };
 };
 
@@ -453,7 +454,7 @@ const changePassword = async (userId, currentPassword, newPassword) => {
   await sendOtpEmailSafely(user.email.address, code, { heading: 'Confirm your password change' });
   return {
     message: 'Enter the code sent to your email to confirm the password change',
-    ...(process.env.NODE_ENV === 'development' && { devOtp: code }),
+    ...devCode(code),
   };
 };
 
@@ -495,7 +496,7 @@ const changePin = async (userId, currentPin, newPin) => {
   await sendOtpEmailSafely(user.email.address, code, { heading: 'Confirm your PIN change' });
   return {
     message: 'Enter the code sent to your email to confirm the PIN change',
-    ...(process.env.NODE_ENV === 'development' && { devOtp: code }),
+    ...devCode(code),
   };
 };
 
@@ -524,7 +525,7 @@ const forgotPin = async (userId) => {
   await sendOtpEmailSafely(user.email.address, code, { heading: 'Your PIN reset code' });
   return {
     message: 'A reset code has been sent to your email',
-    ...(process.env.NODE_ENV === 'development' && { devOtp: code }),
+    ...devCode(code),
   };
 };
 
