@@ -341,7 +341,7 @@ export default function LandingPage() {
         <div className="max-w-7xl mx-auto">
           <div className="text-center mb-12">
             <p className="text-brand-blue text-xs font-bold uppercase tracking-widest mb-2">Reviews</p>
-            <h2 className="text-gray-900 text-3xl lg:text-4xl font-black">Loved by thousands across Nigeria.</h2>
+            <h2 className="text-gray-900 text-3xl lg:text-4xl font-black">What our users say.</h2>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -384,7 +384,7 @@ export default function LandingPage() {
             Start paying smarter today.<br />It&apos;s free.
           </h2>
           <p className="text-white/50 text-base mb-10 leading-relaxed">
-            Join over 50,000 Nigerians who pay bills, buy airtime and data on Paycen every day.
+            Pay bills and buy airtime and data from one wallet.
           </p>
 
           <div className="flex flex-col sm:flex-row gap-3 justify-center">

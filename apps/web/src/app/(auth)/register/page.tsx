@@ -79,7 +79,7 @@ function RegisterContent() {
   return (
     <div>
       <h1 className="text-2xl font-black text-gray-900 mb-1">Create account</h1>
-      <p className="text-gray-500 text-sm mb-6">Join millions using Paycen daily</p>
+      <p className="text-gray-500 text-sm mb-6">Pay bills and buy airtime in minutes</p>
 
       {refCode && (
         <div className="flex items-center gap-2.5 bg-green-50 border border-green-100 rounded-xl px-3.5 py-3 mb-6">

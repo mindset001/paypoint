@@ -18,7 +18,7 @@ const VALUES = [
 ];
 
 const STATS = [
-  { icon: Users, value: '63k+', label: 'Accounts created' },
+  { icon: Users, value: '100+', label: 'Accounts created' },
   { icon: TrendingUp, value: '5', label: 'Bill services' },
   { icon: Zap, value: 'Instant', label: 'Delivery on every purchase' },
 ];
