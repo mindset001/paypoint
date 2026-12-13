@@ -13,6 +13,7 @@ const redis = require('./config/redis');
 const aidapayMonitor = require('./services/aidapayMonitor.service');
 const ajoScheduler = require('./services/ajoScheduler.service');
 const accountDeletion = require('./services/accountDeletion.service');
+const keepAlive = require('./services/keepAlive.service');
 
 const AIDAPAY_CHECK_INTERVAL_MS = 30 * 60 * 1000; // 30 minutes
 const AJO_CHECK_INTERVAL_MS = 60 * 60 * 1000; // 1 hour — due dates are date-granularity, not time-sensitive
@@ -24,6 +25,8 @@ const start = async () => {
   app.listen(env.PORT, () => {
     console.log(`Paycen API running on port ${env.PORT} [${env.NODE_ENV}]`);
   });
+
+  keepAlive.start();
 
   // Single-instance in-process scheduler — fine at this app's current scale
   // (one Render web service, no horizontal scaling), would need moving to a
