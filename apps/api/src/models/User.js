@@ -29,6 +29,9 @@ const userSchema = new mongoose.Schema(
     appleId: { type: String, unique: true, sparse: true },
     passwordHash: { type: String, select: false },
     pinHash: { type: String, select: false },
+    // Wrong-PIN counter and lock — see comparePin below.
+    pinAttempts: { type: Number, default: 0 },
+    pinLockedUntil: Date,
     role: {
       type: String,
       enum: ['customer', 'agent', 'sub_agent', 'admin', 'developer'],
@@ -84,8 +87,43 @@ userSchema.methods.comparePassword = async function (password) {
   return bcrypt.compare(password, this.passwordHash);
 };
 
+const PIN_MAX_ATTEMPTS = 5;
+const PIN_LOCK_MS = 15 * 60 * 1000;
+
+// Every PIN check goes through here, so the guess limit covers purchases,
+// transfers and settings alike. Throws while locked.
 userSchema.methods.comparePin = async function (pin) {
-  return bcrypt.compare(pin, this.pinHash);
+  if (typeof pin !== 'string' || !this.pinHash) return false;
+  const Model = this.constructor;
+  const locked = () => Object.assign(
+    new Error('Too many wrong PIN attempts. Try again in 15 minutes, or reset your PIN.'),
+    { statusCode: 429 }
+  );
+  const lock = () => Model.updateOne(
+    { _id: this._id },
+    { $set: { pinLockedUntil: new Date(Date.now() + PIN_LOCK_MS), pinAttempts: 0 } }
+  );
+
+  // Count the attempt before checking it, so parallel guesses can't slip past.
+  const row = await Model.findOneAndUpdate(
+    { _id: this._id, $or: [{ pinLockedUntil: null }, { pinLockedUntil: { $lte: new Date() } }] },
+    { $inc: { pinAttempts: 1 } },
+    { new: true, projection: { pinAttempts: 1 } }
+  );
+  if (!row) throw locked();
+  if (row.pinAttempts > PIN_MAX_ATTEMPTS) {
+    await lock();
+    throw locked();
+  }
+  if (await bcrypt.compare(pin, this.pinHash)) {
+    await Model.updateOne({ _id: this._id }, { $set: { pinAttempts: 0 } });
+    return true;
+  }
+  if (row.pinAttempts === PIN_MAX_ATTEMPTS) {
+    await lock();
+    throw locked();
+  }
+  return false;
 };
 
 userSchema.statics.hashPassword = async (password) => {

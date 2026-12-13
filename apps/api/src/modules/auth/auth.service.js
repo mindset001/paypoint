@@ -75,12 +75,11 @@ const register = async ({ firstName, lastName, email, phone, password, referralC
     ip: ip || null,
   });
 
-  console.log(`[OTP] ${normalizedEmail}: ${otpCode}`);
   await sendOtpEmailSafely(normalizedEmail, otpCode, { heading: 'Your verification code' });
 
   return {
     message: 'OTP sent to your email address. Verify it to finish creating your account.',
-    ...(process.env.NODE_ENV !== 'production' && { devOtp: otpCode }),
+    ...(process.env.NODE_ENV === 'development' && { devOtp: otpCode }),
   };
 };
 
@@ -203,7 +202,6 @@ const login = async ({ identifier, password, ip }) => {
     // which assumes a code is already on its way — actually send one.
     const code = otp.generate();
     await otp.save(`email:${user.email.address}`, code);
-    console.log(`[OTP] ${user.email.address}: ${code}`);
     await sendOtpEmailSafely(user.email.address, code, { heading: 'Your verification code' });
   }
 
@@ -379,11 +377,10 @@ const resendOtp = async (identifier) => {
   const pendingPayload = await otp.peekPayload(key);
   const code = otp.generate();
   await otp.save(key, code, pendingPayload);
-  console.log(`[OTP] ${identifier}: ${code}`);
   if (!isPhone) await sendOtpEmailSafely(identifier, code, { heading: 'Your verification code' });
   return {
     message: 'OTP resent',
-    ...(process.env.NODE_ENV !== 'production' && { devOtp: code }),
+    ...(process.env.NODE_ENV === 'development' && { devOtp: code }),
   };
 };
 
@@ -417,11 +414,10 @@ const forgotPassword = async (identifier) => {
 
   const code = otp.generate();
   await otp.save(`reset:${identifier}`, code);
-  console.log(`[RESET OTP] ${identifier}: ${code}`);
   if (!isPhone) await sendOtpEmailSafely(user.email.address, code, { heading: 'Your password reset code' });
   return {
     message: 'Reset code sent',
-    ...(process.env.NODE_ENV !== 'production' && { devOtp: code }),
+    ...(process.env.NODE_ENV === 'development' && { devOtp: code }),
   };
 };
 
@@ -454,11 +450,10 @@ const changePassword = async (userId, currentPassword, newPassword) => {
   const newPasswordHash = await User.hashPassword(newPassword);
   const code = otp.generate();
   await otp.save(`changepw:${userId}`, code, { newPasswordHash });
-  console.log(`[CHANGE PASSWORD OTP] ${user.email.address}: ${code}`);
   await sendOtpEmailSafely(user.email.address, code, { heading: 'Confirm your password change' });
   return {
     message: 'Enter the code sent to your email to confirm the password change',
-    ...(process.env.NODE_ENV !== 'production' && { devOtp: code }),
+    ...(process.env.NODE_ENV === 'development' && { devOtp: code }),
   };
 };
 
@@ -497,11 +492,10 @@ const changePin = async (userId, currentPin, newPin) => {
   const newPinHash = await User.hashPin(newPin);
   const code = otp.generate();
   await otp.save(`changepin:${userId}`, code, { newPinHash });
-  console.log(`[CHANGE PIN OTP] ${user.email.address}: ${code}`);
   await sendOtpEmailSafely(user.email.address, code, { heading: 'Confirm your PIN change' });
   return {
     message: 'Enter the code sent to your email to confirm the PIN change',
-    ...(process.env.NODE_ENV !== 'production' && { devOtp: code }),
+    ...(process.env.NODE_ENV === 'development' && { devOtp: code }),
   };
 };
 
@@ -513,6 +507,8 @@ const confirmChangePin = async (userId, otpCode) => {
   if (!user) throw Object.assign(new Error('User not found'), { statusCode: 404 });
 
   user.pinHash = result.pending.newPinHash;
+  user.pinAttempts = 0;
+  user.pinLockedUntil = undefined;
   await user.save();
   return { message: 'PIN changed successfully' };
 };
@@ -525,11 +521,10 @@ const forgotPin = async (userId) => {
 
   const code = otp.generate();
   await otp.save(`pinreset:${userId}`, code);
-  console.log(`[PIN RESET OTP] ${user.email.address}: ${code}`);
   await sendOtpEmailSafely(user.email.address, code, { heading: 'Your PIN reset code' });
   return {
     message: 'A reset code has been sent to your email',
-    ...(process.env.NODE_ENV !== 'production' && { devOtp: code }),
+    ...(process.env.NODE_ENV === 'development' && { devOtp: code }),
   };
 };
 
@@ -541,6 +536,8 @@ const resetPin = async (userId, otpCode, newPin) => {
   if (!user) throw Object.assign(new Error('User not found'), { statusCode: 404 });
 
   user.pinHash = await User.hashPin(newPin);
+  user.pinAttempts = 0;
+  user.pinLockedUntil = undefined;
   await user.save();
   return { message: 'PIN reset successfully' };
 };

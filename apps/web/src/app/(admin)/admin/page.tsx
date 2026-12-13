@@ -422,7 +422,7 @@ export default function AdminOverviewPage() {
       {/* Margin earned */}
       <section className="mb-8">
         <p className="text-slate-400 text-xs font-semibold uppercase tracking-widest mb-3">
-          Margin Earned <span className="normal-case text-slate-500">(VTU markup, reseller sales excluded — only counts purchases made since the pricing engine shipped)</span>
+          Margin Earned <span className="normal-case text-slate-500">(price minus AidaPay cost, before payment fees, cashback and bonuses)</span>
         </p>
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           <StatCard label="All-time" value={formatNGN(transactions.allTime.margin)} icon={Coins} color="bg-amber-500/20 text-amber-400" />

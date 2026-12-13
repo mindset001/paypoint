@@ -9,16 +9,30 @@ const save = async (key, code, payload) => {
   const expiresAt = new Date(Date.now() + OTP_TTL_SECONDS * 1000);
   await Otp.findOneAndUpdate(
     { key },
-    { key, code, expiresAt, payload },
+    { key, code, expiresAt, payload, attempts: 0 },
     { upsert: true, new: true }
   );
 };
 
-// Returns `false` if invalid/expired, `true` if valid with no payload,
+const MAX_ATTEMPTS = 5;
+
+// The record for a correct code, or null. Each call counts as a guess and is
+// counted before comparing, so a code survives at most MAX_ATTEMPTS of them.
+// A locked record is kept (not deleted) so "resend" still has its payload.
+const claim = async (key, code) => {
+  const record = await Otp.findOneAndUpdate(
+    { key, expiresAt: { $gt: new Date() }, attempts: { $not: { $gte: MAX_ATTEMPTS } } },
+    { $inc: { attempts: 1 } },
+    { new: true }
+  );
+  return record && record.code === code ? record : null;
+};
+
+// Returns `false` if invalid/expired/used up, `true` if valid with no payload,
 // or `{ pending: payload }` if valid and carrying a pending-registration payload.
 const verify = async (key, code) => {
-  const record = await Otp.findOne({ key, expiresAt: { $gt: new Date() } });
-  if (!record || record.code !== code) return false;
+  const record = await claim(key, code);
+  if (!record) return false;
   await Otp.deleteOne({ key });
   return record.payload ? { pending: record.payload } : true;
 };
@@ -28,11 +42,11 @@ const verify = async (key, code) => {
 // uniqueness race against another pending registration is possible). Pair
 // with consume() once that step actually succeeds; otherwise a failure
 // after a valid code would burn the OTP and strand the user with no way to
-// retry (every future attempt would see "invalid or expired", correctly
-// but unhelpfully, since the record is already gone).
+// retry.
 const peekAndValidate = async (key, code) => {
-  const record = await Otp.findOne({ key, expiresAt: { $gt: new Date() } });
-  if (!record || record.code !== code) return false;
+  const record = await claim(key, code);
+  if (!record) return false;
+  await Otp.updateOne({ key }, { $inc: { attempts: -1 } }); // a right code isn't a guess
   return record.payload ? { pending: record.payload } : true;
 };
 

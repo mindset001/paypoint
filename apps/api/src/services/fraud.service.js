@@ -18,7 +18,12 @@ const checkVelocity = async (userId) => {
     }
   } catch (err) {
     if (err.statusCode === 429) throw err;
-    // Redis unavailable — skip velocity check, duplicate check still runs
+    // Redis unavailable — count in the database instead, so the limit still holds.
+    const since = new Date(Date.now() - VELOCITY_WINDOW * 1000);
+    const recent = await Transaction.countDocuments({ userId, direction: 'debit', createdAt: { $gte: since } });
+    if (recent >= VELOCITY_LIMIT) {
+      throw Object.assign(new Error('Too many transactions. Please wait before trying again.'), { statusCode: 429 });
+    }
   }
 };
 

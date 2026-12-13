@@ -302,6 +302,7 @@ const bulkBuy = async (userId, { network, catalog, planId, phones, pin }) => {
       balanceBefore: result.balanceBefore, balanceAfter: result.balanceAfter,
       meta: {
         network, dataBundle: planId,
+        marginAmount: totalKobo - Math.round(rawAmount * 100) * phones.length,
         recipients: phones.map((phone) => ({ phone, amount: unitKobo / 100, status: 'pending' })),
       },
       processedAt: new Date(),
@@ -356,6 +357,8 @@ const bulkBuy = async (userId, { network, catalog, planId, phones, pin }) => {
 
   const successCount = results.filter((r) => r.status === 'success').length;
   const allFailed = successCount === 0;
+  // Refunded sends earn nothing.
+  update['meta.marginAmount'] = successCount * (unitKobo - Math.round(rawAmount * 100));
   update.status = allFailed ? 'failed' : 'success';
   if (allFailed) update.failureReason = 'All recipients failed';
   await Transaction.findByIdAndUpdate(tx._id, update);
