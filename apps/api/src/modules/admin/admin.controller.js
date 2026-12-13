@@ -1,4 +1,5 @@
 const adminService = require('./admin.service');
+const ajoReport = require('./ajoReport.service');
 const { success, error } = require('../../utils/response');
 
 const getStats = async (req, res) => {
@@ -448,6 +449,22 @@ const rejectKyc = async (req, res) => {
   }
 };
 
+const getAjoPlans = async (req, res) => {
+  try {
+    const { page, limit, status, mode } = req.query;
+    const data = await ajoReport.getAjoPlans({
+      page: Number(page) || 1,
+      limit: Math.min(Number(limit) || 30, 100),
+      // strings only: a query like ?status[$ne]=x must not reach the database
+      status: typeof status === 'string' ? status : '',
+      mode: typeof mode === 'string' ? mode : '',
+    });
+    return success(res, data, 'Ajo plans fetched');
+  } catch (err) {
+    return error(res, err.message, 500);
+  }
+};
+
 const getSavingsLocks = async (req, res) => {
   try {
     const { page, limit, status } = req.query;
@@ -543,6 +560,7 @@ module.exports = {
   approveKyc,
   rejectKyc,
   getSavingsLocks,
+  getAjoPlans,
   getAuditLog,
   exportTransactionsCsv,
   exportUsersCsv,

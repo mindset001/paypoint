@@ -283,6 +283,8 @@ export const adminApi = {
     api.post(`/admin/kyc/${id}/approve`),
   rejectKyc: (id: string, reason: string) =>
     api.post(`/admin/kyc/${id}/reject`, { reason }),
+  ajoPlans: (params?: { page?: number; limit?: number; status?: string; mode?: string }) =>
+    api.get('/admin/ajo', { params }),
   savingsLocks: (params?: { page?: number; limit?: number; status?: string }) =>
     api.get('/admin/savings', { params }),
   auditLog: (params?: { page?: number; limit?: number; adminId?: string; targetUserId?: string; action?: string }) =>

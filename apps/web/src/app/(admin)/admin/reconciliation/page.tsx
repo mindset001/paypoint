@@ -1,23 +1,23 @@
 'use client';
 import { useEffect, useState, useCallback } from 'react';
 import toast from 'react-hot-toast';
-import { AlertTriangle, RefreshCw, Wallet, Landmark, BookOpen, PiggyBank, ChevronLeft, ChevronRight, Check, X, ArrowLeftRight } from 'lucide-react';
+import { AlertTriangle, RefreshCw, Wallet, Landmark, BookOpen, ChevronLeft, ChevronRight, Check, X, ArrowLeftRight } from 'lucide-react';
 import { adminApi } from '@/lib/api';
 import { formatNGN } from '@/lib/utils';
 import { AdminCard } from '@/components/admin/AdminCard';
 import { AdminInput, AdminSelect } from '@/components/admin/AdminInput';
+import { Panel } from '@/components/admin/Panel';
 import { AdminBadge } from '@/components/admin/AdminBadge';
 import { WhatsAppLink } from '@/components/admin/WhatsAppLink';
-import type { AdminTransactionRow, AdminLedgerEntry, AdminSavingsLockRow } from '@/types';
+import type { AdminTransactionRow, AdminLedgerEntry } from '@/types';
 
-type Tab = 'deposits' | 'transactions' | 'withdrawals' | 'ledger' | 'savings';
+type Tab = 'deposits' | 'transactions' | 'withdrawals' | 'ledger';
 
 const TABS: { id: Tab; label: string; icon: typeof Wallet }[] = [
   { id: 'deposits',     label: 'Stuck Deposits',      icon: Wallet },
   { id: 'transactions', label: 'Stuck Transactions',  icon: ArrowLeftRight },
   { id: 'withdrawals',  label: 'Pending Withdrawals', icon: Landmark },
   { id: 'ledger',       label: 'Ledger',              icon: BookOpen },
-  { id: 'savings',      label: 'Savings Locks',       icon: PiggyBank },
 ];
 
 const ageLabel = (createdAt: string) => {
@@ -37,7 +37,7 @@ export default function ReconciliationPage() {
       <div className="mb-6">
         <h1 className="text-white text-2xl font-black">Reconciliation</h1>
         <p className="text-slate-400 text-sm mt-0.5">
-          Resolve money that the usual webhook/verify path never completed, and see where money sits outside the main wallet
+          Resolve money that the usual webhook/verify path never completed
         </p>
       </div>
 
@@ -57,7 +57,6 @@ export default function ReconciliationPage() {
       {tab === 'transactions' && <StuckTransactions />}
       {tab === 'withdrawals' && <PendingWithdrawals />}
       {tab === 'ledger' && <LedgerTab />}
-      {tab === 'savings' && <SavingsTab />}
     </div>
   );
 }
@@ -478,153 +477,6 @@ function LedgerTab() {
           </div>
         </div>
       )}
-    </>
-  );
-}
-
-function SavingsTab() {
-  const [rows, setRows] = useState<AdminSavingsLockRow[]>([]);
-  const [total, setTotal] = useState(0);
-  const [totalLocked, setTotalLocked] = useState(0);
-  const [pages, setPages] = useState(1);
-  const [page, setPage] = useState(1);
-  const [status, setStatus] = useState('');
-  const [loading, setLoading] = useState(true);
-  const [err, setErr] = useState('');
-
-  const load = useCallback(() => {
-    setLoading(true);
-    setErr('');
-    adminApi.savingsLocks({ page, limit: 30, status })
-      .then((r) => {
-        setRows(r.data.data.locks);
-        setTotal(r.data.data.total);
-        setPages(r.data.data.pages);
-        setTotalLocked(r.data.data.totalLockedActive);
-      })
-      .catch((e) => setErr(e.response?.data?.message ?? 'Failed to load savings locks'))
-      .finally(() => setLoading(false));
-  }, [page, status]);
-
-  useEffect(() => { load(); }, [load]);
-  useEffect(() => { setPage(1); }, [status]);
-
-  return (
-    <>
-      <AdminCard className="p-4 mb-5 flex items-center justify-between flex-wrap gap-3">
-        <div>
-          <p className="text-slate-500 text-xs font-semibold uppercase tracking-widest">Total locked (active)</p>
-          <p className="text-white text-xl font-black mt-0.5">{formatNGN(totalLocked)}</p>
-        </div>
-        <AdminSelect value={status} onChange={(e) => setStatus(e.target.value)}>
-          <option value="">All statuses</option>
-          <option value="active">Active</option>
-          <option value="withdrawn">Withdrawn</option>
-        </AdminSelect>
-      </AdminCard>
-
-      <Panel
-        loading={loading}
-        err={err}
-        onRefresh={load}
-        empty={rows.length === 0}
-        emptyIcon={PiggyBank}
-        emptyText="No savings locks found"
-        count={total}
-        countLabel="lock"
-      >
-        <div className="hidden lg:grid grid-cols-[1fr_1fr_110px_90px_120px_120px] gap-4 px-5 py-3 border-b border-line/50">
-          {['User', 'Goal', 'Amount', 'Status', 'Started', 'Matures'].map((h) => (
-            <p key={h} className="text-slate-500 text-xs font-semibold uppercase tracking-wide">{h}</p>
-          ))}
-        </div>
-        {rows.map((lock) => (
-          <div key={lock._id}
-            className="grid grid-cols-1 lg:grid-cols-[1fr_1fr_110px_90px_120px_120px] gap-1 lg:gap-4 items-center px-5 py-3.5 border-b border-line/30">
-            <div className="min-w-0">
-              {lock.userId ? (
-                <>
-                  <p className="text-slate-200 text-sm font-medium truncate">{lock.userId.firstName} {lock.userId.lastName}</p>
-                  <p className="text-slate-500 text-xs"><WhatsAppLink phone={lock.userId.phone?.number} /></p>
-                </>
-              ) : <p className="text-slate-500 text-sm">—</p>}
-            </div>
-            <p className="text-slate-300 text-sm truncate">{lock.name}</p>
-            <p className="text-white text-sm font-semibold">{formatNGN(lock.amount)}</p>
-            <AdminBadge tone={lock.status === 'active' ? 'warning' : 'neutral'} className="inline-flex w-fit">
-              {lock.status}
-            </AdminBadge>
-            <p className="text-slate-500 text-xs">{new Date(lock.startDate).toLocaleDateString('en-NG', { day: 'numeric', month: 'short' })}</p>
-            <p className="text-slate-500 text-xs">{new Date(lock.maturityDate).toLocaleDateString('en-NG', { day: 'numeric', month: 'short' })}</p>
-          </div>
-        ))}
-      </Panel>
-
-      {pages > 1 && (
-        <div className="flex items-center justify-between mt-4">
-          <p className="text-slate-500 text-sm">Page {page} of {pages} · {total.toLocaleString()} locks</p>
-          <div className="flex gap-2">
-            <button onClick={() => setPage((p) => p - 1)} disabled={page === 1}
-              className="flex items-center gap-1 text-sm px-3 py-2 rounded-lg bg-surface-2 border border-line text-slate-300 hover:bg-surface-3 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
-              <ChevronLeft size={15} /> Prev
-            </button>
-            <button onClick={() => setPage((p) => p + 1)} disabled={page === pages}
-              className="flex items-center gap-1 text-sm px-3 py-2 rounded-lg bg-surface-2 border border-line text-slate-300 hover:bg-surface-3 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
-              Next <ChevronRight size={15} />
-            </button>
-          </div>
-        </div>
-      )}
-    </>
-  );
-}
-
-function Panel({
-  loading, err, onRefresh, empty, emptyIcon: EmptyIcon, emptyText, count, countLabel, children,
-}: {
-  loading: boolean; err: string; onRefresh: () => void; empty: boolean;
-  emptyIcon: typeof Wallet; emptyText: string; count: number; countLabel: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <>
-      <div className="flex items-center justify-between mb-3">
-        <p className="text-slate-400 text-sm">{count.toLocaleString()} {countLabel}{count === 1 ? '' : 's'}</p>
-        <button onClick={onRefresh} className="flex items-center gap-2 text-slate-400 hover:text-white text-sm transition-colors">
-          <RefreshCw size={15} className={loading ? 'animate-spin' : ''} />
-          Refresh
-        </button>
-      </div>
-
-      {err && (
-        <div className="flex items-center gap-2 text-red-400 bg-red-500/10 border border-red-500/20 rounded-xl px-4 py-3 mb-4 text-sm">
-          <AlertTriangle size={15} />
-          {err}
-        </div>
-      )}
-
-      <AdminCard className="overflow-hidden">
-        {loading && (
-          <div className="divide-y divide-line/30">
-            {[...Array(5)].map((_, i) => (
-              <div key={i} className="px-5 py-3 flex gap-4 animate-pulse">
-                <div className="h-3 bg-surface-3 rounded w-24" />
-                <div className="h-3 bg-surface-3/60 rounded flex-1" />
-                <div className="h-3 bg-surface-3/40 rounded w-16" />
-              </div>
-            ))}
-          </div>
-        )}
-
-        {!loading && empty && (
-          <div className="flex flex-col items-center justify-center py-16 text-center">
-            <EmptyIcon size={36} className="text-slate-600 mb-3" />
-            <p className="text-slate-400 font-semibold">{emptyText}</p>
-          </div>
-        )}
-
-        {!loading && !empty && children}
-      </AdminCard>
     </>
   );
 }

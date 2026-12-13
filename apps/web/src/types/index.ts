@@ -205,6 +205,34 @@ export interface AdminSavingsLockRow {
   userId?: { _id: string; firstName: string; lastName: string; email: { address: string }; phone: { number: string } };
 }
 
+export interface AdminAjoMember {
+  _id: string;
+  name: string;
+  phone: string | null;
+  position: number | null;
+  cycleStatus: 'pending' | 'paid' | 'forced' | null;
+  contributedKobo: number;
+}
+
+export interface AdminAjoPlan {
+  _id: string;
+  name: string;
+  mode: 'solo' | 'group';
+  status: 'forming' | 'active' | 'completed' | 'cancelled';
+  frequency: 'daily' | 'weekly' | 'monthly' | 'custom';
+  intervalDays: number | null;
+  amountKobo: number;
+  totalSlots: number;
+  totalCycles: number;
+  currentCycle: number;
+  nextDueDate: string | null;
+  createdAt: string;
+  creator: { _id: string; name: string; phone: string | null } | null;
+  nextRecipient: string | null;
+  contributedKobo: number;
+  members: AdminAjoMember[];
+}
+
 export interface AdminAuditLogEntry {
   _id: string;
   adminId?: { _id: string; firstName: string; lastName: string; email: { address: string } };
