@@ -69,7 +69,7 @@ const sanitizeAccount = (a) => ({
 // Admin > Reconciliation > Pending Withdrawals.
 const alertAdminsOfWithdrawal = async (user, account, amountNGN) => {
   const admins = await User.find(
-    { role: { $in: ['admin', 'developer'] }, status: { $ne: 'suspended' } },
+    { role: { $in: ['admin', 'developer', 'finance'] }, status: { $ne: 'suspended' } },
     'email'
   );
   if (!admins.length) return;

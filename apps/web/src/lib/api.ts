@@ -291,6 +291,8 @@ export const adminApi = {
     api.post(`/admin/kyc/${id}/approve`),
   rejectKyc: (id: string, reason: string) =>
     api.post(`/admin/kyc/${id}/reject`, { reason }),
+  search: (q: string) => api.get('/admin/search', { params: { q } }),
+  bonusReport: () => api.get('/admin/bonus-report'),
   duplicateIds: () => api.get('/admin/duplicate-ids'),
   moneyCheck: () => api.get('/admin/money-check'),
   setMoneyHeld: (data: Record<'bank' | 'paystack' | 'flutterwave' | 'monnify', number>) =>

@@ -9,6 +9,7 @@ import { profileApi } from '@/lib/api';
 import { getErrorMessage } from '@/lib/utils';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { cn } from '@/lib/cn';
+import { staffLevel } from '@/lib/staff';
 import { AvatarPicker } from '@/components/AvatarPicker';
 
 const MenuItem = ({ icon: Icon, label, href, danger }: { icon: React.ElementType; label: string; href?: string; danger?: boolean }) => {
@@ -174,7 +175,7 @@ export default function ProfilePage() {
           <MenuItem icon={Shield} label="Security & PIN" href="/profile/security" />
           <MenuItem icon={Bell} label="Notifications" href="/profile/notifications" />
           <MenuItem icon={HelpCircle} label="Help & Support" href="/profile/support" />
-          {(user?.role === 'admin' || user?.role === 'developer') && (
+          {staffLevel(user?.role) && (
             <MenuItem icon={ShieldCheck} label="Admin Panel" href="/admin" />
           )}
           <MenuItem icon={Trash2} label="Delete Account" href="/profile/delete-account" danger />

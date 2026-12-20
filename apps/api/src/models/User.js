@@ -34,7 +34,7 @@ const userSchema = new mongoose.Schema(
     pinLockedUntil: Date,
     role: {
       type: String,
-      enum: ['customer', 'agent', 'sub_agent', 'admin', 'developer'],
+      enum: ['customer', 'agent', 'sub_agent', 'admin', 'developer', 'support', 'finance'],
       default: 'customer',
     },
     status: {

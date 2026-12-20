@@ -3,26 +3,29 @@ import { useEffect, useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
-import { LayoutDashboard, Users, ArrowLeftRight, Settings, ChevronRight, LogOut, Home, ShieldAlert, ShieldCheck, History, Megaphone, Menu, X, Wifi, GraduationCap, PiggyBank, Repeat, Bell, Scale, Fingerprint } from 'lucide-react';
+import { LayoutDashboard, Users, ArrowLeftRight, Settings, ChevronRight, LogOut, Home, ShieldAlert, ShieldCheck, History, Megaphone, Menu, X, Wifi, GraduationCap, PiggyBank, Repeat, Bell, Scale, Fingerprint, Gift, Search } from 'lucide-react';
 import { useAuthStore } from '@/store/auth.store';
 import { useUnreadCount } from '@/hooks/useUnreadCount';
+import { atLeast, staffLevel, type StaffLevel } from '@/lib/staff';
 
-const NAV = [
-  { href: '/admin',                icon: LayoutDashboard, label: 'Overview' },
-  { href: '/admin/notifications',  icon: Bell,            label: 'Notifications' },
-  { href: '/admin/duplicates',     icon: Fingerprint,     label: 'Shared IDs' },
-  { href: '/admin/money',          icon: Scale,           label: 'Money Check' },
-  { href: '/admin/users',          icon: Users,           label: 'Users' },
-  { href: '/admin/transactions',   icon: ArrowLeftRight,  label: 'Transactions' },
-  { href: '/admin/savings',        icon: PiggyBank,       label: 'Savings' },
-  { href: '/admin/ajo',            icon: Repeat,          label: 'Ajo' },
-  { href: '/admin/reconciliation', icon: ShieldAlert,     label: 'Reconciliation' },
-  { href: '/admin/kyc',            icon: ShieldCheck,     label: 'KYC Review' },
-  { href: '/admin/data-plans',     icon: Wifi,            label: 'Data Plans' },
-  { href: '/admin/exam-plans',     icon: GraduationCap,   label: 'Exam Plans' },
-  { href: '/admin/announcements',  icon: Megaphone,       label: 'Announcements' },
-  { href: '/admin/audit-log',      icon: History,         label: 'Audit Log' },
-  { href: '/admin/settings',       icon: Settings,        label: 'Settings' },
+const NAV: { href: string; icon: typeof Users; label: string; min: StaffLevel }[] = [
+  { href: '/admin',                icon: LayoutDashboard, label: 'Overview', min: 'finance' },
+  { href: '/admin/search',         icon: Search,          label: 'Search', min: 'support' },
+  { href: '/admin/notifications',  icon: Bell,            label: 'Notifications', min: 'support' },
+  { href: '/admin/referrals',      icon: Gift,            label: 'Referrals & Bonuses', min: 'support' },
+  { href: '/admin/duplicates',     icon: Fingerprint,     label: 'Shared IDs', min: 'support' },
+  { href: '/admin/money',          icon: Scale,           label: 'Money Check', min: 'finance' },
+  { href: '/admin/users',          icon: Users,           label: 'Users', min: 'support' },
+  { href: '/admin/transactions',   icon: ArrowLeftRight,  label: 'Transactions', min: 'support' },
+  { href: '/admin/savings',        icon: PiggyBank,       label: 'Savings', min: 'finance' },
+  { href: '/admin/ajo',            icon: Repeat,          label: 'Ajo', min: 'support' },
+  { href: '/admin/reconciliation', icon: ShieldAlert,     label: 'Reconciliation', min: 'finance' },
+  { href: '/admin/kyc',            icon: ShieldCheck,     label: 'KYC Review', min: 'support' },
+  { href: '/admin/data-plans',     icon: Wifi,            label: 'Data Plans', min: 'admin' },
+  { href: '/admin/exam-plans',     icon: GraduationCap,   label: 'Exam Plans', min: 'admin' },
+  { href: '/admin/announcements',  icon: Megaphone,       label: 'Announcements', min: 'admin' },
+  { href: '/admin/audit-log',      icon: History,         label: 'Audit Log', min: 'admin' },
+  { href: '/admin/settings',       icon: Settings,        label: 'Settings', min: 'admin' },
 ];
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
@@ -34,19 +37,28 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   // Collapse the mobile drawer whenever navigation actually happens.
   useEffect(() => { setSidebarOpen(false); }, [pathname]);
 
-  const unread = useUnreadCount(user?.role === 'admin' || user?.role === 'developer');
+  const unread = useUnreadCount(!!staffLevel(user?.role));
+  const visibleNav = NAV.filter((n) => atLeast(user?.role, n.min));
   const badge = unread > 99 ? '99+' : unread;
 
   useEffect(() => {
     if (!_hasHydrated) return;
     if (!user) { router.replace('/login'); return; }
-    if (user.role !== 'admin' && user.role !== 'developer') {
+    if (!staffLevel(user.role)) {
       router.replace('/home');
+      return;
     }
-  }, [user, _hasHydrated, router]);
+    // Send staff away from a page their role can't use (e.g. support opening
+    // the Overview, which shows revenue).
+    const page = [...NAV].sort((a, b) => b.href.length - a.href.length)
+      .find((n) => n.href === pathname || (n.href !== '/admin' && pathname.startsWith(n.href)));
+    if (page && !atLeast(user.role, page.min)) {
+      router.replace((NAV.find((n) => atLeast(user.role, n.min)) ?? NAV[1]).href);
+    }
+  }, [user, _hasHydrated, pathname, router]);
 
   if (!_hasHydrated || !user) return null;
-  if (user.role !== 'admin' && user.role !== 'developer') return null;
+  if (!staffLevel(user.role)) return null;
 
   return (
     // Pinned dark — the admin panel is always dark by design, not
@@ -102,7 +114,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
         {/* Nav */}
         <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
-          {NAV.map(({ href, icon: Icon, label }) => {
+          {visibleNav.map(({ href, icon: Icon, label }) => {
             const active = pathname === href || (href !== '/admin' && pathname.startsWith(href));
             return (
               <Link key={href} href={href}

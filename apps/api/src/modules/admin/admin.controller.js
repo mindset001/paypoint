@@ -5,6 +5,8 @@ const audit = require('../../services/audit.service');
 const ajoReport = require('./ajoReport.service');
 const moneyCheck = require('./moneyCheck.service');
 const duplicateIds = require('./duplicateIds.service');
+const bonusReport = require('./bonusReport.service');
+const adminSearch = require('./search.service');
 const { success, error } = require('../../utils/response');
 
 const getStats = async (req, res) => {
@@ -517,6 +519,22 @@ const getAjoPlans = async (req, res) => {
   }
 };
 
+const search = async (req, res) => {
+  try {
+    return success(res, await adminSearch.search(req.query.q), 'Search results');
+  } catch (err) {
+    return error(res, err.message, err.statusCode || 500);
+  }
+};
+
+const getBonusReport = async (req, res) => {
+  try {
+    return success(res, await bonusReport.getBonusReport(), 'Bonus report fetched');
+  } catch (err) {
+    return error(res, err.message, 500);
+  }
+};
+
 const getDuplicateIds = async (req, res) => {
   try {
     return success(res, await duplicateIds.getDuplicateIds(), 'Shared IDs fetched');
@@ -645,6 +663,8 @@ module.exports = {
   getSavingsLocks,
   getMoneyCheck,
   getDuplicateIds,
+  getBonusReport,
+  search,
   setMoneyHeld,
   getAjoPlans,
   getAuditLog,

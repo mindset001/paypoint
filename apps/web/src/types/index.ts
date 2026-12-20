@@ -6,7 +6,7 @@ export interface User {
   // A Google sign-up has no phone number yet — see needsPhone below, which
   // gates the dashboard until one's added (apps/web/src/app/add-phone).
   phone: { number?: string; verified: boolean };
-  role: 'customer' | 'agent' | 'sub_agent' | 'admin' | 'developer';
+  role: 'customer' | 'agent' | 'sub_agent' | 'admin' | 'developer' | 'support' | 'finance';
   status: 'active' | 'suspended' | 'pending_kyc';
   referralCode: string;
   kycSubmittedAt: string | null;

@@ -4,6 +4,8 @@ import { useParams, useRouter } from 'next/navigation';
 import { ArrowLeft, Phone, Mail, Shield, Clock, Wallet, AlertTriangle, CheckCircle, XCircle, ChevronRight, Bell } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { adminApi } from '@/lib/api';
+import { atLeast } from '@/lib/staff';
+import { useAuthStore } from '@/store/auth.store';
 import { formatNGN } from '@/lib/utils';
 import { WhatsAppLink } from '@/components/admin/WhatsAppLink';
 import type { AdminUserDetail } from '@/types';
@@ -57,6 +59,7 @@ function InfoRow({ label, value }: { label: string; value: React.ReactNode }) {
 }
 
 export default function AdminUserDetailPage() {
+  const me = useAuthStore((st) => st.user);
   const { id } = useParams<{ id: string }>();
   const router  = useRouter();
   const [data, setData]             = useState<AdminUserDetail | null>(null);
@@ -314,7 +317,8 @@ export default function AdminUserDetailPage() {
               </div>
             </div>
 
-            {/* Role */}
+            {/* Role — admins only; the server enforces it too */}
+            {atLeast(me?.role, 'admin') && (
             <div>
               <p className="text-slate-500 text-xs mb-1.5 flex items-center gap-1"><Clock size={12} /> Change role</p>
               <select
@@ -325,10 +329,13 @@ export default function AdminUserDetailPage() {
                 <option value="customer">Customer</option>
                 <option value="agent">Agent</option>
                 <option value="sub_agent">Sub-agent</option>
+                <option value="support">Support (staff)</option>
+                <option value="finance">Finance (staff)</option>
                 <option value="admin">Admin</option>
                 <option value="developer">Developer</option>
               </select>
             </div>
+            )}
 
             {/* KYC verify shortcut */}
             {user.status === 'pending_kyc' && (

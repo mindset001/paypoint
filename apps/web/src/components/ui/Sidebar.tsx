@@ -6,6 +6,7 @@ import { Home, Wallet, Grid3X3, History, User, LogOut, ShieldCheck } from 'lucid
 import { useAuth } from '@/hooks/useAuth';
 import { useAuthStore } from '@/store/auth.store';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
+import { staffLevel } from '@/lib/staff';
 
 const navItems = [
   { href: '/home', label: 'Home', icon: Home },
@@ -55,7 +56,7 @@ export function Sidebar() {
       </nav>
 
       {/* Admin link */}
-      {(user?.role === 'admin' || user?.role === 'developer') && (
+      {staffLevel(user?.role) && (
         <div className="px-3 pb-2">
           <Link href="/admin"
             className="flex items-center gap-3 px-3 py-2.5 rounded-xl bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white transition-colors">

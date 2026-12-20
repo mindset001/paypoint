@@ -1,3 +1,4 @@
+const escapeRegex = require('../../utils/escapeRegex');
 const priceGuard = require('../../services/planPriceGuard.service');
 const mongoose = require('mongoose');
 const User = require('../../models/User');
@@ -107,7 +108,7 @@ const getUsers = async ({ page = 1, limit = 20, search = '', role = '', status =
   const filter = {};
 
   if (search) {
-    const re = new RegExp(search, 'i');
+    const re = new RegExp(escapeRegex(search), 'i');
     filter.$or = [
       { firstName: re },
       { lastName: re },
@@ -169,7 +170,7 @@ const updateUserStatus = async (id, status, { adminId, reason, ip } = {}) => {
 };
 
 const updateUserRole = async (id, role, { adminId, ip } = {}) => {
-  const allowed = ['customer', 'agent', 'sub_agent', 'admin', 'developer'];
+  const allowed = ['customer', 'agent', 'sub_agent', 'admin', 'developer', 'support', 'finance'];
   if (!allowed.includes(role)) throw new Error('Invalid role');
   const before = await User.findById(id).select('role');
   if (!before) return null;
@@ -804,7 +805,7 @@ const getLedger = async ({ page = 1, limit = 30, userId = '', search = '' } = {}
   const skip = (page - 1) * limit;
   const filter = {};
   if (userId) filter.userId = userId;
-  if (search) filter.description = new RegExp(search, 'i');
+  if (search) filter.description = new RegExp(escapeRegex(search), 'i');
 
   const [entries, total] = await Promise.all([
     Ledger.find(filter).sort({ createdAt: -1 }).skip(skip).limit(limit)
@@ -964,7 +965,7 @@ const exportTransactionsCsv = async ({ type = '', status = '', userId = '', from
 const exportUsersCsv = async ({ search = '', role = '', status = '' } = {}) => {
   const filter = {};
   if (search) {
-    const re = new RegExp(search, 'i');
+    const re = new RegExp(escapeRegex(search), 'i');
     filter.$or = [
       { firstName: re }, { lastName: re }, { 'email.address': re }, { 'phone.number': re }, { referralCode: re },
     ];
