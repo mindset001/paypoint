@@ -298,6 +298,8 @@ export const adminApi = {
   ajoPlans: (params?: { page?: number; limit?: number; status?: string; mode?: string }) =>
     api.get('/admin/ajo', { params }),
   resetUserFace: (id: string) => api.delete(`/admin/users/${id}/face`),
+  faceReminderStats: () => api.get('/admin/face-check/stats'),
+  sendFaceReminders: (deadline?: string) => api.post('/admin/face-check/remind', { deadline }),
   faceCheckSettings: () => api.get('/admin/settings/face-check'),
   updateFaceCheckSettings: (data: { enabled: boolean; requireAll: boolean; payoutThresholdNGN: number }) =>
     api.patch('/admin/settings/face-check', data),

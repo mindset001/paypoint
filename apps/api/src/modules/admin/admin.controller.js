@@ -1,5 +1,6 @@
 const adminService = require('./admin.service');
 const faceCheck = require('../../services/faceCheck.service');
+const faceReminder = require('./faceReminder.service');
 const audit = require('../../services/audit.service');
 const ajoReport = require('./ajoReport.service');
 const moneyCheck = require('./moneyCheck.service');
@@ -209,6 +210,24 @@ const resetUserFace = async (req, res) => {
     return success(res, {}, 'Face verification reset');
   } catch (err) {
     return error(res, err.message, 400);
+  }
+};
+
+const getFaceReminderStats = async (req, res) => {
+  try {
+    return success(res, await faceReminder.getStats(), 'Face verification progress');
+  } catch (err) {
+    return error(res, err.message, 500);
+  }
+};
+
+const sendFaceReminders = async (req, res) => {
+  try {
+    const data = await faceReminder.sendReminders({ deadline: req.body?.deadline });
+    audit.record({ adminId: req.user._id, action: 'face_check.remind', after: data, ip: req.ip });
+    return success(res, data, `Reminder sent to ${data.sent} users`);
+  } catch (err) {
+    return error(res, err.message, err.statusCode || 500);
   }
 };
 
@@ -606,6 +625,8 @@ module.exports = {
   updateCashbackSettings,
   getFeatureFlags,
   getFaceCheckSettings,
+  getFaceReminderStats,
+  sendFaceReminders,
   updateFaceCheckSettings,
   resetUserFace,
   updateFeatureFlags,

@@ -39,6 +39,8 @@ router.get('/settings/cashback',           ...isAdmin, ctrl.getCashbackSettings)
 router.patch('/settings/cashback',         ...isAdmin, ctrl.updateCashbackSettings);
 router.get('/settings/face-check',          ...isAdmin, ctrl.getFaceCheckSettings);
 router.patch('/settings/face-check',        ...isAdmin, ctrl.updateFaceCheckSettings);
+router.get('/face-check/stats',            ...isAdmin, ctrl.getFaceReminderStats);
+router.post('/face-check/remind',          ...isAdmin, ctrl.sendFaceReminders);
 router.get('/settings/features',           ...isAdmin, ctrl.getFeatureFlags);
 router.patch('/settings/features',         ...isAdmin, ctrl.updateFeatureFlags);
 

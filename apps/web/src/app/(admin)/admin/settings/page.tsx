@@ -229,9 +229,55 @@ function FaceCheckCard() {
             className="w-full bg-brand-blue text-white font-bold py-3 rounded-xl hover:bg-blue-700 disabled:opacity-50 transition-colors">
             {saving ? 'Saving…' : 'Save changes'}
           </button>
+          <FaceReminder enabled={values.enabled} />
         </div>
       )}
     </SettingsCard>
+  );
+}
+
+// Pop-up reminder to users who haven't done the face check yet.
+function FaceReminder({ enabled }: { enabled: boolean }) {
+  const [stats, setStats] = useState<{ users: number; verified: number; notVerified: number; dueForReminder: number } | null>(null);
+  const [deadline, setDeadline] = useState('');
+  const [sending, setSending] = useState(false);
+
+  const load = () => adminApi.faceReminderStats().then((r) => setStats(r.data.data)).catch(() => {});
+  useEffect(() => { load(); }, []);
+
+  const send = async () => {
+    if (!stats || !window.confirm(`Send a pop-up reminder to ${stats.dueForReminder} users?`)) return;
+    setSending(true);
+    try {
+      const r = await adminApi.sendFaceReminders(deadline.trim() || undefined);
+      toast.success(`Reminder sent to ${r.data.data.sent} users`);
+      load();
+    } catch (e) {
+      toast.error(getErrorMessage(e));
+    } finally {
+      setSending(false);
+    }
+  };
+
+  if (!stats) return null;
+  return (
+    <div className="border-t border-line pt-4 flex flex-col gap-3">
+      <p className="text-slate-300">
+        <strong className="text-white">{stats.verified}</strong> of {stats.users} users have completed face verification.
+      </p>
+      <input
+        value={deadline} onChange={(e) => setDeadline(e.target.value)} maxLength={40}
+        placeholder="Optional deadline, e.g. 5 January (otherwise a gentle reminder)"
+        className="w-full bg-surface-2 border border-line rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-brand-blue/60"
+      />
+      <button onClick={send} disabled={sending || !enabled || stats.dueForReminder === 0}
+        className="w-full bg-surface-2 border border-line text-white font-semibold py-3 rounded-xl hover:bg-surface-3 disabled:opacity-40 transition-colors">
+        {sending ? 'Sending…' : `Remind ${stats.dueForReminder} users`}
+      </button>
+      <p className="text-slate-500 text-xs">
+        {enabled ? 'Skips anyone reminded in the last 7 days.' : 'Turn on and save face checks first.'}
+      </p>
+    </div>
   );
 }
 
