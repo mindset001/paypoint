@@ -15,6 +15,7 @@ const ajoScheduler = require('./services/ajoScheduler.service');
 const accountDeletion = require('./services/accountDeletion.service');
 const keepAlive = require('./services/keepAlive.service');
 const planPriceSweep = require('./services/planPriceSweep.service');
+const monitoring = require('./services/monitoring.service');
 
 const AIDAPAY_CHECK_INTERVAL_MS = 30 * 60 * 1000; // 30 minutes
 const PLAN_PRICE_CHECK_INTERVAL_MS = 10 * 60 * 1000; // 10 minutes
@@ -37,6 +38,10 @@ const start = async () => {
   setInterval(() => {
     aidapayMonitor.checkBalance().catch((err) => console.error('[aidapay-monitor] check failed:', err.message));
   }, AIDAPAY_CHECK_INTERVAL_MS);
+
+  const watch = () => monitoring.tick().catch((err) => console.error('[monitor] failed:', err.message));
+  setTimeout(watch, 60 * 1000); // a minute after start, then hourly
+  setInterval(watch, 60 * 60 * 1000);
 
   const checkPlanPrices = () =>
     planPriceSweep.sweep().catch((err) => console.error('[plan-price] check failed:', err.message));

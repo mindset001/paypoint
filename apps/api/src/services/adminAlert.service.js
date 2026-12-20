@@ -4,16 +4,19 @@ const Notification = require('../models/Notification');
 
 // System-triggered alert to every admin: popup notification plus best-effort
 // email.
-const alertAdmins = async ({ title, body, meta = {} }) => {
+const alertAdmins = async ({ title, body, meta = {}, inApp = true }) => {
   const admins = await User.find(
-    { role: { $in: ['admin', 'developer'] }, status: { $ne: 'suspended' } },
+    { role: { $in: ['admin', 'developer', 'finance'] }, status: { $ne: 'suspended' } },
     'email'
   );
   if (!admins.length) return;
 
-  await Notification.insertMany(
-    admins.map((a) => ({ userId: a._id, title, body, type: 'system', meta: { ...meta, displayType: 'popup' } }))
-  );
+  // inApp: false = email only (e.g. the daily summary, which shouldn't pop up).
+  if (inApp) {
+    await Notification.insertMany(
+      admins.map((a) => ({ userId: a._id, title, body, type: 'system', meta: { ...meta, displayType: 'popup' } }))
+    );
+  }
 
   await Promise.all(
     admins
