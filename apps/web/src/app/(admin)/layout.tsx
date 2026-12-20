@@ -3,11 +3,13 @@ import { useEffect, useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
-import { LayoutDashboard, Users, ArrowLeftRight, Settings, ChevronRight, LogOut, Home, ShieldAlert, ShieldCheck, History, Megaphone, Menu, X, Wifi, GraduationCap, PiggyBank, Repeat } from 'lucide-react';
+import { LayoutDashboard, Users, ArrowLeftRight, Settings, ChevronRight, LogOut, Home, ShieldAlert, ShieldCheck, History, Megaphone, Menu, X, Wifi, GraduationCap, PiggyBank, Repeat, Bell } from 'lucide-react';
 import { useAuthStore } from '@/store/auth.store';
+import { useUnreadCount } from '@/hooks/useUnreadCount';
 
 const NAV = [
   { href: '/admin',                icon: LayoutDashboard, label: 'Overview' },
+  { href: '/admin/notifications',  icon: Bell,            label: 'Notifications' },
   { href: '/admin/users',          icon: Users,           label: 'Users' },
   { href: '/admin/transactions',   icon: ArrowLeftRight,  label: 'Transactions' },
   { href: '/admin/savings',        icon: PiggyBank,       label: 'Savings' },
@@ -29,6 +31,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   // Collapse the mobile drawer whenever navigation actually happens.
   useEffect(() => { setSidebarOpen(false); }, [pathname]);
+
+  const unread = useUnreadCount(user?.role === 'admin' || user?.role === 'developer');
+  const badge = unread > 99 ? '99+' : unread;
 
   useEffect(() => {
     if (!_hasHydrated) return;
@@ -58,7 +63,14 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         <div className="bg-white rounded-lg px-2 py-1">
           <Image src="/icons/wordmark.png" alt="Paycen" width={88} height={23} className="h-5 w-auto" />
         </div>
-        <span className="w-[22px]" aria-hidden />
+        <Link href="/admin/notifications" aria-label={`Notifications, ${unread} unread`} className="relative text-ink-muted hover:text-ink p-1 -mr-1">
+          <Bell size={22} />
+          {unread > 0 && (
+            <span className="absolute -top-0.5 -right-0.5 min-w-4 h-4 px-1 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center">
+              {badge}
+            </span>
+          )}
+        </Link>
       </div>
 
       {/* Backdrop for the mobile drawer */}
@@ -99,7 +111,12 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 }`}>
                 <Icon size={17} />
                 {label}
-                {active && <ChevronRight size={14} className="ml-auto" />}
+                {href === '/admin/notifications' && unread > 0 && (
+                  <span className="ml-auto min-w-5 h-5 px-1.5 rounded-full bg-red-500 text-white text-xs font-bold flex items-center justify-center">
+                    {badge}
+                  </span>
+                )}
+                {active && !(href === '/admin/notifications' && unread > 0) && <ChevronRight size={14} className="ml-auto" />}
               </Link>
             );
           })}
