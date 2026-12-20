@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
-import { Gift, RefreshCw, Percent, Eye, UserPlus, Wifi, ShieldCheck } from 'lucide-react';
+import { Gift, RefreshCw, Percent, Eye, UserPlus, Wifi, ShieldCheck, ScanFace } from 'lucide-react';
 import { adminApi } from '@/lib/api';
 import { getErrorMessage } from '@/lib/utils';
 
@@ -178,6 +178,62 @@ function ReferralBonusCard() {
 }
 
 interface CashbackRates { customer: number; agent: number }
+
+function FaceCheckCard() {
+  const [values, setValues] = useState<{ enabled: boolean; requireAll: boolean; payoutThresholdNGN: number } | null>(null);
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    adminApi.faceCheckSettings()
+      .then((r) => setValues(r.data.data))
+      .catch((e) => toast.error(getErrorMessage(e)));
+  }, []);
+
+  const onSave = async () => {
+    if (!values) return;
+    setSaving(true);
+    try {
+      const r = await adminApi.updateFaceCheckSettings(values);
+      setValues(r.data.data);
+      toast.success('Face check settings updated');
+    } catch (e) {
+      toast.error(getErrorMessage(e));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <SettingsCard icon={ScanFace} title="Face Check" sub="Required when new accounts are set up; separate from NIN/BVN. Each check is charged to your Dojah balance.">
+      {!values ? <div className="h-24 bg-surface-3/50 rounded-xl animate-pulse" /> : (
+        <div className="flex flex-col gap-4 text-sm text-slate-300">
+          <label className="flex items-start gap-3">
+            <input type="checkbox" checked={values.enabled} onChange={(e) => setValues({ ...values, enabled: e.target.checked })} />
+            <span>Turn on face checks (required for new accounts, prompts for current users, large payments)</span>
+          </label>
+          <label className="flex items-start gap-3">
+            <input type="checkbox" checked={values.requireAll} disabled={!values.enabled} onChange={(e) => setValues({ ...values, requireAll: e.target.checked })} />
+            <span>Block all spending until a user has passed a face check</span>
+          </label>
+          <div>
+            <label className="block text-slate-400 text-xs font-semibold uppercase tracking-wide mb-1.5">
+              Selfie needed for transfers and withdrawals from (₦ in 24 hours)
+            </label>
+            <input
+              type="number" min={0} value={values.payoutThresholdNGN}
+              onChange={(e) => setValues({ ...values, payoutThresholdNGN: Number(e.target.value) })}
+              className="w-full bg-surface-2 border border-line rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-brand-blue/60"
+            />
+          </div>
+          <button onClick={onSave} disabled={saving}
+            className="w-full bg-brand-blue text-white font-bold py-3 rounded-xl hover:bg-blue-700 disabled:opacity-50 transition-colors">
+            {saving ? 'Saving…' : 'Save changes'}
+          </button>
+        </div>
+      )}
+    </SettingsCard>
+  );
+}
 
 function CashbackCard() {
   const [values, setValues] = useState<CashbackRates>({ customer: 0, agent: 0 });
@@ -514,6 +570,7 @@ export default function AdminSettingsPage() {
           sub="Which KYC methods customers can submit on the Identity Verification page."
           keys={FEATURE_GROUPS[2].map((g) => g.key)}
         />
+        <FaceCheckCard />
         <TierLimitsCard />
         <CashbackCard />
         <EsimPricingCard />

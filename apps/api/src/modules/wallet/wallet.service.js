@@ -1,3 +1,4 @@
+const faceCheck = require('../../services/faceCheck.service');
 const mongoose = require('mongoose');
 const Wallet = require('../../models/Wallet');
 const Transaction = require('../../models/Transaction');
@@ -52,9 +53,16 @@ const updateTierLimit = async (tier, { dailyLimitNGN, weeklyLimitNGN }) => {
 // accounts with no KYC farming bonuses and spending/cashing them out.
 const debit = async (userId, amountKobo, session) => {
   const User = require('../../models/User');
-  const user = await User.findById(userId).select('kyc.verifiedAt kyc.tier').session(session);
+  const user = await User.findById(userId).select('kyc.verifiedAt kyc.tier kyc.faceVerifiedAt createdAt').session(session);
   if (!user?.kyc?.verifiedAt) {
     throw Object.assign(new Error('Verify your identity (BVN or NIN) before transacting — go to Profile > Identity Verification'), { statusCode: 403 });
+  }
+
+  if (!user.kyc.faceVerifiedAt) {
+    const face = await faceCheck.getSettings();
+    if (faceCheck.isRequired(face, user)) {
+      throw Object.assign(new Error('Complete your face check before transacting — go to Profile > Identity Verification'), { statusCode: 403 });
+    }
   }
 
   const tier = user.kyc?.tier ?? 0;
@@ -674,6 +682,7 @@ const transfer = async (senderId, recipientIdentifier, amountNGN, pin) => {
   // from many throwaway accounts into a handful of collector accounts.
   // Same velocity limiter withdraw() already uses (20/hour, Redis-backed).
   await fraud.checkVelocity(senderId);
+  await faceCheck.requireForPayout(senderId, Math.round(amountNGN * 100));
 
   const isPhone = /^\+?[0-9]{10,14}$/.test(recipientIdentifier);
   const query = isPhone

@@ -1,4 +1,6 @@
 const adminService = require('./admin.service');
+const faceCheck = require('../../services/faceCheck.service');
+const audit = require('../../services/audit.service');
 const ajoReport = require('./ajoReport.service');
 const { success, error } = require('../../utils/response');
 
@@ -174,6 +176,35 @@ const updateCashbackSettings = async (req, res) => {
     const { customer, agent } = req.body;
     const data = await adminService.updateCashbackSettings({ customer, agent }, { adminId: req.user._id, ip: req.ip });
     return success(res, data, 'Cashback settings updated');
+  } catch (err) {
+    return error(res, err.message, 400);
+  }
+};
+
+const getFaceCheckSettings = async (req, res) => {
+  try {
+    return success(res, await faceCheck.getSettings(), 'Face check settings fetched');
+  } catch (err) {
+    return error(res, err.message, 500);
+  }
+};
+
+const updateFaceCheckSettings = async (req, res) => {
+  try {
+    const before = await faceCheck.getSettings();
+    const data = await faceCheck.updateSettings(req.body);
+    audit.record({ adminId: req.user._id, action: 'settings.face_check.update', before, after: data, ip: req.ip });
+    return success(res, data, 'Face check settings updated');
+  } catch (err) {
+    return error(res, err.message, err.statusCode || 400);
+  }
+};
+
+const resetUserFace = async (req, res) => {
+  try {
+    await faceCheck.reset(req.params.id);
+    audit.record({ adminId: req.user._id, action: 'user.face.reset', targetUserId: req.params.id, ip: req.ip });
+    return success(res, {}, 'Face verification reset');
   } catch (err) {
     return error(res, err.message, 400);
   }
@@ -546,6 +577,9 @@ module.exports = {
   getCashbackSettings,
   updateCashbackSettings,
   getFeatureFlags,
+  getFaceCheckSettings,
+  updateFaceCheckSettings,
+  resetUserFace,
   updateFeatureFlags,
   getStuckDeposits,
   reconcileDeposit,

@@ -63,6 +63,15 @@ router.delete('/avatar', authenticate, ctrl.removeAvatar);
 router.patch('/profile', authenticate, ctrl.updateProfile);
 router.post('/delete-account', authLimiter, authenticate, ctrl.requestAccountDeletion);
 router.post('/delete-account/cancel', authenticate, ctrl.cancelAccountDeletion);
+// Every face check is a paid Dojah call.
+const faceLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  max: 5,
+  keyGenerator: (req) => String(req.user._id),
+  message: { success: false, message: 'Too many face checks. Try again in an hour.' },
+});
+router.get('/face-status', authenticate, ctrl.getFaceStatus);
+router.post('/face-verify', authenticate, faceLimiter, ctrl.faceVerify);
 router.post('/kyc', authenticate, ctrl.submitKyc);
 
 module.exports = router;

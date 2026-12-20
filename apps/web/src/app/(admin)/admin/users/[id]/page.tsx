@@ -206,6 +206,21 @@ export default function AdminUserDetailPage() {
             <InfoRow label="Last login"
               value={user.lastLoginAt ? new Date(user.lastLoginAt).toLocaleString('en-NG') : 'Never'} />
             {user.lastLoginIp && <InfoRow label="Last IP" value={<code className="text-xs">{user.lastLoginIp}</code>} />}
+            <InfoRow label="Face check" value={user.kyc?.faceVerifiedAt ? (
+              <span className="flex items-center gap-2">
+                {new Date(user.kyc.faceVerifiedAt).toLocaleDateString('en-NG')}
+                <button
+                  onClick={async () => {
+                    if (!window.confirm('Reset face verification? The user will need to take a new selfie.')) return;
+                    await adminApi.resetUserFace(user._id);
+                    window.location.reload();
+                  }}
+                  className="text-xs text-red-400 underline"
+                >
+                  Reset
+                </button>
+              </span>
+            ) : 'Not done'} />
             {user.registrationIp && <InfoRow label="Signup IP" value={<code className="text-xs">{user.registrationIp}</code>} />}
           </div>
 

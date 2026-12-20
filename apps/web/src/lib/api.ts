@@ -37,12 +37,18 @@ const refreshOnce = () => {
   return refreshing;
 };
 
+// A payout was refused until the user takes a selfie — see FaceCheckPrompt.
+export const FACE_REQUIRED_EVENT = 'paycen:face-required';
+
 api.interceptors.response.use(
   (res) => {
     if (/\/auth\/(change-pin\/confirm|reset-pin)$/.test(res.config.url ?? '')) forgetSavedPin();
     return res;
   },
   async (error: AxiosError<{ message?: string }>) => {
+    if (error.response?.status === 403 && /^face check required/i.test(error.response.data?.message ?? '')) {
+      window.dispatchEvent(new Event(FACE_REQUIRED_EVENT));
+    }
     if (error.response?.status === 403 && /invalid (transaction )?pin/i.test(error.response.data?.message ?? '')) {
       forgetSavedPin();
     }
@@ -158,12 +164,14 @@ export const electricityApi = {
 
 // ── Profile & KYC ────────────────────────────────────────────────────
 export const profileApi = {
+  faceStatus: () => api.get('/auth/face-status'),
+  faceVerify: (selfie: string) => api.post('/auth/face-verify', { selfie }),
   getAvatar: () => api.get('/auth/avatar'),
   setAvatar: (image: string) => api.put('/auth/avatar', { image }),
   removeAvatar: () => api.delete('/auth/avatar'),
   update: (data: { firstName: string; lastName: string }) =>
     api.patch('/auth/profile', data),
-  submitKyc: (data: { nin?: string; bvn?: string }) =>
+  submitKyc: (data: { nin?: string; bvn?: string; number?: string }) =>
     api.post('/auth/kyc', data),
 };
 
@@ -285,6 +293,10 @@ export const adminApi = {
     api.post(`/admin/kyc/${id}/reject`, { reason }),
   ajoPlans: (params?: { page?: number; limit?: number; status?: string; mode?: string }) =>
     api.get('/admin/ajo', { params }),
+  resetUserFace: (id: string) => api.delete(`/admin/users/${id}/face`),
+  faceCheckSettings: () => api.get('/admin/settings/face-check'),
+  updateFaceCheckSettings: (data: { enabled: boolean; requireAll: boolean; payoutThresholdNGN: number }) =>
+    api.patch('/admin/settings/face-check', data),
   savingsLocks: (params?: { page?: number; limit?: number; status?: string }) =>
     api.get('/admin/savings', { params }),
   auditLog: (params?: { page?: number; limit?: number; adminId?: string; targetUserId?: string; action?: string }) =>

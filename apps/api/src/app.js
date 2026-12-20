@@ -51,7 +51,9 @@ const RAW_BODY_WEBHOOK_PATHS = ['/api/v1/wallet/webhook/paystack', '/api/v1/wall
 app.use((req, res, next) => {
   if (RAW_BODY_WEBHOOK_PATHS.some((p) => req.originalUrl.startsWith(p))) return next();
   // Profile pictures arrive as a small base64 image — the only larger body.
-  const limit = req.originalUrl.split('?')[0] === '/api/v1/auth/avatar' ? '200kb' : '10kb';
+  const path = req.originalUrl.split('?')[0];
+  const larger = { '/api/v1/auth/avatar': '200kb', '/api/v1/auth/face-verify': '600kb' };
+  const limit = larger[path] ?? '10kb';
   return express.json({ limit })(req, res, next);
 });
 app.use(morgan(env.NODE_ENV === 'production' ? 'combined' : 'dev'));

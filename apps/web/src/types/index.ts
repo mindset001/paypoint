@@ -85,7 +85,7 @@ export interface AdminUserRow {
 }
 
 export interface AdminUserDetail {
-  user: AdminUserRow & { twoFactorEnabled: boolean; lastLoginIp?: string; registrationIp?: string };
+  user: AdminUserRow & { twoFactorEnabled: boolean; lastLoginIp?: string; registrationIp?: string; kyc?: { faceVerifiedAt?: string } };
   wallet: Wallet | null;
   recentTx: Transaction[];
 }

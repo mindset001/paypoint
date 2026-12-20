@@ -22,6 +22,7 @@ router.get('/users',                       ...isAdmin, ctrl.getUsers);
 router.get('/users/:id',                   ...isAdmin, ctrl.getUserById);
 router.patch('/users/:id/status',          ...isAdmin, ctrl.updateUserStatus);
 router.patch('/users/:id/role',            ...isAdmin, ctrl.updateUserRole);
+router.delete('/users/:id/face',             ...isAdmin, ctrl.resetUserFace);
 router.get('/users/:id/transactions',      ...isAdmin, ctrl.getUserTransactions);
 router.post('/users/:id/notify',           ...isAdmin, ctrl.notifyUser);
 router.get('/transactions/export',         ...isAdmin, ctrl.exportTransactionsCsv);
@@ -36,6 +37,8 @@ router.get('/settings/signup-bonus',       ...isAdmin, ctrl.getSignupBonusSettin
 router.patch('/settings/signup-bonus',     ...isAdmin, ctrl.updateSignupBonusSettings);
 router.get('/settings/cashback',           ...isAdmin, ctrl.getCashbackSettings);
 router.patch('/settings/cashback',         ...isAdmin, ctrl.updateCashbackSettings);
+router.get('/settings/face-check',          ...isAdmin, ctrl.getFaceCheckSettings);
+router.patch('/settings/face-check',        ...isAdmin, ctrl.updateFaceCheckSettings);
 router.get('/settings/features',           ...isAdmin, ctrl.getFeatureFlags);
 router.patch('/settings/features',         ...isAdmin, ctrl.updateFeatureFlags);
 

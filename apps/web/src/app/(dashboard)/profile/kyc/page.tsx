@@ -8,6 +8,8 @@ import { ArrowLeft, ShieldCheck, Clock, CheckCircle2, AlertCircle } from 'lucide
 import toast from 'react-hot-toast';
 import { Button } from '@/components/ui/Button';
 import { cn } from '@/lib/cn';
+import { FaceVerifyCard } from '@/components/FaceCheck';
+import { useFaceStatus } from '@/hooks/useFaceStatus';
 
 type Tab = 'number' | 'nin' | 'bvn';
 type FeatureStatus = 'live' | 'coming_soon' | 'hidden';
@@ -31,6 +33,7 @@ export default function KycPage() {
   const [tab, setTab] = useState<Tab>('nin');
   const [value, setValue] = useState('');
   const [loading, setLoading] = useState(false);
+  const face = useFaceStatus();
 
   // Submitting one method (e.g. phone, which always goes to manual review)
   // must never block trying a different, faster one — only the specific
@@ -125,6 +128,14 @@ export default function KycPage() {
             <AlertCircle size={20} className="text-brand-blue flex-shrink-0 mt-0.5" />
             <p className="text-blue-700 text-sm">Submit your NIN, BVN, or phone number to verify your identity and unlock higher transaction limits.</p>
           </div>
+        )}
+
+        {/* Separate from NIN/BVN: anyone can do it, in any order */}
+        {face.status?.enabled && !face.status.verified && (
+          <FaceVerifyCard title="Set up face verification" onDone={face.reload} />
+        )}
+        {face.status?.verified && (
+          <p className="text-sm text-green-600 flex items-center gap-2"><CheckCircle2 size={16} /> Face check completed</p>
         )}
 
         {/* Benefits */}

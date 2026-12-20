@@ -23,3 +23,27 @@ export async function toAvatarDataUrl(file: File, size = 256): Promise<string> {
     URL.revokeObjectURL(url);
   }
 }
+
+// Shrinks a camera photo (keeping its shape) for a face check.
+export async function toSelfieDataUrl(file: File, max = 720): Promise<string> {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image();
+    img.src = url;
+    try {
+      await img.decode();
+    } catch {
+      throw new Error('That photo could not be read');
+    }
+    const scale = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(img.naturalWidth * scale);
+    canvas.height = Math.round(img.naturalHeight * scale);
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('Could not process the photo');
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    return canvas.toDataURL('image/jpeg', 0.85);
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}

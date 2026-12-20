@@ -4,6 +4,7 @@ import { Toaster } from 'react-hot-toast';
 import { useState } from 'react';
 import { ThemeProvider } from '@/components/theme/ThemeProvider';
 import { BiometricLock } from '@/components/BiometricLock';
+import { FaceCheckPrompt } from '@/components/FaceCheckPrompt';
 
 export function Providers({ children }: { children: React.ReactNode }) {
   const [queryClient] = useState(() => new QueryClient({
@@ -13,6 +14,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
         {children}
+        <FaceCheckPrompt />
         <BiometricLock />
         <Toaster
           position="top-center"

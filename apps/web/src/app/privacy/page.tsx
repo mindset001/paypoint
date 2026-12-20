@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   alternates: { canonical: '/privacy' },
 };
 
-const EFFECTIVE_DATE = 'December 10, 2026';
+const EFFECTIVE_DATE = 'December 20, 2026';
 
 const sections: LegalSectionData[] = [
   {
@@ -31,6 +31,7 @@ const sections: LegalSectionData[] = [
     body: (
       <>
         <p><strong>Account information</strong> you give us directly: your name, email address, phone number, and a password (stored as an irreversible hash, never in plain text).</p>
+        <p><strong>Face verification selfie</strong>: sent to our verification partner to confirm it is a live person. We store your first successful selfie so later ones can be compared with it, for example before a large payment. It is not shown in the app and is deleted when your account is deleted.</p>
         <p><strong>Profile picture</strong>, only if you choose to add one. You can remove it at any time from your profile.</p>
         <p><strong>Identity verification data</strong>, only if you choose to verify your identity to unlock withdrawals and transactions: your BVN or NIN, verified through our licensed verification partner, and the name on file with that record. We never store this to display it back to you or anyone else — it exists solely to confirm you are who you say you are.</p>
         <p><strong>Financial and transaction data</strong>: your wallet balance, transaction history, the bank accounts you add for withdrawals (account number, bank name, account holder name), and metadata about each purchase (network, amount, recipient number).</p>

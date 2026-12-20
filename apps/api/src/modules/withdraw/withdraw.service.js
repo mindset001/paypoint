@@ -1,6 +1,7 @@
 const mongoose = require('mongoose');
 const Paystack = require('../../providers/paystack/paystack.client');
 const BankAccount = require('../../models/BankAccount');
+const faceCheck = require('../../services/faceCheck.service');
 const Transaction = require('../../models/Transaction');
 const User = require('../../models/User');
 const Notification = require('../../models/Notification');
@@ -117,6 +118,7 @@ const withdraw = async (userId, { bankAccountId, amountNGN, pin }) => {
   }
 
   await fraud.checkVelocity(userId);
+  await faceCheck.requireForPayout(userId, amountKobo);
 
   const session = await mongoose.startSession();
   session.startTransaction();

@@ -1,4 +1,6 @@
 'use client';
+import { ScanFace, ChevronRight } from 'lucide-react';
+import { useFaceStatus } from '@/hooks/useFaceStatus';
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Bell } from 'lucide-react';
@@ -43,6 +45,7 @@ export default function HomePage() {
   const { user } = useAuthStore();
   const { wallet, transactions, loading, fetchWallet, fetchTransactions } = useWallet();
   const [unread, setUnread] = useState(0);
+  const face = useFaceStatus();
   // Mirrors the API's own defaults so there's no flash before the real flags load.
   const [featureFlags, setFeatureFlags] = useState<Record<string, string>>({ exam: 'coming_soon', reseller: 'coming_soon', savings: 'live', ajo: 'live', esim: 'coming_soon' });
 
@@ -81,6 +84,17 @@ export default function HomePage() {
 
       {/* Content */}
       <div className="px-4 -mt-2 flex flex-col gap-6 py-6">
+        {face.status?.enabled && !face.status.verified && (
+          <Link href="/face-setup" className="flex items-center gap-3 bg-surface border border-brand-blue/30 rounded-2xl p-4">
+            <ScanFace size={24} className="text-brand-blue flex-shrink-0" />
+            <span className="flex-1">
+              <span className="block text-sm font-bold text-ink">Set up face verification</span>
+              <span className="block text-xs text-ink-muted">A quick selfie keeps your money safe.</span>
+            </span>
+            <ChevronRight size={16} className="text-ink-muted" />
+          </Link>
+        )}
+
         {/* Services Grid */}
         <section>
           <div className="flex items-center justify-between mb-3">

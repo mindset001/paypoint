@@ -7,7 +7,7 @@ const PRIVATE_PATHS = [
   '/admin', '/home', '/wallet', '/profile', '/transactions', '/notifications', '/receipt',
   '/services', '/airtime', '/data', '/bulk-airtime', '/bulk-data', '/cable', '/electricity',
   '/exam', '/esim', '/savings', '/ajo',
-  '/add-phone', '/set-pin', '/verify-otp', '/forgot-password',
+  '/add-phone', '/face-setup', '/set-pin', '/verify-otp', '/forgot-password',
 ];
 
 export default function robots(): MetadataRoute.Robots {

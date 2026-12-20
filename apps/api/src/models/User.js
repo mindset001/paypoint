@@ -54,6 +54,8 @@ const userSchema = new mongoose.Schema(
       phoneNumber: { type: String, select: false }, // manual-review-only method, no automated lookup provider
       submittedAt: Date,
       verifiedAt: Date,
+      faceVerifiedAt: Date, // last passed selfie check
+      faceFreshUntil: Date, // set briefly by a selfie check; used up by one large payout
       verifiedName: String, // name on file at Dojah, for audit against a name mismatch
       rejectionReason: String,
       // Monotonic — never decreases, even if a later verification attempt

@@ -1,4 +1,5 @@
 const authService = require('./auth.service');
+const faceCheck = require('../../services/faceCheck.service');
 const avatar = require('../../services/avatar.service');
 const accountDeletion = require('../../services/accountDeletion.service');
 const { success, error } = require('../../utils/response');
@@ -151,6 +152,22 @@ const removeAvatar = async (req, res, next) => {
   }
 };
 
+const getFaceStatus = async (req, res, next) => {
+  try {
+    return success(res, await faceCheck.status(req.user._id), 'Face check status');
+  } catch (err) {
+    next(err);
+  }
+};
+
+const faceVerify = async (req, res, next) => {
+  try {
+    return success(res, await faceCheck.verifyUser(req.user._id, req.body.selfie), 'Face check passed');
+  } catch (err) {
+    next(err);
+  }
+};
+
 const me = async (req, res) => {
   // req.user is the raw Mongoose doc (see auth.middleware#authenticate), so
   // needsPhone isn't on it automatically the way it is on authService's own
@@ -230,4 +247,4 @@ const submitKyc = async (req, res, next) => {
   } catch (err) { next(err); }
 };
 
-module.exports = { register, verifyOtp, login, googleAuth, appleAuth, addPhone, refresh, setPin, logout, resendOtp, me, forgotPassword, resetPassword, changePassword, confirmChangePassword, changePin, confirmChangePin, forgotPin, resetPin, updateProfile, submitKyc, requestAccountDeletion, cancelAccountDeletion, verifyPin, getAvatar, setAvatar, removeAvatar };
+module.exports = { register, verifyOtp, login, googleAuth, appleAuth, addPhone, refresh, setPin, logout, resendOtp, me, forgotPassword, resetPassword, changePassword, confirmChangePassword, changePin, confirmChangePin, forgotPin, resetPin, updateProfile, submitKyc, requestAccountDeletion, cancelAccountDeletion, verifyPin, getAvatar, setAvatar, removeAvatar, getFaceStatus, faceVerify };

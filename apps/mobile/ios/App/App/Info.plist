@@ -80,7 +80,7 @@
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>Paycen uses the camera when you take a profile picture.</string>
+	<string>Paycen uses the camera for your profile picture and face verification.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Paycen opens your photos when you choose a profile picture.</string>
 	<key>NSFaceIDUsageDescription</key>

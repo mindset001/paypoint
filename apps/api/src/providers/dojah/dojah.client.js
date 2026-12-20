@@ -34,4 +34,11 @@ const lookupBvn = (bvn) => client.get('/api/v1/kyc/bvn/full', { params: { bvn } 
 // { entity: { wallet_balance: "14132.00" } } — balance is plain Naira.
 const getBalance = () => client.get('/api/v1/balance');
 
-module.exports = { lookupNin, lookupBvn, getBalance };
+// Face checks. Images are bare base64 (no data: prefix).
+const checkLiveness = (image) => client.post('/api/v1/ml/liveness', { image });
+const compareFaces = (first, second) => client.post('/api/v1/face/compare', {
+  face_a: { image: first, image_type: 'base64' },
+  face_b: { image: second, image_type: 'base64' },
+});
+
+module.exports = { lookupNin, lookupBvn, getBalance, checkLiveness, compareFaces };
