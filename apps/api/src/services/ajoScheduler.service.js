@@ -111,6 +111,9 @@ const collectDue = async () => {
   }
 };
 
+const collectedKobo = (contributions) =>
+  contributions.filter((c) => c.status === 'paid').reduce((sum, c) => sum + c.amountKobo, 0);
+
 // ── Cycle advance / payout ──────────────────────────────────────────────
 // Once every contribution for the current cycle is settled (paid or
 // force-settled), either pay out (group) or just roll forward (solo, which
@@ -125,20 +128,22 @@ const advanceCycles = async () => {
     const allSettled = cycleContributions.every((c) => c.status === 'paid' || c.status === 'forced');
     if (!allSettled) continue;
 
-    const potKobo = cycleContributions.reduce((sum, c) => sum + c.amountKobo, 0);
+    // Only money actually collected is ever paid out. 'forced' just lets the
+    // cycle move on; counting it would credit money nobody paid in.
+    const potKobo = collectedKobo(cycleContributions);
     const isFinalCycle = plan.currentCycle >= plan.totalCycles;
 
-    if (plan.mode === 'group') {
+    if (plan.mode === 'group' && potKobo > 0) {
       // eslint-disable-next-line no-await-in-loop
       await payoutCycle(plan, potKobo, plan.rotationOrder[plan.currentCycle - 1]);
-    } else if (isFinalCycle) {
+    } else if (plan.mode === 'solo' && isFinalCycle) {
       // Solo: the pot has been accumulating across every prior cycle's own
       // AjoPayout-less contributions — release the running total now.
       // eslint-disable-next-line no-await-in-loop
       const priorContributions = await AjoContribution.find({ planId: plan._id, status: { $in: ['paid', 'forced'] } });
-      const totalKobo = priorContributions.reduce((sum, c) => sum + c.amountKobo, 0);
+      const totalKobo = collectedKobo(priorContributions);
       // eslint-disable-next-line no-await-in-loop
-      await payoutCycle(plan, totalKobo, plan.creatorId);
+      if (totalKobo > 0) await payoutCycle(plan, totalKobo, plan.creatorId);
     }
 
     if (isFinalCycle) {
