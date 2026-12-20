@@ -3,13 +3,14 @@ import { useEffect, useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
-import { LayoutDashboard, Users, ArrowLeftRight, Settings, ChevronRight, LogOut, Home, ShieldAlert, ShieldCheck, History, Megaphone, Menu, X, Wifi, GraduationCap, PiggyBank, Repeat, Bell, Scale } from 'lucide-react';
+import { LayoutDashboard, Users, ArrowLeftRight, Settings, ChevronRight, LogOut, Home, ShieldAlert, ShieldCheck, History, Megaphone, Menu, X, Wifi, GraduationCap, PiggyBank, Repeat, Bell, Scale, Fingerprint } from 'lucide-react';
 import { useAuthStore } from '@/store/auth.store';
 import { useUnreadCount } from '@/hooks/useUnreadCount';
 
 const NAV = [
   { href: '/admin',                icon: LayoutDashboard, label: 'Overview' },
   { href: '/admin/notifications',  icon: Bell,            label: 'Notifications' },
+  { href: '/admin/duplicates',     icon: Fingerprint,     label: 'Shared IDs' },
   { href: '/admin/money',          icon: Scale,           label: 'Money Check' },
   { href: '/admin/users',          icon: Users,           label: 'Users' },
   { href: '/admin/transactions',   icon: ArrowLeftRight,  label: 'Transactions' },

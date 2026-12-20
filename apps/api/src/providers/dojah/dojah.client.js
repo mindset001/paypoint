@@ -36,9 +36,7 @@ const getBalance = () => client.get('/api/v1/balance');
 
 // Face checks. Images are bare base64 (no data: prefix).
 const checkLiveness = (image) => client.post('/api/v1/ml/liveness', { image });
-const compareFaces = (first, second) => client.post('/api/v1/face/compare', {
-  face_a: { image: first, image_type: 'base64' },
-  face_b: { image: second, image_type: 'base64' },
-});
+const verifyNinSelfie = (nin, image) => client.post('/api/v1/kyc/nin/verify', { nin, selfie_image: image });
+const verifyBvnSelfie = (bvn, image) => client.post('/api/v1/kyc/bvn/verify', { bvn, selfie_image: image });
 
-module.exports = { lookupNin, lookupBvn, getBalance, checkLiveness, compareFaces };
+module.exports = { lookupNin, lookupBvn, getBalance, checkLiveness, verifyNinSelfie, verifyBvnSelfie };

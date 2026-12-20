@@ -8,6 +8,7 @@ const referralService = require('../referral/referral.service');
 const emailService = require('../../services/email.service');
 const Dojah = require('../../providers/dojah/dojah.client');
 const env = require('../../config/env');
+const faceCheck = require('../../services/faceCheck.service');
 const devCode = require('../../utils/devCode');
 const { OAuth2Client } = require('google-auth-library');
 const AppleAuth = require('../../providers/apple/apple.client');
@@ -557,7 +558,7 @@ const updateProfile = async (userId, { firstName, lastName }) => {
 const namesRoughlyMatch = (a, b) =>
   (a || '').toLowerCase().replace(/[^a-z]/g, '') === (b || '').toLowerCase().replace(/[^a-z]/g, '');
 
-const submitKyc = async (userId, { nin, bvn, number }) => {
+const submitKyc = async (userId, { nin, bvn, number, selfie }) => {
   if (!nin && !bvn && !number) throw Object.assign(new Error('Provide a NIN, BVN, or phone number'), { statusCode: 400 });
   if (nin && !/^\d{11}$/.test(nin)) throw Object.assign(new Error('NIN must be 11 digits'), { statusCode: 400 });
   if (bvn && !/^\d{11}$/.test(bvn)) throw Object.assign(new Error('BVN must be 11 digits'), { statusCode: 400 });
@@ -591,15 +592,30 @@ const submitKyc = async (userId, { nin, bvn, number }) => {
     };
   }
 
+  // One NIN/BVN, one account — and with the face check, one face. Checked
+  // before paying Dojah for a lookup.
+  const taken = await User.exists({ _id: { $ne: userId }, ...(nin ? { 'kyc.nin': nin } : { 'kyc.bvn': bvn }) });
+  if (taken) {
+    throw Object.assign(new Error(`That ${nin ? 'NIN' : 'BVN'} is already linked to another Paycen account. Contact support if this is yours.`), { statusCode: 409 });
+  }
+
   let entity;
-  try {
-    const result = nin ? await Dojah.lookupNin(nin) : await Dojah.lookupBvn(bvn);
-    entity = result.entity;
-  } catch (err) {
-    if (err.statusCode === 404) {
-      throw Object.assign(new Error(`No record found for that ${nin ? 'NIN' : 'BVN'} — please check and try again`), { statusCode: 400 });
+  const { enabled: faceRequired } = await faceCheck.getSettings();
+  if (faceRequired) {
+    // Matches the selfie to the ID photo and returns the record's name, so no
+    // separate lookup is needed. A failed check saves nothing: they can retry.
+    const record = await faceCheck.check({ nin, bvn }, selfie);
+    entity = { first_name: record.firstName, last_name: record.lastName };
+  } else {
+    try {
+      const result = nin ? await Dojah.lookupNin(nin) : await Dojah.lookupBvn(bvn);
+      entity = result.entity;
+    } catch (err) {
+      if (err.statusCode === 404) {
+        throw Object.assign(new Error(`No record found for that ${nin ? 'NIN' : 'BVN'} — please check and try again`), { statusCode: 400 });
+      }
+      throw Object.assign(new Error(`Verification failed: ${err.message}`), { statusCode: 502 });
     }
-    throw Object.assign(new Error(`Verification failed: ${err.message}`), { statusCode: 502 });
   }
 
   const verifiedName = `${entity.first_name} ${entity.last_name}`.trim();
@@ -614,6 +630,9 @@ const submitKyc = async (userId, { nin, bvn, number }) => {
     status: isMatch ? 'active' : (alreadyVerified ? user.status : 'pending_kyc'),
   };
   if (isMatch) set['kyc.verifiedAt'] = new Date();
+  // Passing the face check proves they are the NIN/BVN holder, whatever the
+  // name on the account says; a name mismatch is reviewed separately.
+  if (faceRequired) set['kyc.faceVerifiedAt'] = new Date();
   if (nin) set['kyc.nin'] = nin;
   if (bvn) set['kyc.bvn'] = bvn;
 

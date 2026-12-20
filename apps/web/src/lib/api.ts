@@ -171,7 +171,7 @@ export const profileApi = {
   removeAvatar: () => api.delete('/auth/avatar'),
   update: (data: { firstName: string; lastName: string }) =>
     api.patch('/auth/profile', data),
-  submitKyc: (data: { nin?: string; bvn?: string; number?: string }) =>
+  submitKyc: (data: { nin?: string; bvn?: string; number?: string; selfie?: string }) =>
     api.post('/auth/kyc', data),
 };
 
@@ -291,6 +291,7 @@ export const adminApi = {
     api.post(`/admin/kyc/${id}/approve`),
   rejectKyc: (id: string, reason: string) =>
     api.post(`/admin/kyc/${id}/reject`, { reason }),
+  duplicateIds: () => api.get('/admin/duplicate-ids'),
   moneyCheck: () => api.get('/admin/money-check'),
   setMoneyHeld: (data: Record<'bank' | 'paystack' | 'flutterwave' | 'monnify', number>) =>
     api.put('/admin/money-check/held', data),

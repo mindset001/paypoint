@@ -4,7 +4,6 @@ const SavingsLock = require('../models/SavingsLock');
 const AjoPlan = require('../models/AjoPlan');
 const BankAccount = require('../models/BankAccount');
 const Notification = require('../models/Notification');
-const FaceReference = require('../models/FaceReference');
 const sessions = require('./session.service');
 
 const GRACE_DAYS = 7;
@@ -102,7 +101,6 @@ const anonymize = async (user) => {
   );
   await BankAccount.deleteMany({ userId: user._id });
   await Notification.deleteMany({ userId: user._id });
-  await FaceReference.deleteOne({ userId: user._id });
   await sessions.revokeAll(user._id);
 };
 

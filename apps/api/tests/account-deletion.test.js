@@ -8,7 +8,6 @@ const AjoPlan = require('../src/models/AjoPlan');
 const BankAccount = require('../src/models/BankAccount');
 const Notification = require('../src/models/Notification');
 const Session = require('../src/models/Session');
-const FaceReference = require('../src/models/FaceReference');
 const svc = require('../src/services/accountDeletion.service');
 
 const saved = {};
@@ -61,7 +60,6 @@ test('purge anonymizes clean accounts and cancels ones that gained funds', async
   stub(BankAccount, 'deleteMany', async () => {});
   stub(Notification, 'deleteMany', async () => {});
   stub(Session, 'deleteMany', async () => {});
-  stub(FaceReference, 'deleteOne', async () => {});
   stub(Wallet, 'findOne', async ({ userId }) => ({ balance: userId === 'funded' ? 100 : 0, frozenAmount: 0 }));
   stub(SavingsLock, 'exists', async () => null);
   stub(AjoPlan, 'exists', async () => null);

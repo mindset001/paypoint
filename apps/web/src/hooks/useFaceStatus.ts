@@ -7,6 +7,7 @@ export interface FaceStatus {
   payoutThresholdNGN: number;
   verified: boolean;
   required: boolean;
+  canVerify: boolean; // has a NIN/BVN on file, so only a selfie is missing
 }
 
 export function useFaceStatus(enabled = true) {

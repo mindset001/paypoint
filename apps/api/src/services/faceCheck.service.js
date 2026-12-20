@@ -1,11 +1,10 @@
-// Face verification. It stands on its own — no NIN or BVN involved: the first
-// selfie that passes a liveness check becomes the reference, and later selfies
-// must match it. It proves "the same live person", not legal identity, so it
-// grants no spending rights by itself.
+// Face verification: a live selfie must match the photo on the user's NIN (or
+// BVN) record, via Dojah. Because each NIN/BVN can belong to only one account
+// (see auth.service.js#submitKyc), one face ends up on one account. Selfies
+// are passed to Dojah and never stored.
 const Dojah = require('../providers/dojah/dojah.client');
 const settings = require('./settings.service');
 const User = require('../models/User');
-const FaceReference = require('../models/FaceReference');
 const Transaction = require('../models/Transaction');
 
 const SETTINGS_KEY = 'face_check';
@@ -27,7 +26,7 @@ const updateSettings = async ({ enabled, requireAll, payoutThresholdNGN }) => {
     enabled: on,
     requireAll: requireAll === true,
     payoutThresholdNGN: threshold,
-    // Accounts created from this moment must set up face verification.
+    // Accounts created from this moment must complete it to set up.
     enabledAt: on ? before.enabledAt ?? new Date().toISOString() : null,
   });
 };
@@ -50,33 +49,39 @@ const toBase64 = (selfie) => {
   return match[1];
 };
 
-const callDojah = async (request) => {
+// Confirms the selfie is of a live person and matches the ID photo. Returns
+// the name on the ID record.
+const check = async ({ nin, bvn }, selfie) => {
+  const image = toBase64(selfie);
+  let record;
   try {
-    return (await request()).entity;
+    const live = (await Dojah.checkLiveness(image)).entity;
+    if (live?.liveness?.liveness_check === true && !live?.face?.multiface_detected) {
+      record = (bvn ? await Dojah.verifyBvnSelfie(bvn, image) : await Dojah.verifyNinSelfie(nin, image)).entity;
+    }
   } catch (err) {
+    if (err.statusCode === 404) throw fail(`No record found for that ${bvn ? 'BVN' : 'NIN'} — please check and try again`);
     console.error('[face-check] Dojah request failed:', err.message);
     throw fail('Face check is unavailable right now. Please try again shortly.', 502);
   }
+  if (!record) throw fail('We could not confirm a live face. Face the camera in good light, alone, without glasses.');
+  if (record.selfie_verification?.match !== true) {
+    throw fail(`Your selfie does not match the photo on that ${bvn ? 'BVN' : 'NIN'}. Try again in good light.`);
+  }
+  return {
+    firstName: record.first_name ?? record.firstname ?? '',
+    lastName: record.last_name ?? record.surname ?? '',
+  };
 };
 
-// Sets up face verification the first time, and confirms it after that.
+// For a user who has already submitted a NIN/BVN: the face check itself, or a
+// fresh one before a large payout.
 const verifyUser = async (userId, selfie) => {
-  const image = toBase64(selfie);
-  const live = await callDojah(() => Dojah.checkLiveness(image));
-  if (live?.liveness?.liveness_check !== true || live?.face?.multiface_detected) {
-    throw fail('We could not confirm a live face. Face the camera in good light, alone, without glasses.');
+  const user = await User.findById(userId).select('+kyc.nin +kyc.bvn');
+  if (!user?.kyc?.nin && !user?.kyc?.bvn) {
+    throw fail('Submit your NIN or BVN first — go to Profile > Identity Verification', 403);
   }
-
-  const reference = await FaceReference.findOne({ userId });
-  if (reference) {
-    const result = await callDojah(() => Dojah.compareFaces(reference.image, image));
-    if (result?.match !== true) {
-      throw fail('That does not match the face on this account. Try again in good light, or contact support.');
-    }
-  } else {
-    await FaceReference.create({ userId, image });
-  }
-
+  await check({ nin: user.kyc.nin, bvn: user.kyc.bvn }, selfie);
   const now = new Date();
   await User.updateOne(
     { _id: userId },
@@ -86,19 +91,20 @@ const verifyUser = async (userId, selfie) => {
 };
 
 const status = async (userId) => {
-  const [config, user] = await Promise.all([getSettings(), User.findById(userId)]);
+  const [config, user] = await Promise.all([getSettings(), User.findById(userId).select('+kyc.nin +kyc.bvn')]);
   return {
     enabled: config.enabled,
     requireAll: config.requireAll,
     payoutThresholdNGN: config.payoutThresholdNGN,
     verified: !!user?.kyc?.faceVerifiedAt,
     required: isRequired(config, user),
+    // Has a NIN/BVN on file, so only a selfie is still needed.
+    canVerify: !!(user?.kyc?.nin || user?.kyc?.bvn),
   };
 };
 
-// Admin: lets a user set up again (bad first photo, changed appearance).
+// Admin: lets a user do the face check again.
 const reset = async (userId) => {
-  await FaceReference.deleteOne({ userId });
   await User.updateOne({ _id: userId }, { $unset: { 'kyc.faceVerifiedAt': '', 'kyc.faceFreshUntil': '' } });
 };
 
@@ -126,4 +132,4 @@ const requireForPayout = async (userId, amountKobo) => {
   }
 };
 
-module.exports = { getSettings, updateSettings, isRequired, verifyUser, status, reset, requireForPayout };
+module.exports = { getSettings, updateSettings, isRequired, check, verifyUser, status, reset, requireForPayout };

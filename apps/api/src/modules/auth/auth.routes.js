@@ -68,10 +68,11 @@ const faceLimiter = rateLimit({
   windowMs: 60 * 60 * 1000,
   max: 5,
   keyGenerator: (req) => String(req.user._id),
+  skip: (req) => !req.body?.selfie,
   message: { success: false, message: 'Too many face checks. Try again in an hour.' },
 });
 router.get('/face-status', authenticate, ctrl.getFaceStatus);
 router.post('/face-verify', authenticate, faceLimiter, ctrl.faceVerify);
-router.post('/kyc', authenticate, ctrl.submitKyc);
+router.post('/kyc', authenticate, faceLimiter, ctrl.submitKyc);
 
 module.exports = router;

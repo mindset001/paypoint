@@ -8,7 +8,7 @@ import { ArrowLeft, ShieldCheck, Clock, CheckCircle2, AlertCircle } from 'lucide
 import toast from 'react-hot-toast';
 import { Button } from '@/components/ui/Button';
 import { cn } from '@/lib/cn';
-import { FaceVerifyCard } from '@/components/FaceCheck';
+import { FaceVerifyCard, SelfieInput } from '@/components/FaceCheck';
 import { useFaceStatus } from '@/hooks/useFaceStatus';
 
 type Tab = 'number' | 'nin' | 'bvn';
@@ -34,6 +34,8 @@ export default function KycPage() {
   const [value, setValue] = useState('');
   const [loading, setLoading] = useState(false);
   const face = useFaceStatus();
+  const [selfie, setSelfie] = useState<string | null>(null);
+  const needsSelfie = !!face.status?.enabled && tab !== 'number';
 
   // Submitting one method (e.g. phone, which always goes to manual review)
   // must never block trying a different, faster one — only the specific
@@ -68,11 +70,14 @@ export default function KycPage() {
     }
     setLoading(true);
     try {
-      const payload = tab === 'nin' ? { nin: value } : tab === 'bvn' ? { bvn: value } : { number: value };
+      const id = tab === 'nin' ? { nin: value } : tab === 'bvn' ? { bvn: value } : { number: value };
+      const payload = needsSelfie ? { ...id, selfie: selfie ?? undefined } : id;
       const { data } = await profileApi.submitKyc(payload);
       setUser(data.data);
       toast.success(data.message || 'KYC submitted! We\'ll review within 24 hours.');
       setValue('');
+      setSelfie(null);
+      face.reload();
       // Hop to the next not-yet-tried method, if any, instead of sitting on
       // the one just submitted (now disabled).
       const submittedNow: Record<Tab, boolean> = { nin: !!data.data.kycNinSubmitted, bvn: !!data.data.kycBvnSubmitted, number: !!data.data.kycPhoneSubmitted };
@@ -130,9 +135,9 @@ export default function KycPage() {
           </div>
         )}
 
-        {/* Separate from NIN/BVN: anyone can do it, in any order */}
-        {face.status?.enabled && !face.status.verified && (
-          <FaceVerifyCard title="Set up face verification" onDone={face.reload} />
+        {/* Already submitted a NIN/BVN: only the selfie is missing */}
+        {face.status?.enabled && !face.status.verified && face.status.canVerify && (
+          <FaceVerifyCard title="Complete your face check" onDone={face.reload} />
         )}
         {face.status?.verified && (
           <p className="text-sm text-green-600 flex items-center gap-2"><CheckCircle2 size={16} /> Face check completed</p>
@@ -215,14 +220,16 @@ export default function KycPage() {
                 <p className="text-xs text-ink-muted">
                   {tab === 'number'
                     ? 'Phone number verification is reviewed manually by our team — no instant approval.'
-                    : 'Your information is encrypted and used only for identity verification. We do not share it with third parties.'}
+                    : 'Your information is encrypted and used only for identity verification. The selfie is matched to your ID photo and not stored.'}
                 </p>
+
+                {needsSelfie && <SelfieInput value={selfie} onChange={setSelfie} />}
 
                 <Button
                   fullWidth
                   loading={loading}
                   onClick={handleSubmit}
-                  disabled={!isValid(tab, value)}
+                  disabled={!isValid(tab, value) || (needsSelfie && !selfie)}
                 >
                   Submit {TAB_LABEL[tab]} for Verification
                 </Button>

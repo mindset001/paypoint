@@ -204,12 +204,12 @@ function FaceCheckCard() {
   };
 
   return (
-    <SettingsCard icon={ScanFace} title="Face Check" sub="Required when new accounts are set up; separate from NIN/BVN. Each check is charged to your Dojah balance.">
+    <SettingsCard icon={ScanFace} title="Face Check" sub="A live selfie matched to the NIN/BVN photo. Required when new accounts are set up. Each check is charged to your Dojah balance.">
       {!values ? <div className="h-24 bg-surface-3/50 rounded-xl animate-pulse" /> : (
         <div className="flex flex-col gap-4 text-sm text-slate-300">
           <label className="flex items-start gap-3">
             <input type="checkbox" checked={values.enabled} onChange={(e) => setValues({ ...values, enabled: e.target.checked })} />
-            <span>Turn on face checks (required for new accounts, prompts for current users, large payments)</span>
+            <span>Turn on face checks (NIN/BVN + selfie required for new accounts, prompts for current users, large payments)</span>
           </label>
           <label className="flex items-start gap-3">
             <input type="checkbox" checked={values.requireAll} disabled={!values.enabled} onChange={(e) => setValues({ ...values, requireAll: e.target.checked })} />
