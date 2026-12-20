@@ -291,6 +291,9 @@ export const adminApi = {
     api.post(`/admin/kyc/${id}/approve`),
   rejectKyc: (id: string, reason: string) =>
     api.post(`/admin/kyc/${id}/reject`, { reason }),
+  moneyCheck: () => api.get('/admin/money-check'),
+  setMoneyHeld: (data: Record<'bank' | 'paystack' | 'flutterwave' | 'monnify', number>) =>
+    api.put('/admin/money-check/held', data),
   ajoPlans: (params?: { page?: number; limit?: number; status?: string; mode?: string }) =>
     api.get('/admin/ajo', { params }),
   resetUserFace: (id: string) => api.delete(`/admin/users/${id}/face`),

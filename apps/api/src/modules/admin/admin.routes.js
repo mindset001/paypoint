@@ -55,6 +55,8 @@ router.get('/kyc/pending',                 ...isAdmin, ctrl.getPendingKyc);
 router.post('/kyc/:id/approve',            ...isAdmin, ctrl.approveKyc);
 router.post('/kyc/:id/reject',             ...isAdmin, ctrl.rejectKyc);
 
+router.get('/money-check',                 ...isAdmin, ctrl.getMoneyCheck);
+router.put('/money-check/held',            ...isAdmin, ctrl.setMoneyHeld);
 router.get('/ajo',                         ...isAdmin, ctrl.getAjoPlans);
 router.get('/savings',                     ...isAdmin, ctrl.getSavingsLocks);
 router.get('/audit-log',                   ...isAdmin, ctrl.getAuditLog);

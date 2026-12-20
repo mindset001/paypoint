@@ -2,6 +2,7 @@ const adminService = require('./admin.service');
 const faceCheck = require('../../services/faceCheck.service');
 const audit = require('../../services/audit.service');
 const ajoReport = require('./ajoReport.service');
+const moneyCheck = require('./moneyCheck.service');
 const { success, error } = require('../../utils/response');
 
 const getStats = async (req, res) => {
@@ -496,6 +497,24 @@ const getAjoPlans = async (req, res) => {
   }
 };
 
+const getMoneyCheck = async (req, res) => {
+  try {
+    return success(res, await moneyCheck.getMoneyCheck(), 'Money check fetched');
+  } catch (err) {
+    return error(res, err.message, 500);
+  }
+};
+
+const setMoneyHeld = async (req, res) => {
+  try {
+    const held = await moneyCheck.setHeld(req.body);
+    audit.record({ adminId: req.user._id, action: 'money_check.held.update', after: held, ip: req.ip });
+    return success(res, held, 'Balances saved');
+  } catch (err) {
+    return error(res, err.message, err.statusCode || 400);
+  }
+};
+
 const getSavingsLocks = async (req, res) => {
   try {
     const { page, limit, status } = req.query;
@@ -594,6 +613,8 @@ module.exports = {
   approveKyc,
   rejectKyc,
   getSavingsLocks,
+  getMoneyCheck,
+  setMoneyHeld,
   getAjoPlans,
   getAuditLog,
   exportTransactionsCsv,
