@@ -19,6 +19,7 @@ const initiateWalletFund = async (req, res, next) => {
       parseFloat(amount),
       req.user.email.address,
       provider,
+      req.get('origin'),
     );
     return success(res, data, 'Payment initialized');
   } catch (err) { next(err); }

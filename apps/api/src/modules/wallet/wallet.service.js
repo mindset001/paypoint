@@ -134,14 +134,22 @@ const refundDebit = async (userId, amountKobo, session) => {
 
 // CLIENT_URL may be a comma-separated allowlist (same convention app.js's
 // CORS config uses) — a redirect can only target one URL, so take the first.
-const PRIMARY_CLIENT_URL = (env.CLIENT_URL || '').split(',')[0].trim().replace(/\/$/, '');
+const CLIENT_URLS = (env.CLIENT_URL || '').split(',').map((u) => u.trim().replace(/\/$/, '')).filter(Boolean);
+const PRIMARY_CLIENT_URL = CLIENT_URLS[0] ?? '';
 
-const CALLBACK_URL = (provider) =>
-  `${PRIMARY_CLIENT_URL}/wallet/callback?provider=${provider}`;
+// People come back to the site they paid from (the same address the browser
+// sent the request from) — the website, or the app, which loads a different
+// address — so they are still signed in when they land. Only an address on
+// the allowlist is ever used; anything else falls back to the first.
+const callbackUrl = (provider, origin) => {
+  const from = String(origin || '').trim().replace(/\/$/, '');
+  const base = CLIENT_URLS.includes(from) ? from : PRIMARY_CLIENT_URL;
+  return `${base}/wallet/callback?provider=${provider}`;
+};
 
 const FUND_PROVIDERS = ['paystack', 'flutterwave', 'monnify'];
 
-const initiateWalletFund = async (userId, amountNGN, email, provider = 'paystack') => {
+const initiateWalletFund = async (userId, amountNGN, email, provider = 'paystack', origin) => {
   if (!FUND_PROVIDERS.includes(provider)) {
     throw Object.assign(new Error('Unsupported payment provider'), { statusCode: 400 });
   }
@@ -174,7 +182,7 @@ const initiateWalletFund = async (userId, amountNGN, email, provider = 'paystack
         email,
         amount: amountKobo,
         reference,
-        callbackUrl: CALLBACK_URL('paystack'),
+        callbackUrl: callbackUrl('paystack', origin),
         metadata: { userId: userId.toString(), amountNGN },
       });
       return { provider: 'paystack', authorizationUrl: result.data.authorization_url, reference };
@@ -190,7 +198,7 @@ const initiateWalletFund = async (userId, amountNGN, email, provider = 'paystack
         email,
         phone: user?.phone?.number,
         name: `${user?.firstName} ${user?.lastName}`,
-        redirectUrl: CALLBACK_URL('flutterwave'),
+        redirectUrl: callbackUrl('flutterwave', origin),
         description: `Fund Paycen wallet — ₦${amountNGN.toLocaleString()}`,
         meta: { userId: userId.toString() },
       });
@@ -207,7 +215,7 @@ const initiateWalletFund = async (userId, amountNGN, email, provider = 'paystack
       customerEmail: email,
       paymentReference: reference,
       paymentDescription: `Paycen wallet funding — ₦${amountNGN.toLocaleString()}`,
-      redirectUrl: CALLBACK_URL('monnify'),
+      redirectUrl: callbackUrl('monnify', origin),
     });
     return { provider: 'monnify', authorizationUrl: result.responseBody?.checkoutUrl, reference };
   } catch (err) {
@@ -799,5 +807,5 @@ module.exports = {
   initiateWalletFund, verifyPayment, getOrCreateVirtualAccount,
   handlePaystackWebhook, handleFlutterwaveWebhook, handleMonnifyWebhook, handleAidaPayWebhook,
   transfer, verifyRecipient, getRecentRecipients, getTransactions, getTransactionByReference,
-  getTierLimits, updateTierLimit,
+  getTierLimits, updateTierLimit, callbackUrl,
 };
