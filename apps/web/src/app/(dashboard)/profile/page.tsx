@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { useAuthStore } from '@/store/auth.store';
 import { useAuth } from '@/hooks/useAuth';
-import { User, Copy, LogOut, ChevronRight, Shield, Bell, HelpCircle, Pencil, Check, X, FileCheck, ShieldCheck, Trash2 } from 'lucide-react';
+import { User, Copy, LogOut, ChevronRight, Shield, Bell, HelpCircle, Pencil, Check, X, FileCheck, ShieldCheck, Trash2, Coins } from 'lucide-react';
 import toast from 'react-hot-toast';
 import Link from 'next/link';
 import { profileApi } from '@/lib/api';
@@ -173,6 +173,7 @@ export default function ProfilePage() {
         {/* Menu */}
         <div className="bg-surface rounded-2xl shadow-sm divide-y divide-line">
           <MenuItem icon={Shield} label="Security & PIN" href="/profile/security" />
+          {user?.role === 'agent' && <MenuItem icon={Coins} label="Sell & Earn" href="/profile/earnings" />}
           <MenuItem icon={Bell} label="Notifications" href="/profile/notifications" />
           <MenuItem icon={HelpCircle} label="Help & Support" href="/profile/support" />
           {staffLevel(user?.role) && (

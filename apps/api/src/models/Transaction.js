@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const agentMarkup = require('../utils/agentMarkup');
 
 const transactionSchema = new mongoose.Schema(
   {
@@ -41,6 +42,7 @@ const transactionSchema = new mongoose.Schema(
       examPlan: String,
       examPin: String,
       quantity: Number,
+      agentMarkup: Number, // kobo — what an agent added for their own customer (see utils/agentMarkup.js)
       marginAmount: Number, // kobo — chargedAmount minus AidaPay's raw cost, 0 for resellers
       // Bulk airtime/data — one Transaction per batch, per-recipient outcome
       // recorded here (see airtime.service.js#bulkBuy, data.service.js#bulkBuy)
@@ -94,5 +96,21 @@ transactionSchema.index({ type: 1, userId: 1 });
 // deposits) — a concurrent duplicate insert hits this instead of double-crediting
 transactionSchema.index({ providerReference: 1 }, { unique: true, sparse: true });
 transactionSchema.index({ 'meta.phone': 1, type: 1, createdAt: -1 });
+
+// Snapshot an agent's markup onto each of their purchases as it is created, so
+// their sales history keeps the prices they actually charged even if they
+// change their settings later. Never allowed to get in the way of a purchase.
+transactionSchema.pre('save', async function recordAgentMarkup() {
+  if (!this.isNew || this.direction !== 'debit' || !agentMarkup.GROUP_OF[this.type]) return;
+  try {
+    const user = await mongoose.model('User').findById(this.userId).select('role agentMarkups').lean();
+    if (user?.role !== 'agent') return;
+    const units = this.meta?.recipients?.length || this.meta?.quantity || 1;
+    const markup = agentMarkup.markupKobo(user.agentMarkups, this.type, this.amount, units);
+    if (markup > 0) this.set('meta.agentMarkup', markup);
+  } catch (err) {
+    console.error('[agent-markup] skipped:', err.message);
+  }
+});
 
 module.exports = mongoose.model('Transaction', transactionSchema);

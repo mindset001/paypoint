@@ -64,6 +64,8 @@ const userSchema = new mongoose.Schema(
       // bank-linked identity check is a stronger signal than NIN alone).
       tier: { type: Number, enum: [0, 1, 2], default: 0 },
     },
+    // Reseller's own markup per service — see utils/agentMarkup.js.
+    agentMarkups: { type: mongoose.Schema.Types.Mixed },
     twoFactorEnabled: { type: Boolean, default: false },
     lastLoginAt: Date,
     lastLoginIp: String,

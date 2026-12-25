@@ -352,6 +352,13 @@ export const vtuApi = {
 };
 
 // ── Savings ──────────────────────────────────────────────────────────
+export const agentApi = {
+  earnings: () => api.get('/agent/earnings'),
+  markups: () => api.get('/agent/markups'),
+  setMarkups: (markups: Record<string, { type: 'percent' | 'fixed'; value: number }>) => api.put('/agent/markups', markups),
+  sales: () => api.get('/agent/sales'),
+};
+
 export const savingsApi = {
   list: () => api.get('/savings'),
   create: (name: string, amount: number, durationDays: number, pin: string) =>
