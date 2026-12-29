@@ -33,6 +33,7 @@ router.post('/register', authLimiter, registerValidator, validate, ctrl.register
 router.post('/verify-otp', otpLimiter, verifyOtpValidator, validate, ctrl.verifyOtp);
 router.post('/resend-otp', otpLimiter, ctrl.resendOtp);
 router.post('/login', authLimiter, loginValidator, validate, ctrl.login);
+router.post('/staff-login/verify', authLimiter, ctrl.verifyStaffLogin);
 router.post('/google', authLimiter, ctrl.googleAuth);
 router.post('/apple', authLimiter, ctrl.appleAuth);
 router.post('/add-phone', authenticate, ctrl.addPhone);

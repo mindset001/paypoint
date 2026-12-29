@@ -9,8 +9,30 @@ const ledger = require('../../services/ledger.service');
 const fraud = require('../../services/fraud.service');
 const emailService = require('../../services/email.service');
 const otp = require('../../utils/otp');
+const { accountNameMatches } = require('../../utils/names');
+const securityNotice = require('../../services/securityNotice.service');
 
 const MIN_AMOUNT_KOBO = 20000; // ₦200
+const NEW_ACCOUNT_WAIT_MS = 24 * 60 * 60 * 1000;
+
+const mismatch = () => Object.assign(
+  new Error('The bank account name must match the name on your Paycen account. You can only withdraw to an account in your own name.'),
+  { statusCode: 400 }
+);
+
+// A bank account is usable for withdrawals only if it's in the user's own name
+// and has been saved for 24 hours — so a thief who gets into an account can't
+// add their own bank account and cash out straight away.
+const assertAccountUsable = (user, account, now = new Date()) => {
+  if (!accountNameMatches(account.accountName, user)) throw mismatch();
+  const usableAt = new Date(account.createdAt.getTime() + NEW_ACCOUNT_WAIT_MS);
+  if (now < usableAt) {
+    throw Object.assign(
+      new Error(`A newly added bank account can be used for withdrawals 24 hours after it was added (from ${usableAt.toLocaleString('en-NG', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Africa/Lagos' })}).`),
+      { statusCode: 403 }
+    );
+  }
+};
 
 let banksCache = null;
 let banksCacheAt = 0;
@@ -38,10 +60,15 @@ const addBankAccount = async (userId, { bankCode, bankName, accountNumber }) => 
   // Never trust a client-supplied account name — resolve it ourselves.
   const { accountName } = await verifyAccount(bankCode, accountNumber);
 
+  // Only the user's own accounts: money can't be sent to somebody else's.
+  const owner = await User.findById(userId).select('firstName lastName email kyc.verifiedName');
+  if (!owner || !accountNameMatches(accountName, owner)) throw mismatch();
+
   const recipient = await Paystack.createTransferRecipient({ name: accountName, accountNumber, bankCode });
   const recipientCode = recipient.data.recipient_code;
 
   const account = await BankAccount.create({ userId, bankCode, bankName, accountNumber, accountName, recipientCode });
+  securityNotice.notifyUser(owner, { title: 'A bank account was added', body: `${bankName} ${accountNumber} was added for withdrawals. It can be used 24 hours from now.` });
   return sanitizeAccount(account);
 };
 
@@ -110,6 +137,7 @@ const withdraw = async (userId, { bankAccountId, amountNGN, pin }) => {
 
   const account = await BankAccount.findOne({ _id: bankAccountId, userId });
   if (!account) throw Object.assign(new Error('Bank account not found'), { statusCode: 404 });
+  assertAccountUsable(user, account);
 
   const amountKobo = Math.round(amountNGN * 100);
   if (amountKobo < MIN_AMOUNT_KOBO) {
@@ -156,9 +184,10 @@ const withdraw = async (userId, { bankAccountId, amountNGN, pin }) => {
   // Reconciliation > Pending Withdrawals (admin.service.js#approveWithdrawal
   // / rejectWithdrawal) — the wallet's already debited above either way, so
   // approving just finalizes the status and rejecting refunds it.
+  securityNotice.notifyUser(user, { title: 'Withdrawal requested', body: `A withdrawal of ₦${amountNGN.toLocaleString()} to ${account.bankName} ${account.accountNumber} was requested.` });
   alertAdminsOfWithdrawal(user, account, amountNGN).catch((err) => console.error('[withdraw] admin alert failed:', err.message));
 
   return { message: 'Withdrawal request submitted — you\'ll receive payment within 24 hours', reference: tx.reference, status: 'pending' };
 };
 
-module.exports = { getBanks, verifyAccount, addBankAccount, getBankAccounts, deleteBankAccount, withdraw };
+module.exports = { assertAccountUsable, getBanks, verifyAccount, addBankAccount, getBankAccounts, deleteBankAccount, withdraw };

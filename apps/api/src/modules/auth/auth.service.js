@@ -8,6 +8,8 @@ const referralService = require('../referral/referral.service');
 const emailService = require('../../services/email.service');
 const Dojah = require('../../providers/dojah/dojah.client');
 const env = require('../../config/env');
+const { namesRoughlyMatch } = require('../../utils/names');
+const securityNotice = require('../../services/securityNotice.service');
 const faceCheck = require('../../services/faceCheck.service');
 const devCode = require('../../utils/devCode');
 const { OAuth2Client } = require('google-auth-library');
@@ -180,6 +182,22 @@ const verifyOtp = async ({ identifier, otpCode }) => {
   return { user: sanitize(user), needsPin, ...tokens };
 };
 
+// Staff accounts can move money and change prices, so a password alone isn't
+// enough: a code is emailed after the password is accepted. Only when email is
+// set up (or it would lock staff out); STAFF_TWO_STEP=false is the emergency
+// way off.
+const STAFF_ROLES = ['admin', 'developer', 'finance', 'support'];
+const needsTwoStep = (user) =>
+  STAFF_ROLES.includes(user.role) && process.env.STAFF_TWO_STEP !== 'false' && !!env.RESEND_API_KEY;
+
+const finishLogin = async (user, ip) => {
+  user.lastLoginAt = new Date();
+  user.lastLoginIp = ip;
+  await user.save();
+  const tokens = await sessions.create(user);
+  return { user: sanitize(user), ...tokens };
+};
+
 const login = async ({ identifier, password, ip }) => {
   const isPhone = /^\+?[0-9]{10,14}$/.test(identifier);
   const query = isPhone
@@ -207,13 +225,28 @@ const login = async ({ identifier, password, ip }) => {
     await sendOtpEmailSafely(user.email.address, code, { heading: 'Your verification code' });
   }
 
-  user.lastLoginAt = new Date();
-  user.lastLoginIp = ip;
-  await user.save();
+  if (needsTwoStep(user)) {
+    const code = otp.generate();
+    await otp.save(`staff:${user._id}`, code);
+    await sendOtpEmailSafely(user.email.address, code, { heading: 'Your Paycen admin sign-in code' });
+    return { requiresCode: true, ...devCode(code) };
+  }
 
-  const tokens = await sessions.create(user);
+  return finishLogin(user, ip);
+};
 
-  return { user: sanitize(user), ...tokens };
+// Second step of a staff sign-in.
+const verifyStaffLogin = async ({ identifier, code, ip }) => {
+  const isPhone = /^\+?[0-9]{10,14}$/.test(identifier);
+  const query = isPhone
+    ? { 'phone.number': { $in: phoneVariants(identifier) } }
+    : { 'email.address': String(identifier).toLowerCase() };
+  const user = await User.findOne(query);
+  const invalid = () => Object.assign(new Error('Invalid or expired code'), { statusCode: 400 });
+  if (!user || !STAFF_ROLES.includes(user.role)) throw invalid();
+  if (user.status === 'suspended') throw Object.assign(new Error('Account suspended. Contact support.'), { statusCode: 403 });
+  if (!(await otp.verify(`staff:${user._id}`, String(code)))) throw invalid();
+  return finishLogin(user, ip);
 };
 
 // "Sign in with Google" — the frontend hands us the ID token Google's
@@ -239,6 +272,9 @@ const googleAuth = async ({ idToken, ip }) => {
   let user = await User.findOne({ $or: [{ googleId: payload.sub }, { 'email.address': normalizedEmail }] }).select('+kyc.nin +kyc.bvn +kyc.phoneNumber');
 
   if (user) {
+    if (needsTwoStep(user)) {
+      throw Object.assign(new Error('Staff accounts must sign in with email and password'), { statusCode: 403 });
+    }
     if (user.status === 'suspended') {
       throw Object.assign(new Error('Account suspended. Contact support.'), { statusCode: 403 });
     }
@@ -299,6 +335,9 @@ const appleAuth = async ({ idToken, fullName, ip }) => {
   let user = await User.findOne({ $or: [{ appleId: payload.sub }, { 'email.address': normalizedEmail }] }).select('+kyc.nin +kyc.bvn +kyc.phoneNumber');
 
   if (user) {
+    if (needsTwoStep(user)) {
+      throw Object.assign(new Error('Staff accounts must sign in with email and password'), { statusCode: 403 });
+    }
     if (user.status === 'suspended') {
       throw Object.assign(new Error('Account suspended. Contact support.'), { statusCode: 403 });
     }
@@ -350,6 +389,7 @@ const addPhone = async (userId, phone) => {
 
   const user = await User.findByIdAndUpdate(userId, { 'phone.number': phone }, { new: true }).select('+kyc.nin +kyc.bvn +kyc.phoneNumber');
   if (!user) throw Object.assign(new Error('User not found'), { statusCode: 404 });
+  securityNotice.notifyUser(user, { title: 'A phone number was added', body: `The phone number ${phone} was added to your Paycen account.` });
   return sanitize(user);
 };
 
@@ -435,6 +475,7 @@ const resetPassword = async (identifier, otpCode, newPassword) => {
   user.passwordHash = await User.hashPassword(newPassword);
   await user.save();
   await sessions.revokeAll(user._id);
+  securityNotice.notifyUser(user, { title: 'Your password was reset', body: 'Your Paycen password was reset, and you were signed out on all devices.' });
   return { message: 'Password reset successfully' };
 };
 
@@ -469,6 +510,7 @@ const confirmChangePassword = async (userId, otpCode, sessionId) => {
   user.passwordHash = result.pending.newPasswordHash;
   await user.save();
   await sessions.revokeAll(userId, { except: sessionId });
+  securityNotice.notifyUser(user, { title: 'Your password was changed', body: 'Your Paycen password was changed. Other devices were signed out.' });
   return { message: 'Password changed successfully' };
 };
 
@@ -512,6 +554,7 @@ const confirmChangePin = async (userId, otpCode) => {
   user.pinAttempts = 0;
   user.pinLockedUntil = undefined;
   await user.save();
+  securityNotice.notifyUser(user, { title: 'Your transaction PIN was changed', body: 'Your Paycen transaction PIN was changed.' });
   return { message: 'PIN changed successfully' };
 };
 
@@ -541,6 +584,7 @@ const resetPin = async (userId, otpCode, newPin) => {
   user.pinAttempts = 0;
   user.pinLockedUntil = undefined;
   await user.save();
+  securityNotice.notifyUser(user, { title: 'Your transaction PIN was reset', body: 'Your Paycen transaction PIN was reset.' });
   return { message: 'PIN reset successfully' };
 };
 
@@ -552,11 +596,6 @@ const updateProfile = async (userId, { firstName, lastName }) => {
   if (!user) throw Object.assign(new Error('User not found'), { statusCode: 404 });
   return sanitize(user);
 };
-
-// Strips everything but letters before comparing — Nigerian name records
-// often differ in spacing, hyphenation or case, not in substance.
-const namesRoughlyMatch = (a, b) =>
-  (a || '').toLowerCase().replace(/[^a-z]/g, '') === (b || '').toLowerCase().replace(/[^a-z]/g, '');
 
 const submitKyc = async (userId, { nin, bvn, number, selfie }) => {
   if (!nin && !bvn && !number) throw Object.assign(new Error('Provide a NIN, BVN, or phone number'), { statusCode: 400 });
@@ -651,4 +690,4 @@ const submitKyc = async (userId, { nin, bvn, number, selfie }) => {
   };
 };
 
-module.exports = { register, verifyOtp, login, googleAuth, appleAuth, addPhone, refreshTokens, setPin, logout, resendOtp, forgotPassword, resetPassword, changePassword, confirmChangePassword, changePin, confirmChangePin, forgotPin, resetPin, updateProfile, submitKyc, verifyPin };
+module.exports = { register, verifyOtp, login, verifyStaffLogin, googleAuth, appleAuth, addPhone, refreshTokens, setPin, logout, resendOtp, forgotPassword, resetPassword, changePassword, confirmChangePassword, changePin, confirmChangePin, forgotPin, resetPin, updateProfile, submitKyc, verifyPin };

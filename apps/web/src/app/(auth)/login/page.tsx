@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { Eye, EyeOff } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
+import { PinInput } from '@/components/ui/PinInput';
 import { GoogleSignInButton } from '@/components/ui/GoogleSignInButton';
 import { AppleSignInButton } from '@/components/ui/AppleSignInButton';
 import { useAuth } from '@/hooks/useAuth';
@@ -19,7 +20,8 @@ interface LoginForm {
 }
 
 export default function LoginPage() {
-  const { login, loginWithGoogle, loginWithApple, user } = useAuth();
+  const { login, verifyStaffCode, loginWithGoogle, loginWithApple, user } = useAuth();
+  const [codeFor, setCodeFor] = useState<string | null>(null); // staff: waiting for the emailed code
   const router = useRouter();
   const { isAuthenticated, _hasHydrated } = useAuthStore();
   const [showPw, setShowPw] = useState(false);
@@ -47,7 +49,23 @@ export default function LoginPage() {
 
   const onSubmit = async (data: LoginForm) => {
     try {
-      const u = await login(data.identifier, data.password);
+      const result = await login(data.identifier, data.password);
+      if (result.requiresCode) {
+        setCodeFor(data.identifier);
+        toast.success('We emailed you a sign-in code');
+        return;
+      }
+      toast.success(`Welcome back, ${result.user.firstName}!`);
+      routeAfterAuth(result.user);
+    } catch (err) {
+      toast.error(getErrorMessage(err));
+    }
+  };
+
+  const onStaffCode = async (code: string) => {
+    if (!codeFor) return;
+    try {
+      const u = await verifyStaffCode(codeFor, code);
       toast.success(`Welcome back, ${u.firstName}!`);
       routeAfterAuth(u);
     } catch (err) {
@@ -80,6 +98,17 @@ export default function LoginPage() {
       setAppleLoading(false);
     }
   };
+
+  if (codeFor) {
+    return (
+      <div className="flex flex-col items-center gap-5 text-center">
+        <h1 className="text-2xl font-black text-gray-900">Check your email</h1>
+        <p className="text-gray-500 text-sm">Enter the 6-digit code we sent to confirm it&apos;s you.</p>
+        <PinInput key="staff-code" length={6} onComplete={onStaffCode} label="Sign-in code" />
+        <button onClick={() => setCodeFor(null)} className="text-sm text-gray-500 underline">Back</button>
+      </div>
+    );
+  }
 
   return (
     <div>

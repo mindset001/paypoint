@@ -84,6 +84,8 @@ export const authApi = {
     api.post('/auth/resend-otp', { identifier }),
   login: (identifier: string, password: string) =>
     api.post('/auth/login', { identifier, password }),
+  verifyStaffLogin: (identifier: string, code: string) =>
+    api.post('/auth/staff-login/verify', { identifier, code }),
   google: (idToken: string) =>
     api.post('/auth/google', { idToken }),
   apple: (idToken: string, fullName?: { givenName?: string | null; familyName?: string | null }) =>

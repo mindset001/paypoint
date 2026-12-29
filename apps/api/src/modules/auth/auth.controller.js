@@ -38,6 +38,15 @@ const login = async (req, res, next) => {
   }
 };
 
+const verifyStaffLogin = async (req, res, next) => {
+  try {
+    const data = await authService.verifyStaffLogin({ identifier: req.body.identifier, code: req.body.code, ip: req.ip });
+    return success(res, data, 'Login successful');
+  } catch (err) {
+    next(err);
+  }
+};
+
 const googleAuth = async (req, res, next) => {
   try {
     const data = await authService.googleAuth({ idToken: req.body.idToken, ip: req.ip });
@@ -247,4 +256,4 @@ const submitKyc = async (req, res, next) => {
   } catch (err) { next(err); }
 };
 
-module.exports = { register, verifyOtp, login, googleAuth, appleAuth, addPhone, refresh, setPin, logout, resendOtp, me, forgotPassword, resetPassword, changePassword, confirmChangePassword, changePin, confirmChangePin, forgotPin, resetPin, updateProfile, submitKyc, requestAccountDeletion, cancelAccountDeletion, verifyPin, getAvatar, setAvatar, removeAvatar, getFaceStatus, faceVerify };
+module.exports = { verifyStaffLogin, register, verifyOtp, login, googleAuth, appleAuth, addPhone, refresh, setPin, logout, resendOtp, me, forgotPassword, resetPassword, changePassword, confirmChangePassword, changePin, confirmChangePin, forgotPin, resetPin, updateProfile, submitKyc, requestAccountDeletion, cancelAccountDeletion, verifyPin, getAvatar, setAvatar, removeAvatar, getFaceStatus, faceVerify };
