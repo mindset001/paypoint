@@ -8,6 +8,8 @@ import {
   ArrowRight, CheckCircle, ChevronRight,
   Layers, Smartphone,
 } from 'lucide-react';
+import { serviceTheme } from '@/lib/theme';
+import { LandingMotion } from '@/components/marketing/LandingMotion';
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL, SUPPORT_EMAIL } from '@/lib/site';
 
 export const metadata: Metadata = { alternates: { canonical: '/' } };
@@ -37,11 +39,11 @@ const SITE_SCHEMA = {
 };
 
 const SERVICES = [
-  { icon: Phone, label: 'Airtime', desc: 'All networks', color: 'bg-yellow-50 text-yellow-600', border: 'border-yellow-100', glow: 'hover:shadow-yellow-100' },
-  { icon: Wifi, label: 'Data', desc: 'SME & corporate', color: 'bg-blue-50 text-blue-600', border: 'border-blue-100', glow: 'hover:shadow-blue-100' },
-  { icon: Tv, label: 'Cable TV', desc: 'DStv, GOtv, Startimes', color: 'bg-purple-50 text-purple-600', border: 'border-purple-100', glow: 'hover:shadow-purple-100' },
-  { icon: Zap, label: 'Electricity', desc: 'All DisCos', color: 'bg-orange-50 text-orange-600', border: 'border-orange-100', glow: 'hover:shadow-orange-100' },
-  { icon: BookOpen, label: 'Exam Pins', desc: 'WAEC, NECO, JAMB', color: 'bg-green-50 text-green-600', border: 'border-green-100', glow: 'hover:shadow-green-100' },
+  { icon: Phone, label: 'Airtime', desc: 'All networks', theme: serviceTheme.airtime },
+  { icon: Wifi, label: 'Data', desc: 'SME & corporate', theme: serviceTheme.data },
+  { icon: Tv, label: 'Cable TV', desc: 'DStv, GOtv, Startimes', theme: serviceTheme.cable },
+  { icon: Zap, label: 'Electricity', desc: 'All DisCos', theme: serviceTheme.electricity },
+  { icon: BookOpen, label: 'Exam Pins', desc: 'WAEC, NECO, JAMB', theme: serviceTheme.exam },
 ];
 
 const HOW_IT_WORKS = [
@@ -51,10 +53,10 @@ const HOW_IT_WORKS = [
 ];
 
 const TRUST_POINTS = [
-  { icon: Shield, label: 'Bank-grade security', desc: 'All transactions encrypted end-to-end.', color: 'bg-blue-50 text-brand-blue' },
-  { icon: ZapIcon, label: 'Instant delivery', desc: 'Airtime and data delivered in seconds.', color: 'bg-yellow-50 text-yellow-600' },
-  { icon: Clock, label: '24/7 service', desc: 'Pay bills any time, day or night.', color: 'bg-purple-50 text-purple-600' },
-  { icon: Star, label: 'Best rates', desc: 'Discounted prices on every service.', color: 'bg-green-50 text-green-600' },
+  { icon: Shield, label: 'Bank-grade security', desc: 'All transactions encrypted end-to-end.', gradient: 'from-sky-400 to-blue-600', shadow: 'shadow-blue-500/30' },
+  { icon: ZapIcon, label: 'Instant delivery', desc: 'Airtime and data delivered in seconds.', gradient: 'from-amber-400 to-orange-500', shadow: 'shadow-orange-500/30' },
+  { icon: Clock, label: '24/7 service', desc: 'Pay bills any time, day or night.', gradient: 'from-fuchsia-400 to-purple-600', shadow: 'shadow-purple-500/30' },
+  { icon: Star, label: 'Best rates', desc: 'Discounted prices on every service.', gradient: 'from-emerald-400 to-green-600', shadow: 'shadow-green-500/30' },
 ];
 
 const TESTIMONIALS = [
@@ -65,7 +67,7 @@ const TESTIMONIALS = [
 
 export default function LandingPage() {
   return (
-    <div className="min-h-screen bg-white overflow-x-hidden">
+    <LandingMotion>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(SITE_SCHEMA) }} />
 
       {/* ── NAV ─────────────────────────────────────── */}
@@ -97,10 +99,11 @@ export default function LandingPage() {
       </nav>
 
       {/* ── HERO ────────────────────────────────────── */}
-      <section className="relative bg-brand-dark pt-16 overflow-hidden min-h-screen flex items-center">
+      <section data-hero className="relative bg-brand-dark pt-16 overflow-hidden min-h-screen flex items-center">
         {/* Animated background blobs */}
-        <div className="absolute top-20 right-0 w-[500px] h-[500px] bg-brand-blue/20 rounded-full blur-3xl animate-float-simple" />
-        <div className="absolute bottom-0 left-0 w-72 h-72 bg-green-500/10 rounded-full blur-3xl animate-float-simple" style={{ animationDelay: '2s' }} />
+        <div className="absolute top-20 right-0 w-[500px] h-[500px] bg-fuchsia-500/25 rounded-full blur-3xl animate-float-simple" />
+        <div className="absolute bottom-0 left-0 w-72 h-72 bg-amber-400/20 rounded-full blur-3xl animate-float-simple" style={{ animationDelay: '2s' }} />
+        <div className="absolute top-1/3 right-1/4 w-80 h-80 bg-blue-500/25 rounded-full blur-3xl animate-float-simple" style={{ animationDelay: '1s' }} />
         <div className="absolute top-1/3 left-1/3 w-96 h-96 bg-purple-500/5 rounded-full blur-3xl animate-float-simple hidden lg:block" style={{ animationDelay: '1s' }} />
 
         {/* Grid overlay */}
@@ -114,13 +117,13 @@ export default function LandingPage() {
             <div>
               <div className="inline-flex items-center gap-1.5 bg-white/10 border border-white/20 rounded-full px-3 py-1 mb-6 animate-fade-up-1">
                 <span className="w-2 h-2 bg-green-400 rounded-full animate-pulse relative pulse-ring" />
-                <span className="text-white/80 text-xs font-medium">Nigeria&apos;s fastest VTU platform</span>
+                <span className="text-white/80 text-xs font-medium">Airtime, data &amp; bills in seconds</span>
               </div>
 
               <h1 className="text-white font-black leading-[1.1] mb-6 animate-fade-up-2">
                 <span className="block text-4xl md:text-5xl lg:text-6xl">Pay bills &amp;</span>
                 <span className="block text-4xl md:text-5xl lg:text-6xl">buy airtime</span>
-                <span className="block text-4xl md:text-5xl lg:text-6xl shimmer-text">instantly.</span>
+                <span className="block text-4xl md:text-5xl lg:text-6xl bg-gradient-to-r from-amber-300 via-pink-300 to-sky-300 bg-clip-text text-transparent">instantly. ⚡</span>
               </h1>
 
               <p className="text-white/60 text-base lg:text-lg leading-relaxed mb-8 max-w-lg animate-fade-up-3">
@@ -129,7 +132,7 @@ export default function LandingPage() {
 
               <div className="flex flex-col sm:flex-row gap-3 mb-12 animate-fade-up-4">
                 <Link href="/register"
-                  className="flex items-center justify-center gap-2 bg-brand-blue text-white font-bold text-base py-4 px-8 rounded-2xl hover:bg-primary-700 active:scale-[0.98] transition-all hover:shadow-xl hover:shadow-blue-500/30 hover:-translate-y-0.5">
+                  className="flex items-center justify-center gap-2 bg-gradient-to-r from-blue-500 via-indigo-500 to-fuchsia-500 text-white font-bold text-base py-4 px-8 rounded-2xl active:scale-[0.98] transition-all shadow-glow hover:shadow-xl hover:shadow-fuchsia-500/30 hover:-translate-y-0.5">
                   Create free account
                   <ArrowRight size={18} />
                 </Link>
@@ -160,8 +163,13 @@ export default function LandingPage() {
                 <div className="absolute inset-0 bg-brand-blue/20 rounded-3xl blur-3xl scale-125 animate-pulse" />
                 <div className="absolute inset-0 bg-purple-500/10 rounded-3xl blur-2xl scale-110" />
 
-                <div className="relative w-80 bg-white/10 backdrop-blur-md border border-white/20 rounded-3xl p-6 shadow-2xl"
-                  style={{ transform: 'rotateY(-8deg) rotateX(4deg)', transformStyle: 'preserve-3d' }}>
+                {/* Floating coins — swing in 3D (see LandingMotion) */}
+                <div data-coin className="absolute -left-14 top-24 w-14 h-14 rounded-full bg-gradient-to-br from-amber-300 to-orange-500 border-4 border-amber-200/70 shadow-xl shadow-orange-500/40 flex items-center justify-center text-white font-black text-xl z-10">₦</div>
+                <div data-coin className="absolute -right-12 top-1/3 w-11 h-11 rounded-full bg-gradient-to-br from-pink-300 to-fuchsia-500 border-4 border-pink-200/70 shadow-xl shadow-pink-500/40 flex items-center justify-center text-white font-black z-10">₦</div>
+                <div data-coin className="absolute -left-8 bottom-12 w-10 h-10 rounded-full bg-gradient-to-br from-sky-300 to-blue-500 border-4 border-sky-200/70 shadow-xl shadow-blue-500/40 flex items-center justify-center text-white font-black text-sm z-10">₦</div>
+
+                <div data-tilt-card className="relative w-80 bg-white/10 backdrop-blur-md border border-white/20 rounded-3xl p-6 shadow-2xl"
+                  style={{ transformStyle: 'preserve-3d' }}>
 
                   {/* Gloss overlay */}
                   <div className="absolute inset-0 rounded-3xl pointer-events-none"
@@ -228,26 +236,23 @@ export default function LandingPage() {
       </section>
 
       {/* ── SERVICES ────────────────────────────────── */}
-      <section id="services" className="bg-gray-50 px-5 py-16 lg:py-24">
+      <section id="services" className="bg-gradient-to-b from-blue-50 via-fuchsia-50/40 to-white px-5 py-16 lg:py-24">
         <div className="max-w-7xl mx-auto">
-          <div className="text-center mb-12">
+          <div data-reveal className="text-center mb-12">
             <p className="text-brand-blue text-xs font-bold uppercase tracking-widest mb-2">What we offer</p>
             <h2 className="text-gray-900 text-3xl lg:text-4xl font-black">Everything you need,<br className="hidden sm:block" /> one wallet.</h2>
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
-            {SERVICES.map(({ icon: Icon, label, desc, color, border, glow }, i) => (
+            {SERVICES.map(({ icon: Icon, label, desc, theme }) => (
               <div
                 key={label}
-                className={`bg-white rounded-2xl p-5 border ${border} flex flex-col gap-3 transition-all duration-300 cursor-default
-                  hover:-translate-y-2 hover:shadow-xl ${glow} hover:shadow-lg`}
-                style={{
-                  animationDelay: `${i * 0.1}s`,
-                  transitionTimingFunction: 'cubic-bezier(0.34, 1.56, 0.64, 1)',
-                }}
+                data-card data-tilt
+                className="bg-white rounded-3xl p-5 border border-gray-100 shadow-soft flex flex-col gap-3 transition-shadow duration-300 cursor-default hover:shadow-card"
+
               >
-                <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${color} transition-transform duration-300 hover:scale-110`}>
-                  <Icon size={22} />
+                <div className={`w-14 h-14 rounded-2xl flex items-center justify-center bg-gradient-to-br ${theme.gradient} text-white shadow-lg ${theme.shadow} transition-transform duration-300 hover:scale-110 hover:-rotate-3`}>
+                  <Icon size={24} />
                 </div>
                 <div>
                   <p className="text-gray-900 text-sm font-bold leading-tight">{label}</p>
@@ -262,7 +267,7 @@ export default function LandingPage() {
       {/* ── HOW IT WORKS ────────────────────────────── */}
       <section id="how-it-works" className="bg-white px-5 py-16 lg:py-24">
         <div className="max-w-7xl mx-auto">
-          <div className="text-center mb-12">
+          <div data-reveal className="text-center mb-12">
             <p className="text-brand-blue text-xs font-bold uppercase tracking-widest mb-2">Simple process</p>
             <h2 className="text-gray-900 text-3xl lg:text-4xl font-black">Up and running in 3 minutes.</h2>
           </div>
@@ -272,7 +277,7 @@ export default function LandingPage() {
             {HOW_IT_WORKS.map((item, i) => (
               <div key={item.step} className="flex gap-4">
                 <div className="flex flex-col items-center">
-                  <div className="w-10 h-10 rounded-2xl bg-brand-blue flex items-center justify-center flex-shrink-0 shadow-lg shadow-blue-500/30">
+                  <div data-pop className="w-10 h-10 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center flex-shrink-0 shadow-lg shadow-blue-500/30">
                     <span className="text-white text-xs font-black">{item.step}</span>
                   </div>
                   {i < HOW_IT_WORKS.length - 1 && <div className="w-px flex-1 bg-gray-100 mt-2 min-h-[2rem]" />}
@@ -289,7 +294,7 @@ export default function LandingPage() {
           <div className="hidden md:grid md:grid-cols-3 gap-8">
             {HOW_IT_WORKS.map((item, i) => (
               <div key={item.step} className="relative text-center group">
-                <div className="w-20 h-20 rounded-3xl bg-brand-blue flex items-center justify-center mx-auto mb-5 shadow-xl shadow-blue-500/30 transition-all duration-300 group-hover:scale-110 group-hover:rotate-3 group-hover:shadow-blue-500/50">
+                <div data-pop className="w-20 h-20 rounded-3xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center mx-auto mb-5 shadow-xl shadow-blue-500/30">
                   <span className="text-white text-xl font-black">{item.step}</span>
                 </div>
                 {i < HOW_IT_WORKS.length - 1 && (
@@ -304,19 +309,19 @@ export default function LandingPage() {
       </section>
 
       {/* ── TRUST ───────────────────────────────────── */}
-      <section className="bg-gray-50 px-5 py-16 lg:py-24">
+      <section className="bg-gradient-to-b from-white via-amber-50/50 to-white px-5 py-16 lg:py-24">
         <div className="max-w-7xl mx-auto">
-          <div className="text-center mb-12">
+          <div data-reveal className="text-center mb-12">
             <p className="text-brand-blue text-xs font-bold uppercase tracking-widest mb-2">Why Paycen</p>
             <h2 className="text-gray-900 text-3xl lg:text-4xl font-black">Built for Nigeria. Built to last.</h2>
           </div>
 
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-            {TRUST_POINTS.map(({ icon: Icon, label, desc, color }) => (
-              <div key={label}
-                className="bg-white rounded-2xl p-6 border border-gray-100 transition-all duration-300 hover:-translate-y-2 hover:shadow-xl group cursor-default">
-                <div className={`w-12 h-12 rounded-xl flex items-center justify-center mb-4 ${color} transition-transform duration-300 group-hover:scale-110 group-hover:rotate-6`}>
-                  <Icon size={22} />
+            {TRUST_POINTS.map(({ icon: Icon, label, desc, gradient, shadow }) => (
+              <div key={label} data-card data-tilt
+                className="bg-white rounded-2xl p-6 border border-gray-100 transition-shadow duration-300 hover:shadow-xl group cursor-default">
+                <div className={`w-14 h-14 rounded-2xl flex items-center justify-center mb-4 bg-gradient-to-br ${gradient} text-white shadow-lg ${shadow} transition-transform duration-300 group-hover:scale-110 group-hover:rotate-6`}>
+                  <Icon size={24} />
                 </div>
                 <p className="text-gray-900 font-bold text-sm mb-1">{label}</p>
                 <p className="text-gray-500 text-xs leading-relaxed">{desc}</p>
@@ -339,16 +344,15 @@ export default function LandingPage() {
       {/* ── TESTIMONIALS ────────────────────────────── */}
       <section id="reviews" className="bg-white px-5 py-16 lg:py-24">
         <div className="max-w-7xl mx-auto">
-          <div className="text-center mb-12">
+          <div data-reveal className="text-center mb-12">
             <p className="text-brand-blue text-xs font-bold uppercase tracking-widest mb-2">Reviews</p>
             <h2 className="text-gray-900 text-3xl lg:text-4xl font-black">What our users say.</h2>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-            {TESTIMONIALS.map((t, i) => (
-              <div key={t.name}
-                className="bg-gray-50 rounded-2xl p-6 border border-gray-100 transition-all duration-300 hover:-translate-y-2 hover:shadow-xl hover:bg-white cursor-default"
-                style={{ animationDelay: `${i * 0.15}s` }}>
+            {TESTIMONIALS.map((t) => (
+              <div key={t.name} data-card data-tilt
+                className="bg-gray-50 rounded-2xl p-6 border border-gray-100 transition-shadow duration-300 hover:shadow-xl hover:bg-white cursor-default">
                 <div className="flex gap-0.5 mb-4">
                   {Array(t.rating).fill(0).map((_, j) => (
                     <Star key={j} size={14} className="text-yellow-400 fill-yellow-400" />
@@ -402,6 +406,6 @@ export default function LandingPage() {
       </section>
 
       <PublicFooter />
-    </div>
+    </LandingMotion>
   );
 }

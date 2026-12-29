@@ -12,6 +12,7 @@ import { TransactionItem } from '@/components/ui/TransactionItem';
 import { EmptyStateIllustration } from '@/components/illustrations/EmptyState';
 import { notificationsApi, servicesApi } from '@/lib/api';
 import Link from 'next/link';
+import { greeting } from '@/lib/theme';
 
 // Mirrors the tile set on /services — kept in sync manually since the two
 // pages use different grid densities (Home shows a quick-access subset).
@@ -46,6 +47,9 @@ export default function HomePage() {
   const { wallet, transactions, loading, fetchWallet, fetchTransactions } = useWallet();
   const [unread, setUnread] = useState(0);
   const face = useFaceStatus();
+  // From the viewer's own clock, so only after the page has loaded.
+  const [hello, setHello] = useState('Hello');
+  useEffect(() => setHello(greeting()), []);
   // Mirrors the API's own defaults so there's no flash before the real flags load.
   const [featureFlags, setFeatureFlags] = useState<Record<string, string>>({ exam: 'coming_soon', reseller: 'coming_soon', savings: 'live', ajo: 'live', esim: 'coming_soon' });
 
@@ -66,7 +70,7 @@ export default function HomePage() {
       <div className="bg-gradient-to-b from-brand-dark to-brand-navy px-6 pt-14 md:pt-8 pb-6">
         <div className="flex items-center justify-between mb-6">
           <div>
-            <p className="text-blue-300 text-sm">Good day,</p>
+            <p className="text-blue-200 text-sm font-medium">{hello} 👋</p>
             <h1 className="text-white text-xl font-bold">{user?.firstName} {user?.lastName}</h1>
           </div>
           <Link href="/notifications"
@@ -85,11 +89,11 @@ export default function HomePage() {
       {/* Content */}
       <div className="px-4 -mt-2 flex flex-col gap-6 py-6">
         {face.status?.enabled && !face.status.verified && (
-          <Link href="/face-setup" className="flex items-center gap-3 bg-surface border border-brand-blue/30 rounded-2xl p-4">
-            <ScanFace size={24} className="text-brand-blue flex-shrink-0" />
+          <Link href="/face-setup" className="flex items-center gap-3 bg-surface border border-brand-blue/30 rounded-3xl p-4 shadow-soft">
+            <span className="w-11 h-11 rounded-2xl bg-gradient-to-br from-sky-400 to-blue-600 text-white flex items-center justify-center shadow-lg shadow-blue-500/30 flex-shrink-0"><ScanFace size={22} /></span>
             <span className="flex-1">
               <span className="block text-sm font-bold text-ink">Set up face verification</span>
-              <span className="block text-xs text-ink-muted">A quick selfie keeps your money safe.</span>
+              <span className="block text-xs text-ink-muted">Needed to buy, transfer or withdraw. Takes a minute.</span>
             </span>
             <ChevronRight size={16} className="text-ink-muted" />
           </Link>

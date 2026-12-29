@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -31,7 +31,7 @@
 
 @layer base {
   * { -webkit-tap-highlight-color: transparent; }
-  html { font-family: 'Inter', system-ui, sans-serif; }
+  html { font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif; }
   body {
     @apply bg-canvas text-ink;
     overscroll-behavior: none;

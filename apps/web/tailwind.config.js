@@ -32,7 +32,12 @@ module.exports = {
         'line-2':    'var(--line-2)',
       },
       fontFamily: {
-        sans: ['Inter', 'system-ui', 'sans-serif'],
+        sans: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', 'sans-serif'],
+      },
+      boxShadow: {
+        soft: '0 2px 12px rgba(15, 23, 42, 0.06)',
+        card: '0 8px 30px rgba(37, 99, 235, 0.12)',
+        glow: '0 10px 30px rgba(37, 99, 235, 0.35)',
       },
       borderRadius: {
         xl: '1rem',

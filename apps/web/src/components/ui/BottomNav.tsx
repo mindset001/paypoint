@@ -16,8 +16,8 @@ export function BottomNav() {
   const pathname = usePathname();
 
   return (
-    <nav className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-surface border-t border-line pb-safe">
-      <div className="flex">
+    <nav className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-surface/95 backdrop-blur border-t border-line shadow-[0_-8px_30px_rgba(15,23,42,0.06)] pb-safe">
+      <div className="flex px-1">
         {navItems.map(({ href, label, icon: Icon }) => {
           const active = pathname === href || pathname.startsWith(href + '/');
           return (
@@ -25,12 +25,14 @@ export function BottomNav() {
               key={href}
               href={href}
               className={cn(
-                'flex-1 flex flex-col items-center py-2.5 gap-0.5 transition-colors',
+                'flex-1 flex flex-col items-center py-2 gap-0.5 transition-colors',
                 active ? 'text-brand-blue' : 'text-ink-muted hover:text-ink'
               )}
             >
-              <Icon size={22} strokeWidth={active ? 2.5 : 1.8} />
-              <span className={cn('text-xs', active ? 'font-semibold' : 'font-medium')}>{label}</span>
+              <span className={cn('flex items-center justify-center w-14 h-8 rounded-full transition-colors', active && 'bg-blue-100 dark:bg-blue-500/20')}>
+                <Icon size={22} strokeWidth={active ? 2.5 : 1.8} />
+              </span>
+              <span className={cn('text-xs', active ? 'font-bold' : 'font-medium')}>{label}</span>
             </Link>
           );
         })}

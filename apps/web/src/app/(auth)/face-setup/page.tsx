@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/Button';
 import { FaceVerifyCard, SelfieInput } from '@/components/FaceCheck';
 import { useAuth } from '@/hooks/useAuth';
 import { useFaceStatus } from '@/hooks/useFaceStatus';
+import { skipFaceSetup } from '@/lib/faceSkip';
 import { profileApi } from '@/lib/api';
 import { useAuthStore } from '@/store/auth.store';
 import { getErrorMessage } from '@/lib/utils';
@@ -78,9 +79,17 @@ export default function FaceSetupPage() {
       {status?.canVerify
         ? <FaceVerifyCard title="Take a selfie to finish" onDone={done} />
         : <IdentityAndFace onDone={done} />}
-      {status && !status.required && (
-        <button onClick={() => router.replace('/home')} className="text-sm text-gray-500 underline">Do this later</button>
-      )}
+      <div className="flex flex-col items-center gap-1">
+        <button
+          onClick={() => { skipFaceSetup(); router.replace('/home'); }}
+          className="text-sm font-semibold text-gray-600 underline"
+        >
+          Do this later
+        </button>
+        <p className="text-xs text-gray-400 text-center">
+          You can add money, save and use Ajo now. Buying, transfers and withdrawals unlock once this is done.
+        </p>
+      </div>
       <button onClick={logout} className="text-sm text-gray-400 underline">Sign out</button>
     </div>
   );

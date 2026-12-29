@@ -4,6 +4,7 @@ import { useRouter, usePathname } from 'next/navigation';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useAuthStore } from '@/store/auth.store';
 import { useFaceStatus } from '@/hooks/useFaceStatus';
+import { faceSetupSkipped } from '@/lib/faceSkip';
 import { BottomNav } from '@/components/ui/BottomNav';
 import { Sidebar } from '@/components/ui/Sidebar';
 import { AnnouncementPopup } from '@/components/ui/AnnouncementPopup';
@@ -14,9 +15,10 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const face = useFaceStatus(isAuthenticated);
 
-  // Face verification is a required part of setting up an account.
+  // New accounts are offered face verification straight after signing in, but
+  // can skip it ("Do this later") and carry on — see lib/faceSkip.ts.
   useEffect(() => {
-    if (face.status?.required) router.replace('/face-setup');
+    if (face.status?.required && !faceSetupSkipped()) router.replace('/face-setup');
   }, [face.status?.required, router]);
 
   useEffect(() => {

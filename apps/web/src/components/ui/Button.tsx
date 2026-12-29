@@ -18,7 +18,7 @@ interface ButtonProps extends NativeButtonProps {
 }
 
 const variants = {
-  primary: 'bg-brand-blue text-white hover:bg-primary-700 active:bg-primary-900',
+  primary: 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-glow hover:from-blue-700 hover:to-indigo-700 active:from-blue-800 active:to-indigo-800',
   secondary: 'bg-surface border border-line text-ink hover:bg-surface-2',
   ghost: 'bg-transparent text-brand-blue hover:bg-blue-50 dark:hover:bg-blue-500/10',
   danger: 'bg-red-500 text-white hover:bg-red-600',
@@ -38,7 +38,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       whileTap={disabled || loading ? undefined : { scale: 0.97 }}
       transition={{ type: 'spring', stiffness: 500, damping: 30 }}
       className={cn(
-        'inline-flex items-center justify-center font-semibold rounded-xl transition-colors duration-150 disabled:opacity-50 disabled:cursor-not-allowed',
+        'inline-flex items-center justify-center font-semibold rounded-2xl transition-colors duration-150 disabled:opacity-50 disabled:cursor-not-allowed',
         variants[variant],
         sizes[size],
         fullWidth && 'w-full',
