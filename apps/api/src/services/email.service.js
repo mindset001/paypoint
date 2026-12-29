@@ -13,6 +13,21 @@ const send = ({ to, subject, text, html }) =>
     timeout: 10000,
   });
 
+// Up to 100 separate emails in one request (Resend's batch endpoint). Returns
+// the HTTP status so the caller can count a failed batch.
+const sendBatch = (messages) =>
+  axios.post('https://api.resend.com/emails/batch', messages.map(({ to, subject, text, html }) => ({
+    from: `Paycen <${env.EMAIL_FROM}>`,
+    to: [to],
+    subject,
+    text,
+    html,
+    headers: { 'List-Unsubscribe': '<mailto:support@paycen.ng?subject=unsubscribe>' },
+  })), {
+    headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
+    timeout: 30000,
+  });
+
 const sendOtpEmail = async (to, code, { heading = 'Your verification code' } = {}) => {
   await send({
     to,
@@ -43,4 +58,4 @@ const sendAlertEmail = async (to, { subject, heading, message }) => {
   });
 };
 
-module.exports = { sendOtpEmail, sendAlertEmail };
+module.exports = { sendOtpEmail, sendAlertEmail, sendBatch };

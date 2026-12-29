@@ -65,6 +65,8 @@ const userSchema = new mongoose.Schema(
     },
     // Reseller's own markup per service — see utils/agentMarkup.js.
     agentMarkups: { type: mongoose.Schema.Types.Mixed },
+    // Asked to stop general emails (campaigns). Account/security emails still go.
+    emailOptOut: { type: Boolean, default: false },
     twoFactorEnabled: { type: Boolean, default: false },
     lastLoginAt: Date,
     lastLoginIp: String,

@@ -295,6 +295,10 @@ export const adminApi = {
     api.post(`/admin/kyc/${id}/reject`, { reason }),
   search: (q: string) => api.get('/admin/search', { params: { q } }),
   bonusReport: () => api.get('/admin/bonus-report'),
+  emailCampaign: () => api.get('/admin/email-campaign'),
+  previewEmail: (draft: Record<string, string>) => api.post('/admin/email-campaign/preview', draft),
+  testEmail: (draft: Record<string, string>) => api.post('/admin/email-campaign/test', draft),
+  sendEmail: (draft: Record<string, string>, confirmCount: number) => api.post('/admin/email-campaign/send', { ...draft, confirmCount }),
   duplicateIds: () => api.get('/admin/duplicate-ids'),
   moneyCheck: () => api.get('/admin/money-check'),
   setMoneyHeld: (data: Record<'bank' | 'paystack' | 'flutterwave' | 'monnify', number>) =>

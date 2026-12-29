@@ -63,6 +63,10 @@ router.post('/kyc/:id/approve',            ...isStaff, ctrl.approveKyc);
 router.post('/kyc/:id/reject',             ...isStaff, ctrl.rejectKyc);
 
 router.get('/bonus-report',                ...isStaff, ctrl.getBonusReport);
+router.get('/email-campaign',               ...isAdmin, ctrl.getEmailCampaign);
+router.post('/email-campaign/preview',      ...isAdmin, ctrl.previewEmailCampaign);
+router.post('/email-campaign/test',         ...isAdmin, ctrl.testEmailCampaign);
+router.post('/email-campaign/send',         ...isAdmin, ctrl.sendEmailCampaign);
 router.get('/duplicate-ids',               ...isStaff, ctrl.getDuplicateIds);
 router.get('/money-check',                 ...isFinance, ctrl.getMoneyCheck);
 router.put('/money-check/held',            ...isFinance, ctrl.setMoneyHeld);

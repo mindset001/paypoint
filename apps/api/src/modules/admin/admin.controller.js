@@ -5,6 +5,7 @@ const audit = require('../../services/audit.service');
 const ajoReport = require('./ajoReport.service');
 const moneyCheck = require('./moneyCheck.service');
 const duplicateIds = require('./duplicateIds.service');
+const emailCampaign = require('./emailCampaign.service');
 const bonusReport = require('./bonusReport.service');
 const adminSearch = require('./search.service');
 const { success, error } = require('../../utils/response');
@@ -535,6 +536,23 @@ const getBonusReport = async (req, res) => {
   }
 };
 
+const emailAction = (fn, message) => async (req, res) => {
+  try {
+    return success(res, await fn(req), message);
+  } catch (err) {
+    return error(res, err.message, err.statusCode || 500);
+  }
+};
+
+const getEmailCampaign = emailAction(() => emailCampaign.getOverview(), 'Email campaign overview');
+const previewEmailCampaign = emailAction((req) => emailCampaign.preview(req.body), 'Preview');
+const testEmailCampaign = emailAction((req) => emailCampaign.sendTest(req.user._id, req.body), 'Test email sent');
+const sendEmailCampaign = emailAction(async (req) => {
+  const result = await emailCampaign.sendToAll(req.user._id, req.body, { confirmCount: req.body.confirmCount });
+  audit.record({ adminId: req.user._id, action: 'email_campaign.send', after: { subject: req.body.subject, ...result }, ip: req.ip });
+  return result;
+}, 'Email sent');
+
 const getDuplicateIds = async (req, res) => {
   try {
     return success(res, await duplicateIds.getDuplicateIds(), 'Shared IDs fetched');
@@ -663,6 +681,10 @@ module.exports = {
   getSavingsLocks,
   getMoneyCheck,
   getDuplicateIds,
+  getEmailCampaign,
+  previewEmailCampaign,
+  testEmailCampaign,
+  sendEmailCampaign,
   getBonusReport,
   search,
   setMoneyHeld,

@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
-import { LayoutDashboard, Users, ArrowLeftRight, Settings, ChevronRight, LogOut, Home, ShieldAlert, ShieldCheck, History, Megaphone, Menu, X, Wifi, GraduationCap, PiggyBank, Repeat, Bell, Scale, Fingerprint, Gift, Search } from 'lucide-react';
+import { LayoutDashboard, Users, ArrowLeftRight, Settings, ChevronRight, LogOut, Home, ShieldAlert, ShieldCheck, History, Megaphone, Menu, X, Wifi, GraduationCap, PiggyBank, Repeat, Bell, Scale, Fingerprint, Gift, Search, Mail } from 'lucide-react';
 import { useAuthStore } from '@/store/auth.store';
 import { useUnreadCount } from '@/hooks/useUnreadCount';
 import { atLeast, staffLevel, type StaffLevel } from '@/lib/staff';
@@ -23,6 +23,7 @@ const NAV: { href: string; icon: typeof Users; label: string; min: StaffLevel }[
   { href: '/admin/kyc',            icon: ShieldCheck,     label: 'KYC Review', min: 'support' },
   { href: '/admin/data-plans',     icon: Wifi,            label: 'Data Plans', min: 'admin' },
   { href: '/admin/exam-plans',     icon: GraduationCap,   label: 'Exam Plans', min: 'admin' },
+  { href: '/admin/email',          icon: Mail,            label: 'Email Users', min: 'admin' },
   { href: '/admin/announcements',  icon: Megaphone,       label: 'Announcements', min: 'admin' },
   { href: '/admin/audit-log',      icon: History,         label: 'Audit Log', min: 'admin' },
   { href: '/admin/settings',       icon: Settings,        label: 'Settings', min: 'admin' },
