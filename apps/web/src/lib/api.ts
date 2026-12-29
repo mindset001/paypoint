@@ -37,7 +37,7 @@ const refreshOnce = () => {
   return refreshing;
 };
 
-// A payout was refused until the user takes a selfie — see FaceCheckPrompt.
+// A purchase, transfer or withdrawal was refused until face verification is done — see FaceCheckPrompt.
 export const FACE_REQUIRED_EVENT = 'paycen:face-required';
 
 api.interceptors.response.use(
@@ -46,7 +46,7 @@ api.interceptors.response.use(
     return res;
   },
   async (error: AxiosError<{ message?: string }>) => {
-    if (error.response?.status === 403 && /^face check required/i.test(error.response.data?.message ?? '')) {
+    if (error.response?.status === 403 && /^face verification required/i.test(error.response.data?.message ?? '')) {
       window.dispatchEvent(new Event(FACE_REQUIRED_EVENT));
     }
     if (error.response?.status === 403 && /invalid (transaction )?pin/i.test(error.response.data?.message ?? '')) {
@@ -303,7 +303,7 @@ export const adminApi = {
   faceReminderStats: () => api.get('/admin/face-check/stats'),
   sendFaceReminders: (deadline?: string) => api.post('/admin/face-check/remind', { deadline }),
   faceCheckSettings: () => api.get('/admin/settings/face-check'),
-  updateFaceCheckSettings: (data: { enabled: boolean; requireAll: boolean; payoutThresholdNGN: number }) =>
+  updateFaceCheckSettings: (data: { enabled: boolean; requireAll: boolean }) =>
     api.patch('/admin/settings/face-check', data),
   savingsLocks: (params?: { page?: number; limit?: number; status?: string }) =>
     api.get('/admin/savings', { params }),

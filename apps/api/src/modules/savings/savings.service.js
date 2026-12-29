@@ -47,7 +47,7 @@ const createLock = async (userId, { name, amountNGN, durationDays, pin }) => {
   session.startTransaction();
   let lock, tx;
   try {
-    const { wallet, balanceBefore, balanceAfter } = await walletService.debit(userId, amountKobo, session);
+    const { wallet, balanceBefore, balanceAfter } = await walletService.debit(userId, amountKobo, session, { allowWithoutFace: true });
 
     const maturityDate = new Date(Date.now() + days * 24 * 60 * 60 * 1000);
     [lock] = await SavingsLock.create([{
@@ -105,7 +105,7 @@ const topUpLock = async (userId, lockId, amountNGN, pin) => {
   session.startTransaction();
   let tx;
   try {
-    const { wallet, balanceBefore, balanceAfter } = await walletService.debit(userId, amountKobo, session);
+    const { wallet, balanceBefore, balanceAfter } = await walletService.debit(userId, amountKobo, session, { allowWithoutFace: true });
 
     const reference = otp.generateRef();
     [tx] = await Transaction.create([{

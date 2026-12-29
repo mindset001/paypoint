@@ -51,19 +51,14 @@ const updateTierLimit = async (tier, { dailyLimitNGN, weeklyLimitNGN }) => {
 // unverified account, not just the ones we remembered to check individually.
 // Confirmed live as a real referral-bonus-farming pattern: throwaway
 // accounts with no KYC farming bonuses and spending/cashing them out.
-const debit = async (userId, amountKobo, session) => {
+const debit = async (userId, amountKobo, session, { allowWithoutFace = false } = {}) => {
   const User = require('../../models/User');
   const user = await User.findById(userId).select('kyc.verifiedAt kyc.tier kyc.faceVerifiedAt createdAt').session(session);
   if (!user?.kyc?.verifiedAt) {
     throw Object.assign(new Error('Verify your identity (BVN or NIN) before transacting — go to Profile > Identity Verification'), { statusCode: 403 });
   }
 
-  if (!user.kyc.faceVerifiedAt) {
-    const face = await faceCheck.getSettings();
-    if (faceCheck.isRequired(face, user)) {
-      throw Object.assign(new Error('Complete your face check before transacting — go to Profile > Identity Verification'), { statusCode: 403 });
-    }
-  }
+  await faceCheck.assertMaySpend(user, { allowWithoutFace });
 
   const tier = user.kyc?.tier ?? 0;
   const tierLimits = (await getTierLimits())[tier];
@@ -690,7 +685,6 @@ const transfer = async (senderId, recipientIdentifier, amountNGN, pin) => {
   // from many throwaway accounts into a handful of collector accounts.
   // Same velocity limiter withdraw() already uses (20/hour, Redis-backed).
   await fraud.checkVelocity(senderId);
-  await faceCheck.requireForPayout(senderId, Math.round(amountNGN * 100));
 
   const isPhone = /^\+?[0-9]{10,14}$/.test(recipientIdentifier);
   const query = isPhone

@@ -5,27 +5,21 @@
 const Dojah = require('../providers/dojah/dojah.client');
 const settings = require('./settings.service');
 const User = require('../models/User');
-const Transaction = require('../models/Transaction');
 
 const SETTINGS_KEY = 'face_check';
 // Off until an admin switches it on, so a Dojah problem can't block anyone on deploy.
-const DEFAULTS = { enabled: false, requireAll: false, payoutThresholdNGN: 20000, enabledAt: null };
-const FRESH_MS = 5 * 60 * 1000;
-const DAY_MS = 24 * 60 * 60 * 1000;
+const DEFAULTS = { enabled: false, requireAll: false, enabledAt: null };
 
 const fail = (message, statusCode = 400) => Object.assign(new Error(message), { statusCode });
 
 const getSettings = async () => ({ ...DEFAULTS, ...(await settings.get(SETTINGS_KEY, {})) });
 
-const updateSettings = async ({ enabled, requireAll, payoutThresholdNGN }) => {
-  const threshold = Number(payoutThresholdNGN);
-  if (!Number.isFinite(threshold) || threshold < 0) throw fail('Enter a valid amount');
+const updateSettings = async ({ enabled, requireAll }) => {
   const before = await getSettings();
   const on = enabled === true;
   return settings.set(SETTINGS_KEY, {
     enabled: on,
     requireAll: requireAll === true,
-    payoutThresholdNGN: threshold,
     // Accounts created from this moment must complete it to set up.
     enabledAt: on ? before.enabledAt ?? new Date().toISOString() : null,
   });
@@ -82,11 +76,7 @@ const verifyUser = async (userId, selfie) => {
     throw fail('Submit your NIN or BVN first — go to Profile > Identity Verification', 403);
   }
   await check({ nin: user.kyc.nin, bvn: user.kyc.bvn }, selfie);
-  const now = new Date();
-  await User.updateOne(
-    { _id: userId },
-    { $set: { 'kyc.faceVerifiedAt': now, 'kyc.faceFreshUntil': new Date(now.getTime() + FRESH_MS) } }
-  );
+  await User.updateOne({ _id: userId }, { $set: { 'kyc.faceVerifiedAt': new Date() } });
   return { verified: true };
 };
 
@@ -95,7 +85,6 @@ const status = async (userId) => {
   return {
     enabled: config.enabled,
     requireAll: config.requireAll,
-    payoutThresholdNGN: config.payoutThresholdNGN,
     verified: !!user?.kyc?.faceVerifiedAt,
     required: isRequired(config, user),
     // Has a NIN/BVN on file, so only a selfie is still needed.
@@ -105,31 +94,18 @@ const status = async (userId) => {
 
 // Admin: lets a user do the face check again.
 const reset = async (userId) => {
-  await User.updateOne({ _id: userId }, { $unset: { 'kyc.faceVerifiedAt': '', 'kyc.faceFreshUntil': '' } });
+  await User.updateOne({ _id: userId }, { $unset: { 'kyc.faceVerifiedAt': '' } });
 };
 
-// Call before money leaves to someone else. Over the threshold (counted across
-// 24 hours, so splitting doesn't help) each payout needs its own fresh check.
-const requireForPayout = async (userId, amountKobo) => {
-  const { enabled, payoutThresholdNGN } = await getSettings();
-  if (!enabled) return;
-  const recent = await Transaction.find({
-    userId,
-    type: { $in: ['wallet_transfer_debit', 'withdrawal'] },
-    status: { $in: ['pending', 'success'] },
-    createdAt: { $gte: new Date(Date.now() - DAY_MS) },
-  }).select('amount').lean();
-  const total = recent.reduce((n, t) => n + t.amount, amountKobo);
-  if (total < payoutThresholdNGN * 100) return;
-
-  // Used up atomically: one face check allows one payout.
-  const { modifiedCount } = await User.updateOne(
-    { _id: userId, 'kyc.faceFreshUntil': { $gt: new Date() } },
-    { $unset: { 'kyc.faceFreshUntil': '' } }
-  );
-  if (!modifiedCount) {
-    throw fail(`Face check required: payments to others above ₦${payoutThresholdNGN.toLocaleString('en-NG')} in 24 hours need a selfie.`, 403);
+// Face verification is part of verification, never a step inside a payment.
+// Until it is done, a user can still add money, save and join Ajo — but can't
+// buy, transfer or withdraw. Called from wallet debit(), which every spend
+// goes through, so a new spending feature is blocked unless it opts out.
+const assertMaySpend = async (user, { allowWithoutFace = false } = {}) => {
+  if (allowWithoutFace || user?.kyc?.faceVerifiedAt) return;
+  if (isRequired(await getSettings(), user)) {
+    throw fail('Face verification required. Complete it under Profile > Identity Verification to buy, transfer or withdraw. You can still add money, save and use Ajo.', 403);
   }
 };
 
-module.exports = { getSettings, updateSettings, isRequired, check, verifyUser, status, reset, requireForPayout };
+module.exports = { getSettings, updateSettings, isRequired, check, verifyUser, status, reset, assertMaySpend };

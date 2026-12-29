@@ -3,7 +3,6 @@ const assert = require('node:assert');
 const Dojah = require('../src/providers/dojah/dojah.client');
 const settings = require('../src/services/settings.service');
 const User = require('../src/models/User');
-const Transaction = require('../src/models/Transaction');
 const faceCheck = require('../src/services/faceCheck.service');
 
 const selfie = `data:image/jpeg;base64,${Buffer.from([0xff, 0xd8, 0xff, 0xe0, 1]).toString('base64')}`;
@@ -55,20 +54,29 @@ test('new accounts must complete it; older ones only when requireAll is on', () 
   assert.strictEqual(faceCheck.isRequired(config, { ...newer, kyc: { faceVerifiedAt: new Date() } }), false);
 });
 
-const payouts = (t, { enabled = true, sent = [], fresh = false }) => {
-  t.mock.method(settings, 'get', async () => ({ enabled, payoutThresholdNGN: 1000 }));
-  t.mock.method(Transaction, 'find', () => ({ select: () => ({ lean: async () => sent }) }));
-  return t.mock.method(User, 'updateOne', async () => ({ modifiedCount: fresh ? 1 : 0 }));
-};
+const config = { enabled: true, requireAll: false, enabledAt: '2026-12-20T00:00:00Z' };
+const newUser = { createdAt: new Date('2026-12-21') };
 
-test('split payments that add up past the threshold need a selfie', async (t) => {
-  payouts(t, { sent: [{ amount: 60000 }] });
-  await assert.rejects(faceCheck.requireForPayout('u', 50000), /Face check required/);
+test('an unverified new account cannot spend, with a message that says what still works', async (t) => {
+  t.mock.method(settings, 'get', async () => config);
+  await assert.rejects(faceCheck.assertMaySpend(newUser), (e) => e.statusCode === 403 && /add money, save and use Ajo/.test(e.message));
 });
 
-test('a fresh selfie allows the payout, and off means no checks', async (t) => {
-  payouts(t, { fresh: true });
-  await faceCheck.requireForPayout('u', 200000);
-  payouts(t, { enabled: false });
-  await faceCheck.requireForPayout('u', 200000);
+test('savings and Ajo are allowed without face verification', async (t) => {
+  t.mock.method(settings, 'get', async () => config);
+  await faceCheck.assertMaySpend(newUser, { allowWithoutFace: true });
+});
+
+test('a verified user, and an older user while blocking is off, can spend', async (t) => {
+  t.mock.method(settings, 'get', async () => config);
+  await faceCheck.assertMaySpend({ ...newUser, kyc: { faceVerifiedAt: new Date() } });
+  await faceCheck.assertMaySpend({ createdAt: new Date('2026-12-01') });
+});
+
+test('turning on "block until verified" stops older users too, and off means no checks', async (t) => {
+  t.mock.method(settings, 'get', async () => ({ ...config, requireAll: true }));
+  await assert.rejects(faceCheck.assertMaySpend({ createdAt: new Date('2026-12-01') }), (e) => e.statusCode === 403);
+  t.mock.restoreAll();
+  t.mock.method(settings, 'get', async () => ({ ...config, enabled: false }));
+  await faceCheck.assertMaySpend(newUser);
 });

@@ -4,7 +4,6 @@ import { profileApi } from '@/lib/api';
 export interface FaceStatus {
   enabled: boolean;
   requireAll: boolean;
-  payoutThresholdNGN: number;
   verified: boolean;
   required: boolean;
   canVerify: boolean; // has a NIN/BVN on file, so only a selfie is missing

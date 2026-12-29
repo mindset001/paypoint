@@ -68,7 +68,7 @@ const collectDue = async () => {
       const session = await mongoose.startSession();
       session.startTransaction();
       try {
-        const { wallet, balanceBefore, balanceAfter } = await walletService.debit(contribution.userId, contribution.amountKobo, session);
+        const { wallet, balanceBefore, balanceAfter } = await walletService.debit(contribution.userId, contribution.amountKobo, session, { allowWithoutFace: true });
 
         const reference = otp.generateRef();
         const [tx] = await Transaction.create([{

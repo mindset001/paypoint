@@ -11,11 +11,11 @@ const NOT_SUSPENDED_USER = { role: { $in: ['customer', 'agent', 'sub_agent'] }, 
 const message = (deadline) => (deadline
   ? {
     title: `Face verification required from ${deadline}`,
-    body: `From ${deadline}, you'll need to complete face verification before you can spend, transfer or withdraw. Open Paycen and tap "Set up face verification" on the home screen. It takes under a minute. Need help? Email support@paycen.ng.`,
+    body: `From ${deadline}, you'll need to complete face verification to buy, transfer or withdraw. Adding money, saving and Ajo will still work. Open Paycen and tap "Set up face verification" on the home screen. It takes under a minute. Need help? Email support@paycen.ng.`,
   }
   : {
     title: 'Verify your face, keep your money safe',
-    body: 'Tap "Set up face verification" on your home screen and take a quick selfie. It\'s matched to your NIN or BVN photo and isn\'t stored. Large transfers and withdrawals will ask for a selfie too, so it protects your money if your phone is lost. It takes under a minute.',
+    body: 'Tap "Set up face verification" on your home screen and take a quick selfie. It\'s matched to your NIN or BVN photo and isn\'t stored. Until it\'s done you can still add money, save and use Ajo, but buying, transferring and withdrawing will be switched off. It takes under a minute.',
   });
 
 // Who still needs a reminder, and how many were reminded within the week.
