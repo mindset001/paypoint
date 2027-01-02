@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import toast from 'react-hot-toast';
 import { ArrowLeft, User as UserIcon, Users } from 'lucide-react';
@@ -119,6 +120,10 @@ export default function NewAjoPlanPage() {
             {mode === 'solo'
               ? `₦${amount || '0'} is taken from your wallet today, then ${frequencyLabel}, no PIN prompt — for ${totalCycles || '—'} rounds. The full amount is released back to your wallet when it completes.`
               : `Once started, ₦${amount || '0'} will be auto-charged from every member's wallet ${frequencyLabel}, no PIN prompt. Each round, the full pot goes to one member — rotation order is shuffled fairly when you start the group.`}
+          </p>
+          <p className="text-xs text-ink-muted text-center">
+            Want to save any amount, whenever you can afford it?{' '}
+            <Link href="/savings" className="font-semibold text-indigo-600 underline">Use Savings instead</Link>
           </p>
 
           <Button fullWidth size="lg" loading={submitting} onClick={handleSubmit}>
