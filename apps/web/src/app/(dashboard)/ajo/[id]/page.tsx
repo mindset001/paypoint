@@ -219,7 +219,7 @@ export default function AjoDetailPage() {
                       c.status === 'pending' ? 'bg-yellow-50 dark:bg-yellow-500/15 text-yellow-600' : 'bg-green-50 dark:bg-green-500/15 text-green-600')}>
                       {c.status === 'pending' ? 'Pending' : c.status === 'forced' ? 'Settled' : 'Paid'}
                     </span>
-                    {plan.isCreator && c.status === 'pending' && (
+                    {plan.isCreator && plan.mode === 'group' && c.status === 'pending' && (
                       <button onClick={() => handleForce(c._id)} disabled={busy} className="text-xs text-indigo-600 underline">
                         Force
                       </button>

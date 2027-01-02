@@ -117,7 +117,7 @@ export default function NewAjoPlanPage() {
 
           <p className="text-xs text-ink-muted bg-surface-2 rounded-xl p-3">
             {mode === 'solo'
-              ? `₦${amount || '0'} will be auto-charged from your wallet ${frequencyLabel}, no PIN prompt — for ${totalCycles || '—'} rounds. The full amount is released back to your wallet when it completes.`
+              ? `₦${amount || '0'} is taken from your wallet today, then ${frequencyLabel}, no PIN prompt — for ${totalCycles || '—'} rounds. The full amount is released back to your wallet when it completes.`
               : `Once started, ₦${amount || '0'} will be auto-charged from every member's wallet ${frequencyLabel}, no PIN prompt. Each round, the full pot goes to one member — rotation order is shuffled fairly when you start the group.`}
           </p>
 

@@ -1,5 +1,6 @@
 const ajoService = require('./ajo.service');
 const { success, error } = require('../../utils/response');
+const ajoScheduler = require('../../services/ajoScheduler.service');
 
 const createPlan = async (req, res, next) => {
   try {
@@ -10,6 +11,14 @@ const createPlan = async (req, res, next) => {
     const data = await ajoService.createPlan(req.user._id, {
       name, mode, frequency, intervalDays, amountNGN: parseFloat(amount), totalSlots, totalCycles,
     });
+    // Solo plans are due today: collect the first contribution now instead of
+    // waiting for the next scheduler tick. Failures just fall back to the tick.
+    if (data.mode === 'solo') {
+      try {
+        await ajoScheduler.collectDue();
+        await ajoScheduler.advanceCycles();
+      } catch (e) { console.error('[ajo] immediate collect failed:', e.message); }
+    }
     return success(res, data, 'Ajo plan created', 201);
   } catch (err) { next(err); }
 };

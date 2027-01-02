@@ -91,7 +91,16 @@ const createPlan = async (userId, { name, mode, frequency, intervalDays, amountN
       throw Object.assign(new Error(`Number of contributions must be between ${MIN_SOLO_CYCLES} and ${MAX_SOLO_CYCLES}`), { statusCode: 400 });
     }
 
-    const nextDueDate = addInterval(new Date(), frequency, intervalDays);
+    // A solo plan starts saving today: the first contribution is due now and
+    // the scheduler collects it straight away, so she needs the money in place.
+    if (wallet.balance < amountKobo) {
+      throw Object.assign(
+        new Error(`Add at least ₦${(amountKobo / 100).toLocaleString()} to your wallet first. Your first contribution is taken today.`),
+        { statusCode: 400 }
+      );
+    }
+
+    const nextDueDate = new Date();
     const plan = await AjoPlan.create({
       creatorId: userId, name: trimmedName, mode: 'solo', frequency, intervalDays,
       amountKobo, totalSlots: 1, totalCycles: cycles,
@@ -103,7 +112,7 @@ const createPlan = async (userId, { name, mode, frequency, intervalDays, amountN
 
     notify.createNotification(userId, {
       title: 'Ajo Plan Started 🎯',
-      body: `"${trimmedName}" is live — ₦${(amountKobo / 100).toLocaleString()} will be auto-charged every ${frequency === 'custom' ? `${intervalDays} days` : frequency}, no PIN prompt. First charge: ${nextDueDate.toDateString()}.`,
+      body: `"${trimmedName}" is live — ₦${(amountKobo / 100).toLocaleString()} will be auto-charged every ${frequency === 'custom' ? `${intervalDays} days` : frequency}, no PIN prompt. The first charge is today.`,
       type: 'wallet', meta: { ajoPlanId: plan._id },
     });
 
@@ -219,6 +228,9 @@ const forceSettle = async (userId, planId, contributionId) => {
     throw Object.assign(new Error('Only the creator can do this'), { statusCode: 403 });
   }
   if (plan.status !== 'active') throw Object.assign(new Error('Plan is not active'), { statusCode: 400 });
+  if (plan.mode === 'solo') {
+    throw Object.assign(new Error('A solo plan collects from your wallet automatically. Add money and it will be taken.'), { statusCode: 400 });
+  }
 
   const contribution = await AjoContribution.findOne({ _id: contributionId, planId: plan._id, cycleNumber: plan.currentCycle });
   if (!contribution) throw Object.assign(new Error('Contribution not found for the current cycle'), { statusCode: 404 });
